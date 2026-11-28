@@ -98,7 +98,7 @@ int add_settings_screen_item(settings_screen_data *settings_screen_data,settings
         settings_screen_data->item_data = malloc(sizeof(settings_items_data) *
             settings_screen_data->settings_item_data_allocate_num);
         if(settings_screen_data->item_data == NULL){
-            error_log_("item data arry allocate error");
+            wrp_stderr_puts_("settings item data malloc error");
             return -1;
         }
     }
@@ -106,7 +106,7 @@ int add_settings_screen_item(settings_screen_data *settings_screen_data,settings
         settings_items_data *tmp_item_data = realloc(settings_screen_data->item_data
             ,sizeof(settings_items_data) * (settings_screen_data->settings_item_data_num * 2));
         if(tmp_item_data == NULL){
-            error_log_("settings_item_data realloc error");
+            wrp_stderr_puts_("settings item data realloc error");
             return -1;
         }
         settings_screen_data->item_data = tmp_item_data;

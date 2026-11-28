@@ -116,7 +116,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         path_data->loading_dl_lib =
             malloc(sizeof(char *) * path_data->now_loading_lib_allocate_num);
         if(path_data->loading_dl_lib == NULL){
-            error_log_write("malloc error");
+            wrp_stderr_puts_("settings path list malloc error");
             free(current_path);
             dlclose(handle);
             return;
@@ -127,7 +127,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         char **tmp_paths =
             realloc(path_data->loading_dl_lib,sizeof(char *) * new_allocate_num);
         if(tmp_paths == NULL){
-            error_log_write("realloc error");
+            wrp_stderr_puts_("settings path list realloc error");
             free(current_path);
             dlclose(handle);
             return;
@@ -143,7 +143,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         handle_data->dl_handles_list =
             malloc(sizeof(void *) * handle_data->dl_handles_list_allocate_num);
         if(handle_data->dl_handles_list == NULL){
-            error_log_write("malloc error");
+            wrp_stderr_puts_("settings handle list malloc error");
             dlclose(handle);
             return;
         }
@@ -153,7 +153,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         void **tmp_handles =
             realloc(handle_data->dl_handles_list,sizeof(void *) * new_allocate_num);
         if(tmp_handles == NULL){
-            error_log_write("realloc error");
+            wrp_stderr_puts_("settings handle list realloc error");
             dlclose(handle);
             return;
         }

@@ -180,7 +180,7 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
     if(layer_item_view_data == NULL){
         *item_view_num = 0;
         *item_view_data = NULL;
-        error_log_("malloc error");
+        wrp_stderr_puts_("file tree view malloc error");
         return -1;
     }
 
@@ -222,7 +222,7 @@ int ft_get_sorted_screen_y_item_view_data(
         malloc(sizeof(ft_item_view_data *) * item_view_num);
         
     if(tmp_sorted_data == NULL){
-        error_log_("malloc error");
+        wrp_stderr_puts_("file tree sort malloc error");
         return -1;
     }
     for(int i = 0;i < item_view_num;i++){

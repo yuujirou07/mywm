@@ -13,7 +13,7 @@ int key_map_list_init(key_map_list_data *list){
     list->key_map_allocate_num = 0;
     list->key_map_list = malloc(sizeof(key_map_data) * KEY_MAP_INIT_ALLOCATE_NUM_);
     if(list->key_map_list == NULL){
-        error_log_("malloc");
+        wrp_stderr_puts_("key map malloc error");
         return -1;
     }
     list->key_map_allocate_num = KEY_MAP_INIT_ALLOCATE_NUM_;
@@ -38,7 +38,7 @@ int key_map_list_add(key_map_list_data *list,wchar_t key1,wchar_t key2,
             KEY_MAP_INIT_ALLOCATE_NUM_ : list->key_map_allocate_num * 2;
         key_map_data *tmp_list = realloc(list->key_map_list,sizeof(key_map_data) * new_num);
         if(tmp_list == NULL){
-            error_log_("can not realloc");
+            wrp_stderr_puts_("key map realloc error");
             return -1;
         }
         list->key_map_list = tmp_list;

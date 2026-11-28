@@ -77,7 +77,7 @@ int load_icon_data(const char *relative_path,icon_data *icon_data_ptr){
     if(icon_data_ptr->icon_lib == NULL){
         icon_data_ptr->icon_lib_allocate_num = 0;
         cJSON_Delete(json_data);
-        error_log_("icon lib malloc error");
+        wrp_stderr_puts_("icon lib malloc error");
         return -1;
     }
 
@@ -107,7 +107,7 @@ int load_icon_data(const char *relative_path,icon_data *icon_data_ptr){
             if(tmp_icon_lib == NULL){
                 clear_icon_lib(icon_data_ptr);
                 cJSON_Delete(json_data);
-                error_log_("icon lib realloc error");
+                wrp_stderr_puts_("icon lib realloc error");
                 return -1;
             }
             icon_data_ptr->icon_lib = tmp_icon_lib;

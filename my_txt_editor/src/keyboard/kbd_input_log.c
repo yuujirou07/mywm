@@ -24,7 +24,7 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
                 state->key_board_data.key_log_data.key_allocate_num);
 
         if(state->key_board_data.key_log_data.key_log == NULL){
-            error_log_("malloc");
+            wrp_stderr_puts_("key log malloc error");
             return -1;
         }
     }
@@ -43,7 +43,7 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
                 sizeof(key_data) * tmp_realloc_num
             );
         if(tmp_key_data == NULL){
-            error_log_("malloc");
+            wrp_stderr_puts_("key log realloc error");
             return -1;
         }
         state->key_board_data.key_log_data.key_log = tmp_key_data;

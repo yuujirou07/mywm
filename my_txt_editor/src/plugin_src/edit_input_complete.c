@@ -31,14 +31,14 @@ int init_edit_complete_data(struct editor_state *state){
 
     tmp_comp_data->word_data.world = malloc(sizeof(wchar_t *) * tmp_comp_data->word_data.world_allocate_num);
     if(tmp_comp_data->word_data.world == NULL){
-        error_log_("malloc");
+        wrp_stderr_puts_("auto complete malloc error");
         return -1;
     }
 
     for(int i = 0;i < tmp_comp_data->word_data.world_allocate_num;i++){
         tmp_comp_data->word_data.world[i] = malloc(sizeof(wchar_t) * COMPLETE_WORLD_MAX_COUNT_);
         if(tmp_comp_data->word_data.world[i] == NULL){
-            error_log_("malloc");
+            wrp_stderr_puts_("auto complete word malloc error");
             return -1;
         }
         tmp_comp_data->word_data.world[i][0] = WNUL_;

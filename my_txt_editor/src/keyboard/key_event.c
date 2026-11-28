@@ -16,7 +16,7 @@ int key_event_list_add(key_event_list_data *list,wchar_t chr,
             KEY_EVENT_INIT_ALLOCATE_NUM_ : list->key_event_allocate_num * 2;
         key_event_data *tmp_list = realloc(list->key_event_list,sizeof(key_event_data) * new_num);
         if(tmp_list == NULL){
-            error_log_("can not realloc");
+            wrp_stderr_puts_("key event realloc error");
             return -1;
         }
         list->key_event_list = tmp_list;
