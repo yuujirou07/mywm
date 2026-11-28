@@ -717,9 +717,11 @@ int load_first_settings_program_file(struct editor_input_context *restrict ctx){
 int dl_handle_path_add(DL_load_path_data *path_data,const char *path){
     
     if(path_data->loading_dl_lib == NULL){
-        int path_data_start_size = 16;
+        const int path_data_start_size = 16;
         path_data->loading_dl_lib = malloc(sizeof(char *) * path_data_start_size);
         if(path_data->loading_dl_lib == NULL){
+            path_data->now_loading_lib_allocate_num = 0;
+            path_data->now_loading_lib_num = 0;
             wrp_stderr_puts_("malloc error");
             return -1;
         }
@@ -747,10 +749,21 @@ int dl_handle_data_add(DL_handle_data *handle_data,void *handle){
         handle_data->dl_handles_list_allocate_num = 16;
         handle_data->dl_handles_list = malloc(sizeof(void *) * handle_data->dl_handles_list_allocate_num);
         if(handle_data->dl_handles_list == NULL){
-            wrp_stderr_puts_("malloc error");;
+            handle_data->dl_handles_list_allocate_num = 0;
+            handle_data->dl_handles_list_num = 0;
+            wrp_stderr_puts_("malloc error");
+            return -1;
         }
-
-
+        handle_data->dl_handles_list_num = 0;
+    }
+    else if(handle_data->dl_handles_list_allocate_num <= handle_data->dl_handles_list_num){
+        void **tmp_handle_list = realloc(handle_data->dl_handles_list,handle_data->dl_handles_list_num * 2);
+        if(tmp_handle_list == NULL){
+            wrp_stderr_puts_("realloc error");
+            return -1;
+        }
+        handle_data->dl_handles_list = tmp_handle_list;
+        handle_data->dl_handles_list_allocate_num = handle_data->dl_handles_list_num * 2;
 
 
     }
