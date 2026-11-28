@@ -68,4 +68,11 @@ static inline MY_TXT_EDITOR_SCREEN_MODE comb_screen_state_To_my_txt_editor_scree
 
 
 int load_first_settings_program_file(struct editor_input_context *restrict ctx);
+
+
+
+int dl_handle_data_add(DL_handle_data *handle_data,void *handle);
+int dl_handle_path_add(DL_load_path_data *path_data,const char *path);
+
+
 #endif
