@@ -249,7 +249,7 @@ static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,c
         return NULL;
     }
 
-
+    error_log_write(*current_path);    
     void *handle = dlopen(*current_path,RTLD_NOW | RTLD_GLOBAL);
     if(handle == NULL){
         error_log_("can not load settings library");
