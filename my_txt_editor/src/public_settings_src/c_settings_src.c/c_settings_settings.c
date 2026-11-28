@@ -91,9 +91,9 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
    
     char *current_path = NULL;
     void *handle = load_current_settings_obj_c_file(ctx,&current_path);
-    //パスはdlopenまでしか使わないのでここで解放する
-    free(current_path);
     if(handle == NULL){
+        //配列へ入れないパスはここで解放する
+        free(current_path);
         error_log_write("handle null error");
         return;
     }
@@ -109,18 +109,50 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
     DL_handle_data *handle_data = &ctx->dl_data.dl_handle_data;
     DL_load_path_data *path_data = &ctx->dl_data.dl_load_path_data;
 
-    if(handle_data == NULL){
-        handle_data->dl_handles_list_allocate_num = 16;
+    //パス配列を確保・拡張し、current_pathを追加する(解放はdestroy_dl_path)
+    if(path_data->loading_dl_lib == NULL){
+        path_data->now_loading_lib_allocate_num = 32;
+        path_data->now_loading_lib_num = 0;
+        path_data->loading_dl_lib =
+            malloc(sizeof(char *) * path_data->now_loading_lib_allocate_num);
+        if(path_data->loading_dl_lib == NULL){
+            error_log_write("malloc error");
+            free(current_path);
+            dlclose(handle);
+            return;
+        }
+    }
+    else if(path_data->now_loading_lib_allocate_num <= path_data->now_loading_lib_num){
+        size_t new_allocate_num = path_data->now_loading_lib_num * 2;
+        char **tmp_paths =
+            realloc(path_data->loading_dl_lib,sizeof(char *) * new_allocate_num);
+        if(tmp_paths == NULL){
+            error_log_write("realloc error");
+            free(current_path);
+            dlclose(handle);
+            return;
+        }
+        path_data->loading_dl_lib = tmp_paths;
+        path_data->now_loading_lib_allocate_num = new_allocate_num;
+    }
+    path_data->loading_dl_lib[path_data->now_loading_lib_num++] = current_path;
+
+    //ハンドル配列も確保・拡張し、パスと同じ添字で追加する
+    if(handle_data->dl_handles_list == NULL){
+        handle_data->dl_handles_list_allocate_num = 32;
         handle_data->dl_handles_list_num = 0;
-        handle_data->dl_handles_list = 
+        handle_data->dl_handles_list =
             malloc(sizeof(void *) * handle_data->dl_handles_list_allocate_num);
+        if(handle_data->dl_handles_list == NULL){
+            error_log_write("malloc error");
+            dlclose(handle);
+            return;
+        }
     }
     else if(handle_data->dl_handles_list_allocate_num <= handle_data->dl_handles_list_num){
-        size_t new_allocate_num = ctx->dl_data.dl_load_path_data.now_loading_lib_allocate_num;
-        if(new_allocate_num <= handle_data->dl_handles_list_num){
-            new_allocate_num = handle_data->dl_handles_list_num + 1;
-        }
-        void **tmp_handles = realloc(handle_data->dl_handles_list,sizeof(void *) * new_allocate_num);
+        size_t new_allocate_num = handle_data->dl_handles_list_num * 2;
+        void **tmp_handles =
+            realloc(handle_data->dl_handles_list,sizeof(void *) * new_allocate_num);
         if(tmp_handles == NULL){
             error_log_write("realloc error");
             dlclose(handle);
@@ -128,10 +160,6 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         }
         handle_data->dl_handles_list = tmp_handles;
         handle_data->dl_handles_list_allocate_num = new_allocate_num;
-    }
-
-    if(path_data == NULL){
-        
     }
 
     handle_data->dl_handles_list[handle_data->dl_handles_list_num++] = handle;
