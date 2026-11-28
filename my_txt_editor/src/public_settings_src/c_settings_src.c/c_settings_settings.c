@@ -135,7 +135,6 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         path_data->loading_dl_lib = tmp_paths;
         path_data->now_loading_lib_allocate_num = new_allocate_num;
     }
-    path_data->loading_dl_lib[path_data->now_loading_lib_num++] = current_path;
 
     //ハンドル配列も確保・拡張し、パスと同じ添字で追加する
     if(handle_data->dl_handles_list == NULL){
@@ -162,7 +161,9 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         handle_data->dl_handles_list_allocate_num = new_allocate_num;
     }
 
+    
     handle_data->dl_handles_list[handle_data->dl_handles_list_num++] = handle;
+    path_data->loading_dl_lib[path_data->now_loading_lib_num++] = current_path;
     settings_init(api);
     return;
 }
