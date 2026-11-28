@@ -717,12 +717,27 @@ int load_first_settings_program_file(struct editor_input_context *restrict ctx){
 int dl_handle_path_add(DL_load_path_data *path_data,const char *path){
     
     if(path_data == NULL){
-        int pat_data_start_size = 16;
-        path_data = malloc(sizeof(DL_load_path_data) * pat_data_start_size);
+        int path_data_start_size = 16;
+        path_data = malloc(sizeof(DL_load_path_data) * path_data_start_size);
         if(path_data == NULL){
             wrp_stderr_puts_("malloc error");
+            return -1;
         }
+        path_data->now_loading_lib_allocate_num = path_data_start_size;
+        path_data->now_loading_lib_num = 0;
     }
+    else if(path_data->now_loading_lib_allocate_num <= path_data->now_loading_lib_num){
+        DL_load_path_data *tmp_path_data = realloc(path_data,path_data->now_loading_lib_num * 2);
+        if(tmp_path_data == NULL){
+            wrp_stderr_puts_("realloc error");
+            return -1;
+        }
+        path_data = tmp_path_data;
+        path_data->now_loading_lib_allocate_num = path_data->now_loading_lib_num * 2;
+    }  
+
+    
+
     
 
 }
