@@ -161,7 +161,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         handle_data->dl_handles_list_allocate_num = new_allocate_num;
     }
 
-    
+
     handle_data->dl_handles_list[handle_data->dl_handles_list_num++] = handle;
     path_data->loading_dl_lib[path_data->now_loading_lib_num++] = current_path;
     settings_init(api);
@@ -712,3 +712,18 @@ int load_first_settings_program_file(struct editor_input_context *restrict ctx){
     
     return 0;
 }
+
+
+int dl_handle_path_add(DL_load_path_data *path_data,const char *path){
+    
+    if(path_data == NULL){
+        int pat_data_start_size = 16;
+        path_data = malloc(sizeof(DL_load_path_data) * pat_data_start_size);
+        if(path_data == NULL){
+            wrp_stderr_puts_("malloc error");
+        }
+    }
+    
+
+}
+
