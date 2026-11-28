@@ -719,7 +719,7 @@ int dl_handle_path_add(DL_load_path_data *path_data,const char *path){
     if(path_data->loading_dl_lib == NULL){
         int path_data_start_size = 16;
         path_data->loading_dl_lib = malloc(sizeof(char *) * path_data_start_size);
-        if(path_data == NULL){
+        if(path_data->loading_dl_lib == NULL){
             wrp_stderr_puts_("malloc error");
             return -1;
         }
@@ -741,3 +741,20 @@ int dl_handle_path_add(DL_load_path_data *path_data,const char *path){
     return 0;
 }
 
+int dl_handle_data_add(DL_handle_data *handle_data,void *handle){
+
+    if(handle_data->dl_handles_list == NULL){
+        handle_data->dl_handles_list_allocate_num = 16;
+        handle_data->dl_handles_list = malloc(sizeof(void *) * handle_data->dl_handles_list_allocate_num);
+        if(handle_data->dl_handles_list == NULL){
+            wrp_stderr_puts_("malloc error");;
+        }
+
+
+
+
+    }
+
+
+
+}
