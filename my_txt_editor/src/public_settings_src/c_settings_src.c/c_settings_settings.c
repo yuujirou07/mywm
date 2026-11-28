@@ -764,10 +764,10 @@ int dl_handle_data_add(DL_handle_data *handle_data,void *handle){
         }
         handle_data->dl_handles_list = tmp_handle_list;
         handle_data->dl_handles_list_allocate_num = handle_data->dl_handles_list_num * 2;
-
-
     }
 
 
-
+    handle_data->dl_handles_list[handle_data->dl_handles_list_num] = handle;
+    handle_data->dl_handles_list_num++;
+    return 0;
 }
