@@ -107,12 +107,13 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
     }
     //ハンドル配列が満杯ならパス配列と同じ確保数まで広げる
     DL_handle_data *handle_data = &ctx->dl_data.dl_handle_data;
+    DL_load_path_data *path_data = &ctx->dl_data.dl_load_path_data;
+
     if(handle_data == NULL){
         handle_data->dl_handles_list_allocate_num = 16;
         handle_data->dl_handles_list_num = 0;
         handle_data->dl_handles_list = 
             malloc(sizeof(void *) * handle_data->dl_handles_list_allocate_num);
-
     }
     else if(handle_data->dl_handles_list_allocate_num <= handle_data->dl_handles_list_num){
         size_t new_allocate_num = ctx->dl_data.dl_load_path_data.now_loading_lib_allocate_num;
@@ -128,6 +129,11 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
         handle_data->dl_handles_list = tmp_handles;
         handle_data->dl_handles_list_allocate_num = new_allocate_num;
     }
+
+    if(path_data == NULL){
+        
+    }
+
     handle_data->dl_handles_list[handle_data->dl_handles_list_num++] = handle;
     settings_init(api);
     return;
@@ -197,13 +203,6 @@ static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,c
         return NULL;
     }
     *current_path = NULL;
-
-    char **dl_path_list = ctx->dl_data.dl_load_path_data.loading_dl_lib; 
-    if(dl_path_list == NULL){
-        error_log_("no settings library path to load");
-        return NULL;
-    }
-
     
     char so_file_dir[PATH_MAX];
     if(editor_path_from_config_home(so_file_dir,sizeof(so_file_dir),SO_DIR_) != 0){
@@ -249,7 +248,7 @@ static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,c
         return NULL;
     }
 
-    error_log_write(*current_path);    
+    
     void *handle = dlopen(*current_path,RTLD_NOW | RTLD_GLOBAL);
     if(handle == NULL){
         error_log_("can not load settings library");
