@@ -35,6 +35,20 @@
 #define DEFAULT_AUTO_COMPLETE_WINDOW_HEIGHT_ 7 // 候補ウィンドウの既定高さ（端末行数）。
 #define DEFAULT_AUTO_COMPLETE_POSITION_MODE_ EDIT_COMP_TRACKING // 候補ウィンドウを入力位置に追従させる既定値。
 
+// 画面レイアウト比率（画面寸法をこの値で割って枠の大きさ・位置を決める）。
+#define FILE_BROWSE_WIDTH_DIV_ 3 // ブラウザ幅 = 画面幅 / この値。
+#define FILE_BROWSE_HEIGHT_DIV_ 2 // ブラウザ高 = 画面高 / この値。
+#define FILE_BROWSE_TOP_DIV_ 4 // ブラウザ上端 = 画面高 / この値。
+#define FILETREE_WIDTH_DIV_ 10 // ツリー幅 = 画面幅 / この値。
+
+// 編集画面を組み立てる最小画面寸法。これ未満の間は警告だけを表示する。
+#define SCREEN_MIN_WIDTH_ 61
+#define SCREEN_MIN_HEIGHT_ 25
+#define SETTINGS_STR_(x) #x
+#define SETTINGS_STR(x) SETTINGS_STR_(x)
+#define SCREEN_MIN_SIZE_MSG_ "Please set the dimensions to at least " \
+    SETTINGS_STR(SCREEN_MIN_WIDTH_) " by " SETTINGS_STR(SCREEN_MIN_HEIGHT_) " cells."
+
 #define DEFAULT_SETTINGS_LANGUAGE_ 2
 
 #define DEFAULT_USE_KEY_LOG_ true

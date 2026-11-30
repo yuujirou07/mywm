@@ -18,10 +18,10 @@ void handle_resize(WINDOW *win, struct editor_input_context *ctx){
     getmaxyx(win, state->scr.scr_size.y, state->scr.scr_size.x);
 
     // 最小サイズ未満の間は編集画面を組み立てず、警告だけ出して十分な広さになるまで待つ。
-    const char *resize_msg = "Please set the dimensions to at least 60 by 20 cells.";
+    const char *resize_msg = SCREEN_MIN_SIZE_MSG_;
     int resize_msg_len = strlen(resize_msg);
 
-    while(state->scr.scr_size.x <= 60 || state->scr.scr_size.y < 25){
+    while(state->scr.scr_size.x < SCREEN_MIN_WIDTH_ || state->scr.scr_size.y < SCREEN_MIN_HEIGHT_){
         my_cur_set(state,false);
 
         // 画面幅に収まらない場合は右端で切り詰めてから中央へ寄せる

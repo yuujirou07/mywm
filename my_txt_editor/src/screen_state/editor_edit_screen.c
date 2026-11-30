@@ -53,7 +53,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         int y;
         getmaxyx(win, y, x);
         struct box tmp_ft_box = 
-            {(struct pos){0,0},x/10,y};
+            {(struct pos){0,0},x / FILETREE_WIDTH_DIV_,y};
         show_filetree(ctx,tmp_ft_box);
         my_cur_set(state,false);
     }

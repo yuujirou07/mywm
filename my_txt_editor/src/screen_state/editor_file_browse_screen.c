@@ -18,10 +18,10 @@ void resize_file_browser(struct editor_state *state){
 
     // main.cの初期化と同じ比率で作り直す
     struct box box;
-    box.w     = state->scr.scr_size.x / 3;
-    box.h     = state->scr.scr_size.y / 2;
+    box.w     = state->scr.scr_size.x / FILE_BROWSE_WIDTH_DIV_;
+    box.h     = state->scr.scr_size.y / FILE_BROWSE_HEIGHT_DIV_;
     box.pos.x = (state->scr.scr_size.x / 2) - box.w / 2;
-    box.pos.y = state->scr.scr_size.y / 4;
+    box.pos.y = state->scr.scr_size.y / FILE_BROWSE_TOP_DIV_;
 
     // 枠の実体はstateが持つので、ここを書き換えれば描画側にもそのまま反映される。
     browse->box = box;

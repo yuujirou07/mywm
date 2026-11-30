@@ -140,10 +140,10 @@ int main(int argc, char *argv[])
 
     input_context.ask_make_file_mode.screen_center_y =  state.scr.scr_size.y / 2;
 
-    state.file_browse.box.w = state.scr.scr_size.x / 3;
+    state.file_browse.box.w = state.scr.scr_size.x / FILE_BROWSE_WIDTH_DIV_;
     state.file_browse.box.h = input_context.ask_make_file_mode.screen_center_y;
     state.file_browse.box.pos.x = (state.scr.scr_size.x / 2) - state.file_browse.box.w / 2;
-    state.file_browse.box.pos.y = state.scr.scr_size.y / 4;
+    state.file_browse.box.pos.y = state.scr.scr_size.y / FILE_BROWSE_TOP_DIV_;
 
     ft_init_file_tree(&state.file_tree_data);
 
