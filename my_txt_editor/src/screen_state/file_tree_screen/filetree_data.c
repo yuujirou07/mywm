@@ -236,6 +236,13 @@ int ft_get_sorted_screen_y_item_view_data(
     for(int i = 0;i < item_view_num;i++){
         tmp_sorted_data[i] = &item_view_data[i];
     }
+
+    memcpy(
+        tmp_sorted_data,
+        item_view_data,
+        item_view_num * sizeof(ft_item_view_data *)
+    );
+
     qsort(
         tmp_sorted_data,
         item_view_num,
