@@ -360,7 +360,6 @@ int ulitoa(char *str,size_t maxlen,unsigned long num){
         num /= 10;
     }
     str[num_digit] = NUL_;
-
     return 0;
 }
 
