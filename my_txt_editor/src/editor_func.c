@@ -378,5 +378,5 @@ long long editor_pow(long x,long y){
 
 long long editor_pow_v2(long x,long y){
     if(y <= 0)return x;
-    return editor_pow_v2(x,y - 1);
+    return x * editor_pow_v2(x,y - 1);
 }
