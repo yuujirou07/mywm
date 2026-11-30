@@ -170,7 +170,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-
+    
     struct dir_table now_path = {.path_name = state.file_browse.path_name};
     if(now_open_path_name(&now_path,set) == NULL)return 0;
     state.file_data.description_line_end = 0;
