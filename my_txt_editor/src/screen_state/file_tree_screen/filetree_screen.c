@@ -276,7 +276,7 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
     file_tree_data *tmp_file_tree = &state->file_tree_data;
     ft_search_data *tmp_search_data = &tmp_file_tree->ft_search_data;
 
-    if(iswgraph((wint_t)wchr) == 0 && wchr != KEY_BACKSPACE){
+    if((iswgraph((wint_t)wchr) || wchr == L' ')&& wchr != KEY_BACKSPACE){
         const size_t serch_str_len = wcslen(tmp_search_data->serch_str);
         //文字数がオーバーフローしていないかの判定
         if(serch_str_len >= 

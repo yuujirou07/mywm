@@ -252,7 +252,7 @@ int ft_draw_serch_input(struct editor_state *state){
     struct pos cur_pos = tmp_search_data->ft_search_box.pos;
     cur_pos.x += wcswidth(tmp_wchr,wcslen(tmp_wchr));
     
-    cur_pos_push(cur_pos,state);
+    move(cur_pos.y,cur_pos.x);
 
    return 0;
 }
