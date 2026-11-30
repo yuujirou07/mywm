@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <wctype.h>
+#include<string.h>
 
 #include "editor.h"
 #include "editor_log.h"
@@ -182,6 +183,7 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
     for(int i = 0;i < tmp_item_view_data_count;i++){
         layer_item_view_data[i] = tmp_item_view_data_list[i];
     }
+    memcpy(layer_item_view_data,tmp_item_view_data_list,tmp_item_view_data_count);
 
     *item_view_data = layer_item_view_data;
     *item_view_num = tmp_item_view_data_count;
