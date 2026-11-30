@@ -233,12 +233,9 @@ int ft_get_sorted_screen_y_item_view_data(
         wrp_stderr_puts_("file tree sort malloc error");
         return -1;
     }
-    for(int i = 0;i < item_view_num;i++){
-        tmp_sorted_data[i] = &item_view_data[i];
-    }
 
     memcpy(
-        tmp_sorted_data,
+        *tmp_sorted_data,
         item_view_data,
         item_view_num * sizeof(ft_item_view_data *)
     );
