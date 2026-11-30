@@ -583,14 +583,6 @@ bool get_file_browse_path_input_mode(struct file_browse_state *file_browse){
     return file_browse->path_input_mode;
 }
 
-// エディタ状態とncursesのカーソル表示状態を同時に更新する。
-// 引数: state=更新対象、set=trueで表示、falseで非表示。 返り値: なし。stateがNULLなら何もしない。curs_set()の失敗は通知しない。
-void my_cur_set(struct editor_state *state,bool set){
-    if(state == NULL)return;
-    state->cursor.is_cur_show = set;
-    curs_set(set);
-}
-
 
 // 言語を保存し、有効な構文着色と補完データを初期化する。
 // 引数: syntax=初期化する構文情報、state=settings_dataが設定済みのエディタ状態、lang=新しい言語。 返り値: 常に0。現実装では補完データの初期化失敗を返さない。
@@ -685,14 +677,6 @@ int get_write_screen_pos_chr(struct editor_state *state,struct pos pos,char *chr
     
     *chr = str_line_start_ptr[pos.x];
     return pos.x;
-}
-
-
-// 2つのtimespecの差(t2-t1)をミリ秒で返す。
-// 返り値: 経過ミリ秒。t2がt1より前なら負の値になる。
-double comb_time_interval_ms(struct timespec t1,struct timespec t2){
-    return (double)((t2.tv_sec * 1000) - (t1.tv_sec * 1000)) + 
-        (((double)t2.tv_nsec / 1000000) - ((double)t1.tv_nsec / 1000000));
 }
 
 

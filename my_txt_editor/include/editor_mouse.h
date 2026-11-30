@@ -3,6 +3,7 @@
 
 #include <ncurses.h>
 #include <stdbool.h>
+#include <time.h>
 #include "editor_types.h"
 #include "default_settings.h"
 
@@ -30,5 +31,7 @@ int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode);
 int SetCursorColor(struct editor_state *state,CURSOR_COLOR color);
 int cur_pos_push(struct pos pos,struct editor_state *state);
 int set_cur_pos(struct editor_state *state);
+void my_cur_set(struct editor_state *state,bool set);
+double comb_time_interval_ms(struct timespec t1,struct timespec t2);
 
 #endif
