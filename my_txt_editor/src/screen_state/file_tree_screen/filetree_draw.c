@@ -230,7 +230,7 @@ int ft_draw_serch_input(struct editor_state *state){
 
 
 
-    size_t wstr_len = wcslen(tmp_wchr);
+    int wstr_len = wcslen(tmp_wchr);
     //search_str文字配列の使用セル数
     size_t wstr_width = wcswidth(tmp_wchr,wstr_len);
 
@@ -256,8 +256,7 @@ int ft_draw_serch_input(struct editor_state *state){
     );
     
     cur_pos.x += wcswidth(tmp_wchr,wcslen(tmp_wchr));
-    move(cur_pos.y,cur_pos.x);
-
+    cur_pos_push(cur_pos,state);
 
    return 0;
 }
