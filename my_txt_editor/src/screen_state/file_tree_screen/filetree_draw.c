@@ -228,6 +228,8 @@ int ft_draw_serch_input(struct editor_state *state){
     
     const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
 
+
+
     size_t wstr_len = wcslen(tmp_wchr);
     //search_str文字配列の使用セル数
     size_t wstr_width = wcswidth(tmp_wchr,wstr_len);
@@ -243,16 +245,19 @@ int ft_draw_serch_input(struct editor_state *state){
         }
     }
 
+
+    struct pos cur_pos = tmp_search_data->ft_search_box.pos;
+    mvhline(cur_pos.y,cur_pos.x,' ',tmp_search_data->ft_search_box.w);
+
     mvaddwstr(
         tmp_search_data->ft_search_box.pos.y,
         tmp_search_data->ft_search_box.pos.x,
         tmp_wchr
     );
     
-    struct pos cur_pos = tmp_search_data->ft_search_box.pos;
     cur_pos.x += wcswidth(tmp_wchr,wcslen(tmp_wchr));
-    
     move(cur_pos.y,cur_pos.x);
+
 
    return 0;
 }

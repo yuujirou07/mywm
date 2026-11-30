@@ -19,7 +19,10 @@ int ft_init_file_tree(file_tree_data *file_tree){
     }
 
     file_tree->ft_box = (struct box){(struct pos){0,0},0,0};
-    file_tree->ft_search_data.ft_search_box = (struct box){(struct pos){0,0},0,0};
+
+    
+    file_tree->ft_search_data.ft_search_box = 
+        (struct box){(struct pos){0,0},0,0};
     file_tree->ft_search_data.is_search_mode = false;
     file_tree->ft_search_data.serch_str[0] = WNUL_;
     file_tree->ft_item_box = (struct box){(struct pos){0,0},0,0};
@@ -260,3 +263,5 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
     }
     return tmp_layer;
 }
+
+
