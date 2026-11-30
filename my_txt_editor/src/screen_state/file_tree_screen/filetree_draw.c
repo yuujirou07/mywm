@@ -226,17 +226,16 @@ int ft_draw_serch_input(struct editor_state *state){
     const ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
     const int str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
-    const wchar_t *tmp_wchr = tmp_search_data->serch_str;
+    const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
     size_t wchr_draw_start_offset = 0;
 
     int wchr_width = 0;
     //入力文字の描画する部分を求める処理
     do{
         const wchar_t *wchr_offset = &tmp_wchr[wchr_draw_start_offset++];
-        if(*wchr_offset == WNUL_){
+        if(*wchr_offset == WNUL_ || *wchr_offset == NUL_){
             break;
         }
-
         const size_t wchr_len = wcslen(wchr_offset);
         wchr_width = wcswidth(wchr_offset,wchr_len);
         
