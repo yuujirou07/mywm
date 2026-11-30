@@ -7,9 +7,8 @@
 FILE *key_log_file = NULL;
 
 
-// stateのキー履歴へ文字ch・get_wch結果result・入力時のscreen_stateを追加する。
-// 履歴は設定上限までで打ち止めにし、長時間使ってもメモリが増え続けないようにしている。
-// 返り値: 追加できたら0。記録数が設定上限(key_log_buffer_size)に達している場合と、確保・再確保に失敗した場合は-1。
+// stateのキー履歴へ文字ch・get_wch結果result・入力時のscreen_stateを追加する。履歴は設定上限で打ち止めにする。
+// 返り値: 追加0。上限(key_log_buffer_size)到達、または確保・再確保の失敗は-1。
 int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_state){
     if(state->key_board_data.key_log_data.key_count >= 
             state->settings_data->key_log_settings.key_log_buffer_size){
@@ -60,9 +59,8 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
 }
 
 
-// 記録済みのキー履歴を、全画面分まとめて返す。
-// 引数: state=キー履歴を持つエディタ状態、n=件数の出力先。 返り値: 履歴配列の先頭(読み取り専用、件数は*n)。履歴が空ならNULLで*nは0。
-// 所有権: 配列はstateが所有する。KL_add()で再確保されると無効になるので、取得後すぐに使う。
+// 記録済みのキー履歴を全画面分まとめて返す。nへ件数を書き、空ならNULLで*nは0。
+// 履歴配列はstateが所有する。KL_add()の再確保で無効になるため、取得後すぐに使う。
 const key_data *KL_GetLog(struct editor_state *state,size_t *n){
     *n = state->key_board_data.key_log_data.key_count;
     if(*n == 0){

@@ -10,16 +10,13 @@
 int check_child_num(DIR *dir);
 static int is_dot_entry(const char *name);
 
-// is_dot_entry(): ディレクトリ自身を指す"."と親を指す".."かどうかを返す。
-// どちらも対象ディレクトリ内の実要素ではないため一覧から除外する。
-// 引数: name=readdirが返したエントリ名。
-// 返り値: "."または".."なら1、それ以外は0。
+// is_dot_entry(): ディレクトリ自身を指す"."と親を指す".."かを返す。実要素ではないため一覧から除外する。
+// 引数: name=readdirが返したエントリ名。返り値: "."または".."なら1、それ以外は0。
 static int is_dot_entry(const char *name){
     return strcmp(name,".") == 0 || strcmp(name,"..") == 0;
 }
 
-// create_tree(): pathで指定したディレクトリ直下の要素を読み込む。
-// 引数: path=読み込む起点ディレクトリ。"."と".."は対象外。
+// create_tree(): pathのディレクトリ直下を読み込む。"."と".."は対象外。
 // 返り値: 読み込んだ木。pathがNULL、またはopendirに失敗したらNULL。
 struct root_node *create_tree(const char *path){
     if(path == NULL)return NULL;
@@ -75,10 +72,8 @@ struct root_node *create_tree(const char *path){
     return Root_Node;
 }
 
-// check_child_num(): dir内の子の数を数える。"."と".."は子として数えない
-// (読み込みループ側でも同じ条件で読み飛ばすため、数と実際に読む数を揃える)。
-// 引数: dir=数えるディレクトリ。
-// 返り値: "."と".."を除いた子の数。
+// check_child_num(): dir内の子の数を数える。読み込みループ側と同じく"."と".."は数えない。
+// 引数: dir=数えるディレクトリ。返り値: "."と".."を除いた子の数。
 int check_child_num(DIR *dir){
     rewinddir(dir);
     int c_count = 0;
@@ -92,7 +87,6 @@ int check_child_num(DIR *dir){
 }
 
 // load_child_dir(): table_entのディレクトリ直下を読み込み、そのエントリの子として持たせる。
-// 引数: table_ent=木の中のエントリ。absolute_pathが有効なディレクトリであること。
 // 返り値: 成功または読み込み済みなら0、NULL・空パス・読み込み失敗なら-1。
 int load_child_dir(struct table *table_ent){
     if(table_ent == NULL || table_ent->absolute_path[0] == NUL_)return -1;
@@ -109,9 +103,8 @@ int load_child_dir(struct table *table_ent){
 
 
 
-// close_table(): tableの子を再帰的に解放し、配列自身も解放する。
-// 引数: table=解放する配列(NULL可)、table_num=その要素数。
-// 返り値: なし。呼び出し後のtableは使用不可。
+// close_table(): tableの子を再帰的に解放し、配列自身も解放する。呼び出し後のtableは使用不可。
+// 引数: table=解放する配列(NULL可)、table_num=その要素数。返り値: なし。
 void close_table(struct table *table,int table_num){
     if(table == NULL)return;
     for(int i = 0;i < table_num;i++){
@@ -123,9 +116,8 @@ void close_table(struct table *table,int table_num){
 }
 
 
-// close_tree(): create_treeで作った木を全て解放する。
-// 引数: tree=create_treeの返り値(NULL可)。
-// 返り値: なし。呼び出し後のtreeは使用不可。
+// close_tree(): create_treeで作った木を全て解放する。呼び出し後のtreeは使用不可。
+// 引数: tree=create_treeの返り値(NULL可)。返り値: なし。
 void close_tree(struct root_node *tree){
     if(tree == NULL)return;
     close_table(tree->c_table,tree->c_table_num);

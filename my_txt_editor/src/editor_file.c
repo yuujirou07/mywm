@@ -322,9 +322,8 @@ bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     return true;
 }
 
-// NUL終端のbuffをバイト単位で数え、タブをindent_rangeセルに展開した必要セル数の上限を返す。
-// CR/LFは除外する。UTF-8入力を想定し、buffは非NULL、indent_rangeは正の値とする。
-// 全角文字はUTF-8で複数バイトだが、バイト数のまま数えれば実セル数(1〜2)以上になり、確保不足を起こさない。
+// NUL終端のbuffをバイト単位で数え、タブをindent_rangeセルに展開した必要セル数の上限を返す。CR/LFは除外する。
+// UTF-8のバイト数のまま数えれば実セル数以上になるため、全角文字でも確保不足にならない。
 static size_t count_line_cells(const char *buff, int indent_range){
     size_t cells = 0;
     for(const char *p = buff; *p != NUL_; p++){

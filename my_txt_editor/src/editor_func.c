@@ -232,8 +232,7 @@ int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang)
 
 
 
-// ctxを0クリアし、stateの借用先とキーマップ配列を設定する。
-// win・lsp_data・画面配置は値が決まってから呼び出し側が設定する。
+// ctxを0クリアし、stateの借用先とキーマップ配列を設定する。win・lsp_data・画面配置は呼び出し側が後で設定する。
 // 返り値: 成功0、キーマップ配列の確保失敗-1。stateはctxより長く生きること。
 int init_input_context(struct editor_input_context *ctx,struct editor_state *state){
     memset(ctx,0,sizeof(*ctx));
@@ -327,9 +326,8 @@ int str_display_width(const char *str){
 }
 
 
-// 非負のnumを10進文字列へ変換する。
-// 引数: str=書込み先、maxlen=strの容量(終端NULを含む)、num=0以上の値。
-// 返り値: 成功0、str未指定・maxlen=0・numが負なら-1、容量不足なら必要な桁数を返す(書き込みはしない)。
+// 非負のnumを10進文字列へ変換する。str=書込み先、maxlen=strの容量(終端NULを含む)。
+// 返り値: 成功0、引数不正-1、容量不足は必要桁数を返す(書き込まない)。
 int ulitoa(char *str,size_t maxlen,unsigned long num){
     if(str == NULL || maxlen == 0){
         return -1;

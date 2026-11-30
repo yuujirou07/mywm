@@ -248,8 +248,7 @@ static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,i
 }
 
 // マウスホイール1回分と、溜まっている同方向のホイール入力をまとめてスクロールする。
-// 引数: syntax=ずらす構文情報、state=編集画面の状態、scroll_up=trueで上、falseで下。 返り値: なし。
-// 別種の入力が来たら押し戻してループを抜け、nodelayは必ず元(ブロッキング)へ戻す。
+// 引数: syntax/state/scroll_up(trueで上)。返り値: なし。別種の入力は押し戻して抜け、nodelayは必ず元へ戻す。
 static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,bool scroll_up){
     const mmask_t same_dir_ev = scroll_up
         ? (BUTTON4_PRESSED | BUTTON4_CLICKED)
@@ -357,8 +356,7 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
 }
 
 // stateのカーソル左の1文字をセル幅ごと削除する。行頭では前行へ結合して結合位置へ移動する。
-// 引数: syntax=スクロール時にずらす構文情報、state=エディタ状態。
-// 返り値: なし。不正な行・セルや結合失敗では処理を打ち切り、変更時は本文の再描画を要求する。
+// 返り値: なし。不正な行・セルや結合失敗では打ち切り、変更時は本文の再描画を要求する。
 void handle_backspace(syntax *syntax,struct editor_state *state) {
     int line = state->cursor.file_pos.y;
     if(line < 0 || line >= editor_line_limit(state)){

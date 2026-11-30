@@ -13,10 +13,8 @@
 
 static int resolve_dir(const char **buf, size_t *buf_size);
 
-// resolve_dir()が返すディレクトリを基準に、relativeを連結してbuf_sizeバイトのbufへ書く。
-// 基準は、EDITOR_DEV_MODEなら実行ファイル(build/main)の1つ上=プロジェクト直下、通常ビルドなら設定ディレクトリ。
-// 返り値: 成功0、buf_size不足なら必要バイト数(終端含む・正)、引数不正・基準の取得失敗は-1。
-// bufは呼び出し側所有で、プラグイン内でも本体が基準。
+// resolve_dir()のディレクトリを基準にrelativeを連結する(DEV_MODEはプロジェクト直下、通常は設定ディレクトリ)。
+// 返り値: 成功0、buf_size不足は必要バイト数、引数不正・基準取得失敗は-1。bufは呼び出し側所有。
 int editor_path_from_config_home(char *buf, size_t buf_size, const char *relative){
     if(buf == NULL || relative == NULL){
         return -1;

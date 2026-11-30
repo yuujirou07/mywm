@@ -20,9 +20,8 @@ void draw_version(struct pos screen_mid_pos,struct ascii_data ascii_data);
 static void write_startup_time_log(const struct timespec *start_time, const char *log_path);
 
 
-// screen_max_w/hの画面でメニュー入力を待つ。ascii_data_ptrはロゴ情報の出力先（NULL可）。
-// 返り値: 選択した処理番号またはresize_request。startup_start_time/log_pathは初回描画の所要時間記録用（NULL可）。
-// normal_color_pairは選択肢の強調に使う本文色の色ペア番号。
+// screen_max_w/hの画面でメニュー入力を待つ。ascii_data_ptrはロゴ情報の出力先、startup_*は所要時間記録用(ともにNULL可)。
+// 返り値: 選択した処理番号またはresize_request。normal_color_pairは選択肢の強調に使う本文色の色ペア番号。
 int draw_start_menu(int screen_max_w,int screen_max_h,struct ascii_data *ascii_data_ptr,
     const struct timespec *startup_start_time,
         const char *startup_log_path,

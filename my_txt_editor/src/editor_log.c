@@ -14,10 +14,8 @@ static FILE *error_file = NULL;
 static FILE *log_file = NULL;
 
 
-// エラーログの出力先を初回だけ開く。
-// 引数: relative_path=my_txt_editor/直下からの相対パス(内部で実行ファイル基準に連結する)。
-//  返り値: 成功0、失敗-1。
-// 所有権: 開いたFILEはこのモジュールが保持し、close_error_log_file()が閉じる。
+// エラーログの出力先を初回だけ開く。relative_pathはmy_txt_editor/直下からの相対パス。
+// 返り値: 成功0、失敗-1。開いたFILEはこのモジュールが保持し、close_error_log_file()が閉じる。
 int set_error_log_file(const char *relative_path){
     if(relative_path == NULL){
         wrp_stderr_puts_("argument error");

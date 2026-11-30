@@ -110,9 +110,10 @@ void draw_line_numbers(struct editor_state *state) {
     const int line_number_space = (area->x_start > 0) ? area->x_start - 1 : 0;
 
     for (int i = 0; i < area->h; i++) {
-        char num_str[LINE_NUMBER_SPACE_ + 2];
+        //終端文字を入れるため+1する
+        char num_str[LINE_NUMBER_SPACE_ + 1];
 
-        const int size = ulitoa(num_str,LINE_NUMBER_SPACE_,(scr_data->scr_start_num + i) + 1);
+        const int size = ulitoa(num_str,LINE_NUMBER_SPACE_ + 1,(scr_data->scr_start_num + i) + 1);
         if(size != 0)continue;
         int draw_x = line_number_space - strlen(num_str);
         if(draw_x < 0){draw_x = 0;}
@@ -236,9 +237,8 @@ void request_draw_box(struct editor_state *state,struct box box){
 
 
 
-// stateの表示開始行と論理カーソル行をnum行だけ同時に動かし、syntaxの着色位置も合わせてずらし、再描画を要求する。
-// 引数: syntax=ずらす構文情報、state=エディタ状態、num=動かす行数(正で下方向)。
-// 返り値: なし。移動先が有効な場合だけ更新し、桁は移動先行へ丸める。呼び出し側で行を二重加算しない。
+// stateの表示開始行とカーソル行をnum行だけ動かし、syntaxの着色位置もずらして再描画を要求する。
+// 引数: syntax/state/num(正で下)。返り値: なし。移動先が有効なときだけ更新し、桁は移動先行へ丸める。
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
     int line_limit = state->settings_data->default_load_line_size;
     int next_cursor_line = state->cursor.file_pos.y + num;
@@ -517,8 +517,7 @@ struct box complete_box_screen(struct editor_state *state){
     return b;
 }
 
-// stateの補完表示設定とカーソル位置から候補枠を配置・保存し、内部消去と枠描画を行う。
-// 枠の位置は編集領域内座標で保存する(描画時に画面座標へ変換する)。
+// stateの補完表示設定とカーソル位置から候補枠を配置・保存し、内部消去と枠描画を行う。枠は領域内座標で保存する。
 // 返り値: 常に0。縦の配置余地が足りない場合はエラー画面へ遷移する。
 int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
 
@@ -634,9 +633,8 @@ int draw_edit_complete_world(struct editor_state *state){
     return 0;
 }
 
-// stateの編集領域のline行目からsize行分を、ファイル文字列から再描画する。sizeは編集領域の高さで切り詰める。
-// 引数: state=描画対象、line=再描画を始める編集領域内の相対行、size=再描画する行数。
-// 返り値: 成功なら0、ファイル未オープンまたはlineが表示・ファイル範囲外なら-1。
+// stateの編集領域のline行目からsize行分を、ファイル文字列から再描画する(sizeは領域の高さで切り詰める)。
+// 返り値: 成功0、ファイル未オープンまたはlineが表示・ファイル範囲外なら-1。
 int redraw_write_area_line_str(struct editor_state *state,uint16_t line,uint16_t size){
 
     if(line > state->write_area.h){

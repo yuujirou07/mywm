@@ -50,86 +50,71 @@ typedef struct syntax{
 extern const wchar_t *comment_ev_str;
 
 
-// 解析言語と行コメント開始文字列を切り替える。
-// 引数: langはC/CPP/PY/TS/UNKNOWN、syntaxは設定先。
-// 戻り値: 成功時0、NULLまたは範囲外の言語なら-1。既存の解析結果は変更しない。
+// 解析言語と行コメント開始文字列を切り替える。langはC/CPP/PY/TS/UNKNOWN、syntaxは設定先。
+// 戻り値: 成功0、NULLまたは範囲外の言語なら-1。既存の解析結果は変更しない。
 int set_syntax_language(language lang,syntax *syntax);
 
-// 行のposから辞書内の単語を単語境界付きで照合する。
-// 引数: lineはline_len要素のNUL終端不要な配列、posは開始位置、wordsはword_count要素の辞書。
-// 戻り値: 最初に一致した単語の文字数。不一致または無効な引数なら0。入力の所有権は移動しない。
+// 行のposから辞書内の単語を単語境界付きで照合する。lineはNUL終端不要のline_len要素、wordsはword_count要素。
+// 戻り値: 最初に一致した単語の文字数。不一致または無効な引数なら0。
 int find_syntax_word(const wint_t *line,int line_len,int pos,
                      const wchar_t *const words[],size_t word_count);
 
-// 現在表示している本文を再解析し、syntaxの着色情報を再構築する。
-// 引数: syntaxはinit_syntax()成功済み、stateは有効なエディタ状態。どちらも借用する。
+// 現在表示している本文を再解析し、syntaxの着色情報を再構築する(syntaxはinit_syntax()成功済み)。
 // 戻り値: 登録件数。無効な引数・未確保・追加失敗なら-1。失敗時は途中までの結果が残る。
 int set_syntax_data(syntax *syntax,struct editor_state *state);
 
 
-// 画面寸法分の着色情報配列を確保し、有効件数を0にする。langは変更しない。
-// 引数: syntaxは未確保の管理情報。ncurses初期化後に呼び出す。
-// 戻り値: 成功時0、NULL・画面寸法不正・確保失敗なら-1。成功後の配列は呼び出し側がfreeする。
+// 画面寸法分の着色情報配列を確保し、有効件数を0にする(langは変更しない)。ncurses初期化後に呼ぶ。
+// 戻り値: 成功0、NULL・画面寸法不正・確保失敗なら-1。成功後の配列は呼び出し側がfreeする。
 int init_syntax(syntax *syntax);
 
-// 構文分類用のncurses色ペアを登録する。
-// 引数: なし。start_color()後に呼び出す。
+// 構文分類用のncurses色ペアを登録する。start_color()後に呼び出す。
 // 戻り値: なし。色非対応なら何もしない。
 void init_syntax_colors(void);
 
-// 構文分類に対応するncurses色ペア番号を返す。
-// 引数: ctxは未使用の互換引数、word_typeは着色分類。使用前にinit_syntax_colors()を呼び出す。
+// 構文分類に対応するncurses色ペア番号を返す。使用前にinit_syntax_colors()を呼ぶ。
 // 戻り値: 対応する色ペア。色非対応なら0、分類不正・ペア不足なら本文色。
 short syntax_color_pair(syntax_type word_type);
 
-// 本文領域を通常色に戻し、登録済みの構文色を画面へ適用する。
-// 引数: stateは有効なエディタ状態、syntaxは着色配列を借用する浅いコピー。
-// 戻り値: 成功時0、stateがNULLなら-1。ncursesの失敗は返り値に反映しない。
+// 本文領域を通常色に戻し、登録済みの構文色を画面へ適用する。syntaxは着色配列を借用する浅いコピー。
+// 戻り値: 成功0、stateがNULLなら-1。ncursesの失敗は返り値に反映しない。
 int apply_syntax_color(struct editor_state *state,syntax syntax);
 
 
-// 識別子の後ろに空白と'('が続く箇所をメソッドとして登録する。
-// 引数: syntaxは初期化済み、line_st_ptrはline_len要素の行、view_colsは表示列数、hは画面相対行、ethodは通常メソッドの分類。
-// 戻り値: 成功時0、着色情報の追加失敗なら-1。予約語と型名は除外し、'.'または'->'の後ろはmember_methodにする。
+// 識別子の後ろに空白と'('が続く箇所をメソッドとして登録する。予約語と型名は除外し、'.'や'->'の後ろはmember_methodにする。
+// 戻り値: 成功0、着色情報の追加失敗なら-1。
 int scan_syntax_method(syntax *syntax,wint_t *line_st_ptr,int line_len,int view_cols,int h,syntax_type ethod);
 
 // 行コメント開始文字列から表示行末までを着色情報へ登録する。
-// 引数: syntaxは初期化済み、line_st_ptrはline_len要素の行、view_colsは表示列数、hは画面相対行、commentは登録分類。
 // 戻り値: コメントなしまたは追加成功なら0、追加失敗なら-1。
 int scan_syntax_comment(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type comment);
 
 
-// 型名の後ろにある識別子を変数候補として登録する。
-// 引数: syntaxは初期化済み、line_st_ptrはline_len要素の行、view_colsは表示列数、hは画面相対行、commentは登録分類。
-// 戻り値: 成功時0、追加失敗なら-1。空白と'*'を読み飛ばし、関数形式は除外する。
+// 型名の後ろにある識別子を変数候補として登録する。空白と'*'を読み飛ばし、関数形式は除外する。
+// 戻り値: 成功0、追加失敗なら-1。
 int scan_syntax_variable(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type comment);
 
-// 行頭の#includeに続く山括弧または二重引用符形式のヘッダー名を登録する。
-// 引数: syntaxは初期化済み、line_st_ptrはline_len要素の行、view_colsは表示列数、hは画面相対行、str_typeは登録分類。
-// 戻り値: 対象なしまたは追加成功なら0、追加失敗なら-1。囲み文字も着色範囲に含む。
+// 行頭の#includeに続く山括弧または二重引用符形式のヘッダー名を登録する。囲み文字も着色範囲に含む。
+// 戻り値: 対象なしまたは追加成功なら0、追加失敗なら-1。
 int scan_syntax_header_name(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type str_type);
 
-// 二重引用符の文字列と単一引用符の文字を、囲み文字ごと登録する。
-// 引数: syntaxは初期化済み、line_st_ptrはline_len要素の行、view_colsは表示列数、hは画面相対行、literal_typeは文字列の分類。
-// 戻り値: 成功時0、追加失敗なら-1。文字はcharacter_literalに分類し、閉じていないリテラルは登録しない。
+// 二重引用符の文字列と単一引用符の文字を、囲み文字ごと登録する。閉じていないリテラルは登録しない。
+// 戻り値: 成功0、追加失敗なら-1。文字はcharacter_literalに分類する。
 int scan_syntax_literal(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type literal_type);
 
-// 全着色範囲の画面相対行を同じ量だけ移動する。
-// 引数: syntaxは移動対象、yは加算行数。正なら下、負なら上へ移動する。
-// 戻り値: 成功時0、syntaxがNULLなら-1。画面外の範囲も削除しない。
+// 全着色範囲の画面相対行を同じ量だけ移動する。正なら下、負なら上へ移し、画面外の範囲も削除しない。
+// 戻り値: 成功0、syntaxがNULLなら-1。
 int move_syntax_pos_data(syntax *syntax,int y);
 
-// 現在使用中のsyntaxをスクロールし、画面外の着色範囲を削除する。
-// 引数: syntaxは更新対象、yは加算行数、view_rowsは表示行数。
-// 戻り値: 成功時0、syntaxがNULLまたはview_rowsが0以下なら-1。
+// 現在使用中のsyntaxをスクロールし、画面外の着色範囲を削除する。yは加算行数、view_rowsは表示行数。
+// 戻り値: 成功0、syntaxがNULLまたはview_rowsが0以下なら-1。
 int scroll_syntax_pos_data(syntax *syntax,int y,int view_rows);
 
-// 指定した表示行の旧着色情報を削除し、その1行だけを再解析する。
-// 引数: syntaxは確保済みの構文情報、stateは有効なエディタ状態、lineは表示領域先頭を0とする行。配列確保が必要。
+// 指定した表示行の旧着色情報を削除し、その1行だけを再解析する。lineは表示領域先頭を0とする行。
 // 戻り値: 更新後の登録件数。無効な引数・未確保・追加失敗なら-1。
 int update_line_syntax_data(syntax *syntax,struct editor_state *state,int line);
 

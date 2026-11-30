@@ -223,8 +223,7 @@ int destroy_key_input_event_handle(struct editor_input_context *ctx){
 }
 
 
-// add_dl_pathで登録したパスのうち、まだハンドルを持たない次の添字(=ハンドル件数)のものをdlopenする。
-// current_pathには計算した最初にロードするパスを書き戻す(NULLはエラー時に戻る)。
+// add_dl_pathで登録したパスのうち、まだハンドルを持たない次の添字をdlopenし、計算したパスをcurrent_pathへ書き戻す。
 // 返り値: 読込ハンドル、未登録・パス不正・読込失敗はNULL。*current_pathの所有権は呼び出し側にある。
 static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,char **current_path){
     if(ctx == NULL || current_path == NULL){
@@ -337,9 +336,8 @@ int call_user_key_mapping_event(key_map_data *key_map_ptr){
 }
 
 
-// dl_pathをeditor_settings/直下からの相対パスとして絶対パスにし、ctxの読込パス配列へ追加する。
-// 配列が未確保なら32件分を確保し、満杯なら2倍に広げる。追加した文字列はctxが所有し、destroy_dl_path()が解放する。
-// 引数: ctx=読込状態を持つ入力context、dl_path=editor_settings/からの相対パス。 返り値: 成功0、引数不正・確保失敗・基準パス取得失敗は-1。
+// dl_pathをeditor_settings/直下からの相対パスとして絶対パス化し、ctxの読込パス配列へ追加する(満杯なら2倍に広げる)。
+// 返り値: 成功0、引数不正・確保失敗・基準パス取得失敗は-1。追加した文字列はctxが所有し、destroy_dl_path()が解放する。
 int add_dl_path(struct editor_input_context *ctx,char *dl_path){
     if(ctx == NULL || dl_path == NULL){
         wrp_stderr_puts_("argument error");
@@ -535,8 +533,7 @@ static int is_user_event_key(wchar_t chr){
 }
 
 
-// ユーザー設定用API。編集画面のカーソル位置へ文字chrを1文字入力する(キー判定やショートカットは通さず、通常の文字入力と同じ処理を行う)。
-// 引数: api=ユーザー設定へ渡すAPI(userdataにeditor_input_contextを持つ)、chr=入力する文字。
+// ユーザー設定用API。編集画面のカーソル位置へ文字chrを1文字入力する(キー判定やショートカットは通さない)。
 // 返り値: 成功API_OK、api・ctx・state NULLまたは編集画面以外はAPI_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT input_char(const MY_TXT_EDITOR_API *api,wchar_t chr){
     if(api == NULL){
@@ -559,7 +556,6 @@ static MY_TXT_EDITOR_RESULT input_char(const MY_TXT_EDITOR_API *api,wchar_t chr)
 }
 
 // ユーザー設定用API。現在のカーソル行の桁位置をcolへ移動する。行のセル数を超える場合は行末に丸める。
-// 引数: api=ユーザー設定へ渡すAPI、col=移動先の桁(0以上)。
 // 返り値: 成功API_OK、api NULL・colが負・ctx/state NULL・現在行が空(セル数0以下)はAPI_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT set_text_cursor_col(const MY_TXT_EDITOR_API *api,int col){
     if(api == NULL || col < 0){

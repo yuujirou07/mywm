@@ -373,9 +373,8 @@ void draw_settings_explanation_box(struct editor_input_context *ctx){
     if(is_cur_showed)my_cur_set(state,true);
 }
 
-// 説明文をboxの内側幅で分割し、上から順に描画する。
-// 引数: str=描画するNUL終端文字列、box=枠線を含む描画領域。 返り値: なし。
-// 空文字列なら何も描画しない。strがNULLまたはbox.wが2以下の場合の動作は未定義。
+// 説明文をboxの内側幅で分割し、上から順に描画する。空文字列なら何も描画しない。
+// 引数: str=描画するNUL終端文字列、box=枠線を含む描画領域。返り値: なし。
 static void draw_explanation_str(const char *str,struct box box){
     if(str == NULL || box.w <= 2 || box.h <= 0){
         return;
