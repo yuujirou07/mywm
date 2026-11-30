@@ -60,7 +60,6 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
     else if(ch == CTRL_('u')){
         editor_set_screen_state(state,editor_command_mode);
         cursor_set_command_mode_position(state);
-
         return true;
     }
     //デバッグ用

@@ -5,9 +5,9 @@
 
 #include "editor.h"
 #include "editor_log.h"
+#include "editor_types.h"
 #include "filetree.h"
 #include "ftj.h"
-#include "editor_screen.h"
 
 
 // ファイルツリーのデータを初期状態(領域0・ツリー未作成・非表示)にする。
@@ -19,6 +19,8 @@ int ft_init_file_tree(file_tree_data *file_tree){
 
     file_tree->ft_box = (struct box){(struct pos){0,0},0,0};
     file_tree->ft_search_data.ft_search_box = (struct box){(struct pos){0,0},0,0};
+    file_tree->ft_search_data.is_search_mode = false;
+    file_tree->ft_search_data.serch_str[0] = WNUL_;
     file_tree->ft_item_box = (struct box){(struct pos){0,0},0,0};
     file_tree->root_node = NULL;
     file_tree->is_show = false;
@@ -48,6 +50,7 @@ int get_root_file_tree_data(file_tree_data *file_tree,char *path){
     file_tree->scroll_y = 0;
     file_tree->ft_item_select_line = 0;
     file_tree->ft_search_data.is_search_mode = false;
+    
     if(mem_num == 0)return 0;
 
     file_tree->item_view_data = malloc(sizeof(ft_item_view_data) * mem_num);

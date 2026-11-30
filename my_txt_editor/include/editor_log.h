@@ -12,7 +12,7 @@
 
 int set_error_log_file(const char *relative_path);
 int close_error_log_file();
-void error_log_write(char *error_comment);
+void error_log_write(const char *error_comment);
 void editor_log(const char msg[],const char *date,const char *time,const char *file,int line);
 int set_log_file(const char *relative_path);
 int close_editor_log();

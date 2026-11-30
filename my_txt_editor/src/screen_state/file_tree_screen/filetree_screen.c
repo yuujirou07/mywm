@@ -198,8 +198,9 @@ int ft_resize_by_key(struct editor_input_context *ctx,wchar_t wchr){
 // ファイルツリーの検索モードに入り、カーソルを検索欄へ移す。
 // 返り値: 常に0。
 int ft_enter_search_mode(struct editor_state *state){
+    const struct pos serch_box_pos = state->file_tree_data.ft_search_data.ft_search_box.pos;
     struct pos cur_pos = 
-        (struct pos){0,0};
+        (struct pos){serch_box_pos.x,serch_box_pos.y};
 
     cur_pos_push(cur_pos,state);
     my_cur_set(state,true);
@@ -284,10 +285,11 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
             return 0;
         }
 
-        tmp_file_tree->ft_search_data.serch_str[serch_str_len] = wchr;
-        tmp_file_tree->ft_search_data.serch_str[serch_str_len + 1] = WNUL_;
+        tmp_search_data->serch_str[serch_str_len] = wchr;
+        tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
         state->render_flags|=RENDER_FILETREE;
     }
+
 
     if(wchr == L'q'){
         tmp_search_data->is_search_mode = false;

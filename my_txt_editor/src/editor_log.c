@@ -2,6 +2,8 @@
 #include "path_util.h"
 
 #include <linux/limits.h>
+#include <stddef.h>
+#include <stdio.h>
 #include<stdlib.h>
 #include <string.h>
 #include "editor_types.h"
@@ -104,23 +106,19 @@ int close_error_log_file(){
 
 // 設定済みログへ最大ERROR_MSG_SIZE_MAXバイトを書き込む。
 // 引数: error_comment=NUL終端された出力文字列。 返り値: なし。ログファイルが未設定なら何もしない。
-void error_log_write(char *error_comment){
+void error_log_write(const char *error_comment){
     if(error_file == NULL){
         wrp_stderr_puts_("sorry can not open error_log_write ");
         exit(EXIT_FAILURE);
         return;
-    } 
-
-    size_t len = strlen(error_comment);
-    len = (len > ERROR_MSG_SIZE_MAX_)?ERROR_MSG_SIZE_MAX_:len;
-
-    // 危険: LSP本文など長さが外部入力に依存する文字列と同じ大きさのVLAを作る。
-    // 大きなログ1件だけでスタックオーバーフローする可能性がある。
-    char error_log_[len + 1];    
-    memmove(error_log_, error_comment,sizeof(char ) * len);
-    error_log_[len] = NUL_;
-    fputs(error_log_,error_file);
+    }
+    fputs(error_comment,error_file);
+    size_t err_str_len = strlen(error_comment);
+    if(error_comment[err_str_len - 2] != NUL_){
+        fputc(NUL_,error_file);
+    }
     fflush(error_file);
+
     return;
 }
 

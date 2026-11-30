@@ -10,8 +10,8 @@ MAIN_SRC="$MAIN_SRC src/plugin_src/edit_input_complete.c"
 MAIN_SRC="$MAIN_SRC src/public_settings_src/c_settings_src.c/c_settings_settings.c "
 FTJ_SRC="src/ftj.c"
 PLUGIN_SRC="src/plugin_src/start_menu_plug.c src/plugin_src/ascii_art_comb.c src/editor_log.c src/path_util.c"
-SETTINGS_SRC="editor_settings/src/settings.c"
-FLAGS="-Wall -g3 -O3 -fsanitize=address -Wextra -Werror -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -I./include -I./include/lsp_src"
+SETTINGS_SRC="editor_settings/src/settings.c editor_settings/settings_libs/src/sh.c"
+FLAGS="-Wall -g3 -O3 -fsanitize=address -Wextra -Werror -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DEDITOR_DEV_MODE -I./include -I./include/lsp_src"
 
 if [[ "$#" -ge 1 ]];then
     if [[ "$1" == "out" ]];then
@@ -28,7 +28,7 @@ SETTINGS_OUT="editor_settings/so_file/settings.so"
 mkdir -p editor_settings/so_file
 
 gcc $FLAGS -shared -fPIC $PLUGIN_SRC -lncursesw -o $PLUGIN_OUT
-gcc $FLAGS -shared -fPIC $SETTINGS_SRC -o $SETTINGS_OUT
+gcc $FLAGS -I./editor_settings/settings_libs/include -shared -fPIC $SETTINGS_SRC -o $SETTINGS_OUT
 gcc $FLAGS $MAIN_SRC $FTJ_SRC -lcjson -lncursesw -ldl -lm -o $OUT
 echo "Build OK: $OUT"
 echo "Build OK: $PLUGIN_OUT"
