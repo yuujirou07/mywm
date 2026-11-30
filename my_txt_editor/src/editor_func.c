@@ -332,7 +332,6 @@ int litoa(char *str,size_t maxlen,long num){
         return -1;
     }
 
-    size_t using_digit = maxlen - 1;
     long tmp_num = 1;
     uint num_digit = 1;
     //桁を求める
@@ -342,11 +341,16 @@ int litoa(char *str,size_t maxlen,long num){
             //右シフトで2倍し、5をかけて10倍する
             tmp_num = (tmp_num << 1) * 5;
         }
+        //文字配列数が足りない場合必要な桁数を返す
+        if(maxlen <= num_digit){
+            return num_digit;
+        }
     }
     else{
         return -1;
     }
 
+    
 
 
 
