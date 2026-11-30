@@ -122,11 +122,11 @@ int draw_filetree(struct editor_state *state,file_tree_data *filetree_data){
 
 
 // ft_boxの枠内で、相対行file_h・階層layerの項目名を描く画面座標を求める(階層ごとに2列字下げ)。
-// 返り値: 画面上の座標。範囲検査はしない。
+// file_hは項目領域の先頭を1とするため、先頭行はft_box.pos.yへ直接描く。返り値: 画面上の座標。範囲検査はしない。
 static struct pos ft_get_item_name_pos(struct box ft_box,int file_h,int layer){
     struct pos tmp_pos;
     tmp_pos.x = ft_box.pos.x + 1 + (layer * 2);
-    tmp_pos.y = ft_box.pos.y + file_h;
+    tmp_pos.y = ft_box.pos.y + file_h - 1;
     return tmp_pos;
 }
 
@@ -196,7 +196,7 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
         ft_draw_item_data(state,ft_box,tmp_view_data);
         //選択中の項目は、その行のツリー幅いっぱい(枠線は除く)を薄い白背景にして目立たせる
         // 選択行は項目領域内の0始まりの行なので、項目のscreen_yを同じ基準に直して比べる。
-        const int item_row = tmp_view_data->screen_y - (file_tree_data->ft_item_box.pos.y + 1);
+        const int item_row = tmp_view_data->screen_y - file_tree_data->ft_item_box.pos.y;
         //ファイルツリーにフォーカスしているときだけ色を変える
         if(item_row == file_tree_data->ft_item_select_line && 
             editor_get_screen_state(state) == filetree_screen_mode){
@@ -237,7 +237,7 @@ int ft_draw_serch_input(struct editor_state *state){
     //検索枠内に描画文字列を制限する
     if(wstr_width >= str_draw_width_max){
         const wchar_t *wchr_st_ptr = &tmp_wchr[(wstr_len - 1) - str_draw_width_max];
-        for(size_t i = 0;i < wstr_len;i++){
+        for(int i = 0;i < wstr_len;i++){
             size_t wwidth = wcswidth(wchr_st_ptr + i,wstr_len - i);
             if(wwidth < str_draw_width_max){
                 tmp_wchr = wchr_st_ptr + i;
