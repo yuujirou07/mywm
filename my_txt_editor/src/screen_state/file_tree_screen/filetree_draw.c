@@ -227,15 +227,20 @@ int ft_draw_serch_input(struct editor_state *state){
     const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
     const wchar_t *tmp_wchr = tmp_search_data->serch_str;
-    //search_str文字配列の使用セル数
-    size_t wchr_width = wcswidth(tmp_wchr,wcslen(tmp_wchr));
-    //検索枠内に描画文字列を制限する
-    if(wchr_width >= str_draw_width_max){
 
-        for(int i = 0;i < wchr_width;i++){
-            
+    size_t wstr_len = wcslen(tmp_wchr);
+    //search_str文字配列の使用セル数
+    size_t wstr_width = wcswidth(tmp_wchr,wstr_len);
+
+    //検索枠内に描画文字列を制限する
+    if(wstr_width >= str_draw_width_max){
+        const wchar_t *wchr_st_ptr = &tmp_wchr[wstr_len - str_draw_width_max];
+        for(size_t i = 0;i < wstr_len;i++){
+            size_t wwidth = wcswidth(wchr_st_ptr + i,wstr_len - i);
+            if(wwidth < str_draw_width_max){
+                tmp_wchr = wchr_st_ptr + i;
+            }
         }
-        tmp_wchr = &tmp_wchr[wchr_width - str_draw_width_max];
     }
 
     mvaddwstr(
@@ -244,9 +249,9 @@ int ft_draw_serch_input(struct editor_state *state){
         tmp_wchr
     );
     
-    const int wstr_width = wcswidth(tmp_wchr,wcslen(tmp_wchr));
     struct pos cur_pos = tmp_search_data->ft_search_box.pos;
-    cur_pos.x += wstr_width;
+    cur_pos.x += wcswidth(tmp_wchr,wcslen(tmp_wchr));
+    
     cur_pos_push(cur_pos,state);
 
    return 0;
