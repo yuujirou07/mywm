@@ -762,11 +762,20 @@ const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
     static struct dir_table now_open_path;
     static wchar_t wide_path[PATH_MAX]; // now_open_path.path_nameを変換した返値用バッファ。
     if(flags == set){
-        size_t path_size = strlen(path->path_name);
+        const size_t path_size = strlen(path->path_name);
+        //終端ポインタ
         char *name_end = path->path_name + path_size;
         while(name_end > path->path_name + 1 && name_end[-1] == '/'){
             name_end--;
         }
+
+        char *last_slash = strrchr(path->path_name,'/');
+        if(last_slash == NULL){
+            return NULL;
+        }
+        name_end = last_slash;
+
+
         char *name_start = name_end;
         while(name_start > path->path_name && name_start[-1] != '/'){
             name_start--;
