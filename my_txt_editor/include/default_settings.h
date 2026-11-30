@@ -40,6 +40,7 @@
 #define FILE_BROWSE_HEIGHT_DIV_ 2 // ブラウザ高 = 画面高 / この値。
 #define FILE_BROWSE_TOP_DIV_ 4 // ブラウザ上端 = 画面高 / この値。
 #define FILETREE_WIDTH_DIV_ 10 // ツリー幅 = 画面幅 / この値。
+#define FILETREE_SEARCH_BOX_HEIGHT_ 1 // ツリー下端に置く検索欄の端末行数。
 
 // 編集画面を組み立てる最小画面寸法。これ未満の間は警告だけを表示する。
 #define SCREEN_MIN_WIDTH_ 61

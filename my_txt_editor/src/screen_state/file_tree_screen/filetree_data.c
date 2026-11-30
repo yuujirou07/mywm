@@ -20,9 +20,9 @@ int ft_init_file_tree(file_tree_data *file_tree){
 
     file_tree->ft_box = (struct box){(struct pos){0,0},0,0};
 
-    
-    file_tree->ft_search_data.ft_search_box = 
-        (struct box){(struct pos){0,0},0,0};
+    // 検索欄は高さだけ機能上の既定値(1行)を持つ。位置と幅はset_filetree_boxが枠から決める。
+    file_tree->ft_search_data.ft_search_box =
+        (struct box){(struct pos){0,0},0,FILETREE_SEARCH_BOX_HEIGHT_};
     file_tree->ft_search_data.is_search_mode = false;
     file_tree->ft_search_data.serch_str[0] = WNUL_;
     file_tree->ft_item_box = (struct box){(struct pos){0,0},0,0};
@@ -127,17 +127,23 @@ int ft_set_file_tree_item_select_line(file_tree_data *file_tree_data,int line_nu
 }
 
 
-// filetree_dataの枠を画面上の矩形filetree_boxへ値コピーし、項目領域ft_item_boxも枠から検索欄の高さを除いて求め直す。
-// 返り値: 常に0。範囲検査・描画・編集領域の更新は行わない。検索欄の高さが枠以上なら項目領域の高さは0になる。
+// filetree_dataの枠を画面上の矩形filetree_boxへ値コピーし、項目領域ft_item_boxと検索欄ft_search_boxも求め直す。
+// 検索欄は枠の最上行に置く。返り値: 常に0。範囲検査・描画・編集領域の更新は行わない。
 int set_filetree_box(file_tree_data *filetree_data,struct box filetree_box){
-    int search_h = filetree_data->ft_search_data.ft_search_box.h;
-    if(search_h < 0)search_h = 0;
+    int search_h = FILETREE_SEARCH_BOX_HEIGHT_;
     if(search_h > filetree_box.h)search_h = filetree_box.h;
 
     filetree_data->ft_box = filetree_box;
     filetree_data->ft_item_box = filetree_box;
     filetree_data->ft_item_box.pos.y += search_h;
     filetree_data->ft_item_box.h -= search_h;
+
+    // 検索欄は枠の最上行。入力中はここへ検索文字列を描く。
+    filetree_data->ft_search_data.ft_search_box = (struct box){
+        {filetree_box.pos.x,filetree_box.pos.y},
+        filetree_box.w,
+        search_h
+    };
     return 0;
 }
 
@@ -263,5 +269,6 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
     }
     return tmp_layer;
 }
+
 
 
