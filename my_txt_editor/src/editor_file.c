@@ -763,16 +763,20 @@ const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
     static wchar_t wide_path[PATH_MAX]; // now_open_path.path_nameを変換した返値用バッファ。
     if(flags == set){
         const size_t path_size = strlen(path->path_name);
-        //終端ポインタ
+        // name_endはpath_name末尾のNULを指す「名前の終端」。
+        // まず末尾の'/'をすべて読み飛ばし、name_endを最後の名の直後まで戻す。
+        // 例: "/home/user///" -> 'r'の次。'/'だけの入力で消えすぎないよう、
+        // 下限をpath_name+1に置いて先頭1文字は残す。
         char *name_end = path->path_name + path_size;
         while(name_end > path->path_name + 1 && name_end[-1] == '/'){
             name_end--;
         }
-
+        // name_endから手前へ、'/'かパス先頭に当たるまで戻す。ここが最後の名前の開始位置。
         char *name_start = name_end;
         while(name_start > path->path_name && name_start[-1] != '/'){
             name_start--;
         }
+        // 長さ0は"//"のように'/'しか無いパス。ルート"/"だけは名前を"/"1文字として扱う。
         size_t name_size = (size_t)(name_end - name_start);
         if(name_size == 0 && path->path_name[0] == '/'){
             name_start = path->path_name;
