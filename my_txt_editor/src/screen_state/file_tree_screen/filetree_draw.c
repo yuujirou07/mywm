@@ -229,33 +229,10 @@ int ft_draw_serch_input(struct editor_state *state){
     const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
     size_t wchr_draw_start_offset = 0;
 
-    int wchr_width = 0;
-    //入力文字の描画する部分を求める処理
-    do{
-        const wchar_t *wchr_offset = &tmp_wchr[wchr_draw_start_offset];
-
-        if(*wchr_offset == WNUL_ || *wchr_offset == NUL_){
-            break;
-        }
-        wchr_draw_start_offset++;
-
-        wchr_width = wcswidth(wchr_offset,wcslen(wchr_offset));
-
-    }
-    while(wchr_width <= str_draw_width_max);
-    
-    //未入力時のL'\0'しか配列にない状態の場合、何も描画せずreturnする
-    if(wchr_draw_start_offset <= 0){
-        return 0;
-    }
-
     struct pos cur_pos = get_screen_cursor_pos(state);
+    mvaddwstr(cur_pos.y,cur_pos.x,tmp_wchr);
     
-    const wchar_t *tmp_wchr_start_draw_offset = &tmp_wchr[wchr_draw_start_offset - 1];
-    
-    mvaddwstr(cur_pos.y,cur_pos.x,tmp_wchr_start_draw_offset);
-    
-    const int wstr_len = wcslen(tmp_wchr_start_draw_offset);
+    const int wstr_len = wcslen(tmp_wchr);
     const int wstr_width = wcswidth(tmp_wchr_start_draw_offset,wstr_len);
     cur_pos.x += wstr_width;
     cur_pos_push(cur_pos,state);
