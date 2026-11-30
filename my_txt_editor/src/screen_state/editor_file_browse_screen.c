@@ -9,6 +9,74 @@
 #include "path_util.h"
 #include "lsp_src/lsp_settings.h"
 
+// stateの画面寸法からブラウザの枠・入力欄・内側領域を再計算し、高さ変更時に一覧を再読込する。
+// 返り値: なし。一覧の容量不足は再確保し、失敗時は表示行数を既存容量へ制限する。
+void resize_file_browser(struct editor_state *state){
+    struct file_browse_state *browse = &state->file_browse;
+
+    int old_h = browse->area.h;
+
+    // main.cの初期化と同じ比率で作り直す
+    struct box box;
+    box.w     = state->scr.scr_size.x / 3;
+    box.h     = state->scr.scr_size.y / 2;
+    box.pos.x = (state->scr.scr_size.x / 2) - box.w / 2;
+    box.pos.y = state->scr.scr_size.y / 4;
+
+    // 枠の実体はstateが持つので、ここを書き換えれば描画側にもそのまま反映される。
+    browse->box = box;
+    browse->search_box = (struct box){
+        .pos = {box.pos.x, box.pos.y + box.h - 1},
+        .w = box.w,
+        .h = 3,
+    };
+
+    //内側は枠の分だけ1セット内へ寄せる
+    browse->area.pos.x = box.pos.x + 1;
+    browse->area.pos.y = box.pos.y + 1;
+    browse->area.w     = (box.w - 2 > 0) ? box.w - 2 : 0;
+    browse->area.h     = (box.h - 2 > 0) ? box.h - 2 : 0;
+
+    if(browse->area.h > browse->dir_name_table_rows){
+        struct dir_entry *table =
+            realloc(browse->dir_name_table,
+                    (size_t)browse->area.h * sizeof(*table));
+        if(table != NULL){
+            browse->dir_name_table      = table;
+            browse->dir_name_table_rows = browse->area.h;
+        }
+        else{
+            // 確保できないときは既存テーブルに収まる行数まで削って範囲外書き込みを防ぐ
+            browse->area.h = browse->dir_name_table_rows;
+        }
+    }
+
+    // 幅が変わっても行の内容は有効なままなので、表示件数が変わる高さの変化のときだけ
+    // ディレクトリを走査し直す(ドラッグ中に毎回走らせない)。
+    if(browse->area.h != old_h){
+        load_dir_table(state, &browse->dir_name_table,
+            &browse->dir_name_table_rows,
+            browse->path_name,
+            browse->select_line.now_logical_line,
+            &browse->dir_num,
+            &browse->dir_name_table_num);
+    }
+}
+
+// ファイルブラウザのパス入力モードを設定する。
+// 引数: file_browse=更新対象、flag=設定する有効状態。 返り値: なし。file_browseがNULLなら何もしない。
+void set_file_browse_path_input_mode(struct file_browse_state *file_browse,bool flag){
+    if(file_browse == NULL)return;
+    file_browse->path_input_mode = flag;
+}
+
+// ファイルブラウザのパス入力モードを取得する。
+// 引数: file_browse=取得元。 返り値: 現在の有効状態。file_browseがNULLならfalse。
+bool get_file_browse_path_input_mode(struct file_browse_state *file_browse){
+    if(file_browse == NULL)return 0;
+    return file_browse->path_input_mode;
+}
+
 // ファイルブラウザ画面の移動・選択・復帰を処理する。
 // 引数: ctx=入力context(state->file_browseにファイル一覧・現在パスが入っている)、input_result=get_wch()の結果、ch=入力文字またはKEY_*。 返り値: 入力ループを続けるならtrue。
 bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
