@@ -227,10 +227,15 @@ int ft_draw_serch_input(struct editor_state *state){
     const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
     const wchar_t *tmp_wchr = tmp_search_data->serch_str;
-    size_t wchr_len = wcslen(tmp_wchr);
+    //search_str文字配列の使用セル数
+    size_t wchr_width = wcswidth(tmp_wchr,wcslen(tmp_wchr));
     //検索枠内に描画文字列を制限する
-    if(wchr_len >= str_draw_width_max){
-        tmp_wchr = &tmp_wchr[wchr_len - str_draw_width_max];
+    if(wchr_width >= str_draw_width_max){
+
+        for(int i = 0;i < wchr_width;i++){
+            
+        }
+        tmp_wchr = &tmp_wchr[wchr_width - str_draw_width_max];
     }
 
     mvaddwstr(
