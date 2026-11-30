@@ -599,8 +599,7 @@ static inline bool editor_cursor_is_visible(struct editor_state *state){
     return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end);
 }
 
-int cur_pos_push(struct pos pos,struct editor_state *state);
-int set_cur_pos(struct editor_state *state);
+// cur_pos_push()/set_cur_pos()はeditor_mouse.hで宣言している。
 
 // 論理カーソル位置から表示座標を計算して反映待ちへ積む。
 // 引数: state=論理カーソル位置と反映待ち座標を持つエディタ状態。 返り値: なし。

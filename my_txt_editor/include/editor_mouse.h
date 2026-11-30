@@ -28,5 +28,7 @@ bool screen_pos_to_box_pos(struct box b1,struct pos p1,struct pos *rt1);
 int SetCursorModeScreen(struct editor_state *state,screen_state screen_state);
 int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode);
 int SetCursorColor(struct editor_state *state,CURSOR_COLOR color);
+int cur_pos_push(struct pos pos,struct editor_state *state);
+int set_cur_pos(struct editor_state *state);
 
 #endif

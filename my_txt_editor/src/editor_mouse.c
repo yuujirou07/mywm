@@ -138,3 +138,19 @@ int SetCursorColor(struct editor_state *state,CURSOR_COLOR color){
     fflush(stdout);
     return 0;
 }
+
+// 次回ncursesへ反映する画面カーソル座標をstateへ保存する。
+// 引数: pos=保存する画面座標、state=保存先のエディタ状態。posは値コピーされる。 返り値: 常に0。stateがNULLの場合の動作は未定義。
+int cur_pos_push(struct pos pos, struct editor_state *state){
+    // 描画中にカーソルを動かすと表示がちらつくため、座標は貯めておき最後にset_cur_posで反映する。
+    state->cursor.show_cur_pos_queue = pos;
+    return 0;
+}
+
+// stateに保存された画面カーソル座標をncursesへ反映する。
+// 引数: state=反映する座標を持つエディタ状態。 返り値: 常に0。move()の失敗は呼び出し元へ通知しない。
+int set_cur_pos(struct editor_state *state){
+    move(state->cursor.show_cur_pos_queue.y,state->cursor.show_cur_pos_queue.x);
+    state->cursor.screen_pos = state->cursor.show_cur_pos_queue;
+    return 0;
+}
