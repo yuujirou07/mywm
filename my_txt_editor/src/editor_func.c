@@ -365,11 +365,14 @@ int ulitoa(char *str,size_t maxlen,unsigned long num){
 }
 
 
-long long editor_pow(long x,long y){
+signed long long editor_pow(signed long x,signed long y){
     if(y == 0)return 1;
-    while(y > 0){
-        x *= x;        
+    if(x == 1)return x;
+    signed long long tmp_x = x;
+    while(y > 1){
+        tmp_x *= x;        
         y--;
     }
+    return tmp_x;
 }
 
