@@ -367,11 +367,16 @@ int ulitoa(char *str,size_t maxlen,unsigned long num){
 
 long long editor_pow(long x,long y){
     long long z = x;
-    while(y > 0){
+    while(y > 1){
         z *= z;
         y--;
     }
+    return z;
 }
 
 
 
+long long editor_pow_v2(long x,long y){
+    if(y <= 0)return x;
+    return editor_pow_v2(x,y - 1);
+}
