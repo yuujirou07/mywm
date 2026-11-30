@@ -224,11 +224,15 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
 int ft_draw_serch_input(struct editor_state *state){
     
     const ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
-    const int str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
+    const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
     const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
+    size_t wchr_len = wcslen(tmp_wchr);
+    if(wchr_len >= str_draw_width_max){
+        
+    }
 
-    struct pos cur_pos = get_screen_cursor_pos(state);
+
     mvaddwstr(
         tmp_search_data->ft_search_box.pos.y,
         tmp_search_data->ft_search_box.pos.x,
@@ -236,6 +240,8 @@ int ft_draw_serch_input(struct editor_state *state){
     );
     
     const int wstr_width = wcswidth(tmp_wchr,wcslen(tmp_wchr));
+    struct pos cur_pos = tmp_search_data->ft_search_box.pos;
+    cur_pos.x += wstr_width;
     cur_pos_push(cur_pos,state);
 
    return 0;
