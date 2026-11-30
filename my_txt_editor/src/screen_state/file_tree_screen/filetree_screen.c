@@ -288,6 +288,7 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
         tmp_search_data->serch_str[serch_str_len] = wchr;
         tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
         state->render_flags|=RENDER_FILETREE;
+        return 0;
     }
 
 

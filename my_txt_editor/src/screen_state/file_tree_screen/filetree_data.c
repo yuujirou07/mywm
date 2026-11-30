@@ -208,7 +208,10 @@ int ft_get_sorted_screen_y_item_view_data(
     int item_view_num,
     ft_item_view_data ***sorted_data){
 
-    if(item_view_data == NULL || item_view_num < 0 || sorted_data == NULL){
+    if(item_view_data == NULL || 
+        item_view_num < 0     || 
+        sorted_data == NULL){
+        
         return -1;
     }
     *sorted_data = NULL;
@@ -224,7 +227,12 @@ int ft_get_sorted_screen_y_item_view_data(
     for(int i = 0;i < item_view_num;i++){
         tmp_sorted_data[i] = &item_view_data[i];
     }
-    qsort(tmp_sorted_data,item_view_num,sizeof(ft_item_view_data *),ft_cmp_screen_y);
+    qsort(
+        tmp_sorted_data,
+        item_view_num,
+        sizeof(ft_item_view_data *),
+        ft_cmp_screen_y
+    );
 
     *sorted_data = tmp_sorted_data;
     
