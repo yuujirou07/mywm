@@ -276,7 +276,7 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
     file_tree_data *tmp_file_tree = &state->file_tree_data;
     ft_search_data *tmp_search_data = &tmp_file_tree->ft_search_data;
 
-    if(iswprint(wchr) != 0){
+    if(iswprint((wint_t)wchr) != 0 && wchr != KEY_BACKSPACE){
         const size_t serch_str_len = wcslen(tmp_search_data->serch_str);
         //文字数がオーバーフローしていないかの判定
         if(serch_str_len >= 
@@ -285,10 +285,20 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
             return 0;
         }
 
+        if(wchr == L'q'){
+            tmp_search_data->is_search_mode = false;
+        }
+
         tmp_search_data->serch_str[serch_str_len] = wchr;
         tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
         state->render_flags|=RENDER_FILETREE;
-        return 0;
+    }
+
+    if(wchr == KEY_BACKSPACE){
+        size_t search_str_len = wcslen(tmp_search_data->serch_str);
+        if(search_str_len > 0){
+            tmp_search_data->serch_str[search_str_len] = WNUL_;
+        }
     }
 
 
