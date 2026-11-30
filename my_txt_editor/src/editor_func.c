@@ -336,11 +336,19 @@ int litoa(char *str,size_t maxlen,long num){
     long tmp_num = 1;
     uint num_digit = 0;
     //桁を求める
-    while(num >= tmp_num){
-        num_digit++;
-        //右シフトで2倍し、5をかけて10倍する
-        tmp_num = (tmp_num << 1) * 5;
+    if(num >= 0){
+        while(num >= tmp_num){
+            num_digit++;
+            //右シフトで2倍し、5をかけて10倍する
+            tmp_num = (tmp_num << 1) * 5;
+        }
     }
+    else{
+        return -1;
+    }
+
+    
+
 
 
 
