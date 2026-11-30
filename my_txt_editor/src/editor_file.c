@@ -768,6 +768,7 @@ const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
         // 例: "/home/user///" -> 'r'の次。'/'だけの入力で消えすぎないよう、
         // 下限をpath_name+1に置いて先頭1文字は残す。
         char *name_end = path->path_name + path_size;
+        
         while(name_end > path->path_name + 1 && name_end[-1] == '/'){
             name_end--;
         }
