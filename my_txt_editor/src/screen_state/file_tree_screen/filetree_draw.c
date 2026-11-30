@@ -254,7 +254,7 @@ int ft_draw_serch_input(struct editor_state *state){
     const wchar_t *tmp_wchr_start_draw_offset = &tmp_wchr[wchr_draw_start_offset - 1];
     
     mvaddwstr(cur_pos.y,cur_pos.x,tmp_wchr_start_draw_offset);
-
+    
     const int wstr_len = wcslen(tmp_wchr_start_draw_offset);
     const int wstr_width = wcswidth(tmp_wchr_start_draw_offset,wstr_len);
     cur_pos.x += wstr_width;
