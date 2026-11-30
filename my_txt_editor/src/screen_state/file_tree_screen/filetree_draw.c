@@ -226,12 +226,12 @@ int ft_draw_serch_input(struct editor_state *state){
     const ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
     const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
-    const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
+    const wchar_t *tmp_wchr = tmp_search_data->serch_str;
     size_t wchr_len = wcslen(tmp_wchr);
+    //検索枠内に描画文字列を制限する
     if(wchr_len >= str_draw_width_max){
-        
+        tmp_wchr = &tmp_wchr[wchr_len - str_draw_width_max];
     }
-
 
     mvaddwstr(
         tmp_search_data->ft_search_box.pos.y,
