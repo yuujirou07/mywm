@@ -259,7 +259,6 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
     if(item_view_data == NULL){
         return -1;
     }
-
     if(item_view_num <= 0){
         return 0;
     }
