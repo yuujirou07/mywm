@@ -40,17 +40,8 @@ int get_root_file_tree_data(file_tree_data *file_tree,char *path){
         error_log_("can not create file tree");
         return -1;
     }
-    int mem_num = file_tree->root_node->c_table_num;
-    file_tree->item_view_data = NULL;
-    file_tree->item_view_count_num = 0;
-    file_tree->item_view_data_allocate_num = 0;
-    file_tree->is_grabed = false;
-    file_tree->drawing_item_num = 0;
-    file_tree->draw_file_member_start_num = 0;
-    file_tree->scroll_y = 0;
-    file_tree->ft_item_select_line = 0;
-    file_tree->ft_search_data.is_search_mode = false;
-    
+
+    const int mem_num = file_tree->root_node->c_table_num; 
     if(mem_num == 0)return 0;
 
     file_tree->item_view_data = malloc(sizeof(ft_item_view_data) * mem_num);
