@@ -121,7 +121,7 @@ bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int
     file_tree_data *tmp_file_tree = &state->file_tree_data;
 
     if(tmp_file_tree->ft_search_data.is_search_mode){
-        ft_handle_search_mode(state,ch);
+        ft_handle_search_mode(state,(wchar_t)ch);
     }
     else{
         ft_handle_normal_mode(ctx,ch);
