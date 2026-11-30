@@ -8,7 +8,6 @@
 #include "editor_types.h"
 
 
-
 // 線の向きから描画範囲・移動量・罫線文字を決める。
 // 引数: start_pos/end_pos=線の端点、range/step_x/step_y/line_ch=計算結果の書き込み先。 返り値: 縦線または横線ならtrue、斜め線ならfalse。
 static bool line_draw_info(struct pos start_pos, struct pos end_pos,
@@ -108,11 +107,11 @@ void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
 void draw_line_numbers(struct editor_state *state) {
     struct scr_data *scr_data = &state->scr;
     struct write_possible_area *area = &state->write_area;
-    int line_number_space = (area->x_start > 0) ? area->x_start - 1 : 0;
+    const int line_number_space = (area->x_start > 0) ? area->x_start - 1 : 0;
     
     for (int i = 0; i < area->h; i++) {
         char num_str[6];
-
+        
         int size = snprintf(num_str, 6, "%d", (scr_data->scr_start_num + i) + 1);
         int draw_x = line_number_space - size;
         if(draw_x < 0){
