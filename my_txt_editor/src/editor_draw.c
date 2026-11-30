@@ -108,15 +108,15 @@ void draw_line_numbers(struct editor_state *state) {
     struct scr_data *scr_data = &state->scr;
     struct write_possible_area *area = &state->write_area;
     const int line_number_space = (area->x_start > 0) ? area->x_start - 1 : 0;
-    
-    for (int i = 0; i < area->h; i++) {
-        char num_str[6];
 
-        const int size = ulitoa(num_str,6,(scr_data->scr_start_num + i) + 1);
+    for (int i = 0; i < area->h; i++) {
+        char num_str[LINE_NUMBER_SPACE_ + 2];
+
+        const int size = ulitoa(num_str,LINE_NUMBER_SPACE_,(scr_data->scr_start_num + i) + 1);
         if(size != 0)continue;
         int draw_x = line_number_space - strlen(num_str);
         if(draw_x < 0){draw_x = 0;}
-        mvhline(area->y_start + i, 0, ' ', line_number_space);
+        mvhline(area->y_start + i,0, ' ', line_number_space);
         mvprintw(area->y_start + i, draw_x, "%s", num_str);
     }
 }
