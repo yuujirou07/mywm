@@ -179,11 +179,11 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
         return -1;
     }
 
-    
-    for(int i = 0;i < tmp_item_view_data_count;i++){
-        layer_item_view_data[i] = tmp_item_view_data_list[i];
-    }
-    memcpy(layer_item_view_data,tmp_item_view_data_list,tmp_item_view_data_count);
+    memcpy(
+        layer_item_view_data,
+        tmp_item_view_data_list,
+        tmp_item_view_data_count * sizeof(*layer_item_view_data)
+    );
 
     *item_view_data = layer_item_view_data;
     *item_view_num = tmp_item_view_data_count;
