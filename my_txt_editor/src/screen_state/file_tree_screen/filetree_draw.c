@@ -226,7 +226,7 @@ int ft_draw_serch_input(struct editor_state *state){
     const ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
     const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
-    const wchar_t *tmp_wchr = tmp_search_data->serch_str;
+    const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
 
     size_t wstr_len = wcslen(tmp_wchr);
     //search_str文字配列の使用セル数
@@ -234,7 +234,7 @@ int ft_draw_serch_input(struct editor_state *state){
 
     //検索枠内に描画文字列を制限する
     if(wstr_width >= str_draw_width_max){
-        const wchar_t *wchr_st_ptr = &tmp_wchr[wstr_len - str_draw_width_max];
+        const wchar_t *wchr_st_ptr = &tmp_wchr[(wstr_len - 1) - str_draw_width_max];
         for(size_t i = 0;i < wstr_len;i++){
             size_t wwidth = wcswidth(wchr_st_ptr + i,wstr_len - i);
             if(wwidth < str_draw_width_max){
