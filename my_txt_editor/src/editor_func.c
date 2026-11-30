@@ -327,38 +327,53 @@ int str_display_width(const char *str){
 }
 
 
+// 非負のnumを10進文字列へ変換する。
+// 引数: str=書込み先、maxlen=strの容量(終端NULを含む)、num=0以上の値。
+// 返り値: 成功0、str未指定・maxlen=0・numが負なら-1、容量不足なら必要な桁数を返す(書き込みはしない)。
 int litoa(char *str,size_t maxlen,long num){
     if(str == NULL || maxlen == 0){
         return -1;
     }
-
-    long tmp_num = 1;
-    uint num_digit = 1;
-    //桁を求める
-    if(num >= 0){
-        while(num >= tmp_num){
-            num_digit++;
-            //右シフトで2倍し、5をかけて10倍する
-            tmp_num = (tmp_num << 1) * 5;
-        }
-        //文字配列数が足りない場合必要な桁数を返す
-        if(maxlen <= num_digit){
-            return num_digit;
-        }
-    }
-    else{
+    if(num < 0){
         return -1;
     }
 
-    
-    
+    //桁を求める。tmp_numは10の累乗で、numを初めて超えたところで止まる。
+    long tmp_num = 10;
+    uint num_digit = 1;
+    while(num >= tmp_num){
+        num_digit++;
+        //10倍するとlongの範囲を超えるので打ち切る(LONG_MAXは19桁)。
+        if(tmp_num > LONG_MAX / 10){
+            break;
+        }
+        tmp_num *= 10;
+    }
+    //終端NULの分も要るため、maxlenは桁数より1以上大きいこと
+    if(maxlen <= num_digit){
+        return (int)num_digit;
+    }
 
+    //下の桁から決まるので、配列の末尾から前へ埋める。
+    for(uint i = num_digit;i > 0;i--){
+        str[i - 1] = (char)('0' + (int)(num % 10));
+        num /= 10;
+    }
+    str[num_digit] = NUL_;
 
-
-
-
-
-
-
-
+    return 0;
 }
+
+
+long long editor_pow(const long x,const long y){
+    unsigned int i = 0;
+    long long tmp_powed = x;
+    while(i < y){
+        tmp_powed *= x;
+        i++;
+    }
+    return tmp_powed;
+}
+
+
+

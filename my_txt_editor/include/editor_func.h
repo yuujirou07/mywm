@@ -23,4 +23,5 @@ language get_env_language();
 
 int str_display_width(const char *str);
 
+long long editor_pow(long x,long y);
 #endif
