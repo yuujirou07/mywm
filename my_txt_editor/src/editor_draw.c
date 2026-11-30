@@ -113,6 +113,7 @@ void draw_line_numbers(struct editor_state *state) {
         char num_str[6];
         
         int size = snprintf(num_str, 6, "%d", (scr_data->scr_start_num + i) + 1);
+        size = ulitoa(num_str,6,(scr_data->scr_start_num + i) + 1);
         int draw_x = line_number_space - size;
         if(draw_x < 0){
             draw_x = 0;
