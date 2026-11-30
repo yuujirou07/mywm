@@ -334,7 +334,7 @@ int litoa(char *str,size_t maxlen,long num){
 
     size_t using_digit = maxlen - 1;
     long tmp_num = 1;
-    uint num_digit = 0;
+    uint num_digit = 1;
     //桁を求める
     if(num >= 0){
         while(num >= tmp_num){
@@ -347,7 +347,6 @@ int litoa(char *str,size_t maxlen,long num){
         return -1;
     }
 
-    
 
 
 
