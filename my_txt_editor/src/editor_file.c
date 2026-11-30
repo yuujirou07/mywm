@@ -769,13 +769,6 @@ const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
             name_end--;
         }
 
-        char *last_slash = strrchr(path->path_name,'/');
-        if(last_slash == NULL){
-            return NULL;
-        }
-        name_end = last_slash;
-
-
         char *name_start = name_end;
         while(name_start > path->path_name && name_start[-1] != '/'){
             name_start--;
