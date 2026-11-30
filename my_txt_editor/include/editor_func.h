@@ -23,5 +23,6 @@ language get_env_language();
 
 int str_display_width(const char *str);
 
+int ulitoa(char *str,size_t maxlen,unsigned long num);
 long long editor_pow(long x,long y);
 #endif
