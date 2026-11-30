@@ -3,6 +3,7 @@
 #include<stdlib.h>
 #include "editor_log.h"
 #include"editor.h"
+#include "editor_screen.h"
 #include "editor_types.h"
 
 

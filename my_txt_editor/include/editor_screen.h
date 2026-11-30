@@ -16,6 +16,18 @@ bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input
 bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int input_result);
 
 void reset_jump_mode(struct editor_state *state);
+
+// screen_state/editor_edit_screen.c
+void handle_backspace(syntax *syntax,struct editor_state *state);
+void handle_newline(syntax *syntax,struct editor_state *state);
+void handle_tab(WINDOW *win, struct editor_state *state);
+void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state);
+void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch);
+
+// screen_state/editor_file_browse_screen.c
+void resize_file_browser(struct editor_state *state);
+void set_file_browse_path_input_mode(struct file_browse_state *file_browse,bool flag);
+bool get_file_browse_path_input_mode(struct file_browse_state *file_browse);
 void show_make_file_prompt(WINDOW *win, struct editor_state *state, struct box *file_box,
                            int screen_center_y, struct pos screen_center_pos);
 bool editor_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch);
