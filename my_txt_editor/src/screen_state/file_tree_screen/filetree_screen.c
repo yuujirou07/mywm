@@ -134,7 +134,7 @@ bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int
 // ctxの既存ツリー幅が画面内なら、幅をwidthへ更新して編集領域と再描画要求を設定する。
 // 返り値: 更新0、既存幅が0以下または画面幅以上なら-1。新しいwidthの範囲は呼び出し側で保証する。
 int change_file_tree_width(struct editor_input_context *ctx,int width){
-    int x = getmaxx(stdscr);
+    const int x = getmaxx(stdscr);
     
     file_tree_data *tmp_ft_data = &ctx->state->file_tree_data;
     if(tmp_ft_data->ft_box.w <= 0 || x <= tmp_ft_data->ft_box.w){

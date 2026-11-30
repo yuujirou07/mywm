@@ -297,9 +297,9 @@ int get_write_screen_pos_chr(struct editor_state *state,struct pos pos,char *chr
             return -1;
     }
 
-    int logical_line_pos = state->scr.scr_start_num + pos.y;
-    int line_start_num = state->file_data.file_line_start_num[logical_line_pos];
-    char *str_line_start_ptr = state->file_data.file_str_data[line_start_num];
+    const int logical_line_pos = state->scr.scr_start_num + pos.y;
+    const int line_start_num = state->file_data.file_line_start_num[logical_line_pos];
+    const char *str_line_start_ptr = state->file_data.file_str_data[line_start_num];
     if((int)strlen(str_line_start_ptr) < pos.x){
         chr = NULL;
         return -1;
