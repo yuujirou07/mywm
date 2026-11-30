@@ -330,7 +330,7 @@ int str_display_width(const char *str){
 // 非負のnumを10進文字列へ変換する。
 // 引数: str=書込み先、maxlen=strの容量(終端NULを含む)、num=0以上の値。
 // 返り値: 成功0、str未指定・maxlen=0・numが負なら-1、容量不足なら必要な桁数を返す(書き込みはしない)。
-int litoa(char *str,size_t maxlen,long num){
+int litoa(char *str,size_t maxlen,unsigned long num){
     if(str == NULL || maxlen == 0){
         return -1;
     }
@@ -339,7 +339,7 @@ int litoa(char *str,size_t maxlen,long num){
     }
 
     //桁を求める。tmp_numは10の累乗で、numを初めて超えたところで止まる。
-    long tmp_num = 10;
+    unsigned long tmp_num = 10;
     uint num_digit = 1;
     while(num >= tmp_num){
         num_digit++;
