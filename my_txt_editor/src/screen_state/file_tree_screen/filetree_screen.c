@@ -297,7 +297,8 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
     if(wchr == KEY_BACKSPACE){
         size_t search_str_len = wcslen(tmp_search_data->serch_str);
         if(search_str_len > 0){
-            tmp_search_data->serch_str[search_str_len] = WNUL_;
+            tmp_search_data->serch_str[search_str_len - 1] = WNUL_;
+            state->render_flags |= RENDER_FILETREE;
         }
     }
 

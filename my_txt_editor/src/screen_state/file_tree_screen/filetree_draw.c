@@ -227,14 +227,15 @@ int ft_draw_serch_input(struct editor_state *state){
     const int str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
     const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
-    size_t wchr_draw_start_offset = 0;
 
     struct pos cur_pos = get_screen_cursor_pos(state);
-    mvaddwstr(cur_pos.y,cur_pos.x,tmp_wchr);
+    mvaddwstr(
+        tmp_search_data->ft_search_box.pos.y,
+        tmp_search_data->ft_search_box.pos.x,
+        tmp_wchr
+    );
     
-    const int wstr_len = wcslen(tmp_wchr);
-    const int wstr_width = wcswidth(tmp_wchr_start_draw_offset,wstr_len);
-    cur_pos.x += wstr_width;
+    const int wstr_width = wcswidth(tmp_wchr,wcslen(tmp_wchr));
     cur_pos_push(cur_pos,state);
 
    return 0;
