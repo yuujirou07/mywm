@@ -245,7 +245,6 @@ int ft_draw_serch_input(struct editor_state *state){
         }
     }
 
-
     struct pos cur_pos = tmp_search_data->ft_search_box.pos;
     mvhline(cur_pos.y,cur_pos.x,' ',tmp_search_data->ft_search_box.w);
 
