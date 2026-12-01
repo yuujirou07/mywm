@@ -17,6 +17,13 @@
 static void end_process(struct editor_state *state);
 static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]);
 
+// 起動時の初期化。main()の可読性のために段階ごとに分けている。
+static int init_terminal(struct editor_state *state);
+static int init_text_buffer(struct editor_state *state);
+static void init_layout(struct editor_state *state, struct editor_input_context *ctx,
+                        struct box *status_bar);
+static int init_file_browse(struct editor_state *state);
+
 // parse_argument()が解決した起動時間ログのパス。借用されるだけなので寿命のある静的領域に置く。
 static char startuptime_log_file_path_name[PATH_MAX];
 
@@ -59,183 +66,15 @@ int main(int argc, char *argv[])
    //カスタム設定のバグになる値を検出する関数の設置
     init_settings_data(&state);
     
-    setlocale(LC_ALL, "");
-    // 危険: initscr()以降の失敗returnでendwin()を呼ばない経路が複数ある。
-    // その経路では端末がraw/noecho相当の状態に残る可能性がある。
-    win = initscr();
-
-
-    cbreak();
-    noecho();
-    nodelay(stdscr,false);
-    keypad(win, TRUE); 
-    my_cur_set(&state,false);
-
-    //cursesカーラー初期化
-    init_curses_color(&state);
-
-
-    // 固定の色ペアはinit_curses_colorが登録済み。構文色はPAIR_SYNTAX_BASE以降へ登録する。
-    if(state.settings_data.built_in_syntax){
-        init_syntax_colors();
-    }
-    
-
-    // 編集カーソルはここが唯一の初期化場所。以降、位置はstate.cursorだけが持ち、
-    // 端末側へはeditor_sync_cursor()で反映する。
-    state.cursor.file_pos = (struct pos){0,0};
-
-    getmaxyx(win, state.scr.scr_size.y, state.scr.scr_size.x);
-    clear();
-
-    int line_cap = state.settings_data.default_load_line_size;
-    // ファイルを開くまでは各行へ画面幅分の容量を割り当てておく。
-    // 足りなくなった行はeditor_ensure_line_cap()が伸ばす。
-    int default_line_cols = (state.scr.scr_size.x > 0)
-        ? state.scr.scr_size.x : EDITOR_LINE_COL_SLACK_;
-    if(line_cap < 1 || default_line_cols > LONG_MAX / line_cap){
-        printf("line buffer size is too large");
+    if(init_terminal(&state) != 0){
         return 1;
     }
-    if(!editor_alloc_text_buffer(&state, line_cap, (long)line_cap * default_line_cols)){
-        printf("state.str.wint_line_str_data calloc error");
-        return 1;
-    }
+    win = input_context.win;
 
-    for(int i = 0; i < line_cap; i++){
-        state.str.line_offset[i] = (long)i * default_line_cols;
-        state.str.line_cap[i]    = default_line_cols;
-    }
+    if(init_text_buffer(&state) != 0) goto fail;
+    init_layout(&state, &input_context, &status_bar);
+    if(init_file_browse(&state) != 0) goto fail;
 
-    state.str.input_data_list.input_data_allocate_num = 64;
-    
-
-
-
-    input_context.ask_make_file_mode.screen_center_y =  state.scr.scr_size.y / 2;
-
-    state.file_browse.box.w = state.scr.scr_size.x / FILE_BROWSE_WIDTH_DIV_;
-    state.file_browse.box.h = input_context.ask_make_file_mode.screen_center_y;
-    state.file_browse.box.pos.x = (state.scr.scr_size.x / 2) - state.file_browse.box.w / 2;
-    state.file_browse.box.pos.y = state.scr.scr_size.y / FILE_BROWSE_TOP_DIV_;
-
-    ft_init_file_tree(&state.file_tree_data);
-
-    state.edit_input_complete_data.box.pos = (struct pos){0,0};
-    state.edit_input_complete_data.box.h = 
-        state.settings_data.auto_complete_settings_data.auto_complete_window_size.y;
-        
-    state.edit_input_complete_data.box.w = 
-        state.settings_data.auto_complete_settings_data.auto_complete_window_size.x;
-
-    
-    my_cur_set(&state,true);
-    raw();
-    scrollok(win, TRUE);
-    mouseinterval(0); // クリックの判定待ちを最小にして、ダブルクリックを待たず即反応させる。
-    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);  
-    printf("\033[?1002h");
-    fflush(stdout);
-    
-
-    // ファイルブラウザ初期ディレクトリの絶対パスを取得する。
-    if(getcwd(state.file_browse.path_name, sizeof(state.file_browse.path_name)) == NULL) {
-        perror("getcwd");
-        return 1;
-    }
-    struct dir_table now_path = {.path_name = state.file_browse.path_name};
-    if(now_open_path_name(&now_path,set) == NULL)return 0;
-    state.write_area.x_start = state.settings_data.line_number_space + 1;
-    state.write_area.y_start = 0;
-    state.write_area.x_end   = state.scr.scr_size.x-1;
-    state.write_area.y_end   = state.scr.scr_size.y;
-    if(state.settings_data.show_status_bar){
-        status_bar.w = state.scr.scr_size.x;
-        status_bar.h = 1;
-        if(state.settings_data.bar_side_state == top){
-            status_bar.pos = (struct pos){0, 1};
-            state.write_area.y_start = status_bar.pos.y + status_bar.h;
-        }
-        else{
-            status_bar.pos = (struct pos){0, state.scr.scr_size.y - 1};
-            state.write_area.y_end = status_bar.pos.y;
-        }
-    }
-    state.status_bar   = &status_bar;
-    editor_apply_write_area(&state);
-    state.write_area.h = state.write_area.y_end - state.write_area.y_start;
-
-    state.file_browse.area.pos.x = state.file_browse.box.pos.x + 1;
-    state.file_browse.area.pos.y = state.file_browse.box.pos.y + 1;
-    state.file_browse.area.h = state.file_browse.box.h - 2; // 上下の枠線を除く。
-    state.file_browse.area.w = state.file_browse.box.w - 2; // 左右の枠線を除く。
-
-    snprintf(state.settings_data.lsp.lsp_language,
-         sizeof(state.settings_data.lsp.lsp_language),
-         "%s", "c");
-
-    memset(&state.write_file_name_area,0,sizeof(struct box));
-
-    state.file_data.file_line_start_num = calloc(state.settings_data.default_load_line_size, sizeof(long));
-    
-
-    if(state.file_data.file_line_start_num == NULL){
-        editor_free_text_buffer(&state);
-        return 1;
-    }
-    state.settings_screen_data.box = (struct box){(struct pos){0,0},0,0};
-
-    if(load_settings_screen_items(&state.settings_screen_data) < 0){
-        error_log_write("settings item load error\n");
-        end_process(&state);
-        return 1;
-    }
-    
-
-
-    editor_set_screen_state(
-        &state,
-        state.settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode
-    );
-
-    // 一覧テーブルは各エントリの名前と種別を保持する。
-    // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
-    state.file_browse.dir_name_table_rows = 
-        (state.file_browse.area.h > 0)? state.file_browse.area.h : 1;
-
-    state.file_browse.dir_name_table =
-        calloc(
-            (size_t)state.file_browse.dir_name_table_rows,
-            sizeof(*state.file_browse.dir_name_table)
-        );
-
-    int allocate_total_str_size     = state.settings_data.load_buffer_lines;
-    state.file_data.file_str_data   = calloc(allocate_total_str_size,sizeof(char*));
-    if(state.file_browse.dir_name_table == NULL || 
-        state.file_data.file_str_data == NULL){
-
-        free(state.file_browse.dir_name_table);
-        free(state.file_data.file_str_data);
-        free(state.file_data.file_line_start_num);
-        editor_free_text_buffer(&state);
-        return 1;
-    }
-    state.file_browse.dir_num = 0;
-    state.file_browse.dir_name_table_num = 0;
-
-    load_dir_table(
-        &state,
-        &state.file_browse.dir_name_table,
-        &state.file_browse.dir_name_table_rows,
-        state.file_browse.path_name,
-        0,
-        &state.file_browse.dir_num,
-        &state.file_browse.dir_name_table_num
-    );
-
-    input_context.ask_make_file_mode.screen_center_pos.x = state.scr.scr_size.x / 2;
-    input_context.ask_make_file_mode.screen_center_pos.y = input_context.ask_make_file_mode.screen_center_y;
-    
     bkgd(COLOR_PAIR(PAIR_TEXT_));
     editor_sync_cursor(&state);
     set_cur_pos(&state);
@@ -459,8 +298,11 @@ int main(int argc, char *argv[])
 
 
     return 0;
-}
 
+fail:
+    end_process(&state);
+    return 1;
+}
 
 // stateの行・本文・設定項目・アイコン用メモリとログを解放し、端末表示を終了する。
 // 返り値: なし。stateとその参照先は初期化済みであること。
@@ -488,6 +330,185 @@ static void end_process(struct editor_state *state){
     clear();
     refresh();
     endwin();
+}
+
+
+// 端末をncursesモードへ入れ、色・カーソル・マウス・画面寸法を初期化する。
+// 返り値: 成功0、initscr()失敗1。state->input_ctxとsettings_dataは設定済みであること。
+static int init_terminal(struct editor_state *state){
+    setlocale(LC_ALL, "");
+
+    WINDOW *win = initscr();
+    if(win == NULL){
+        return 1;
+    }
+    // 以降の入力・描画処理はctx->winを参照する。
+    state->input_ctx->win = win;
+
+    cbreak();
+    noecho();
+    nodelay(stdscr,false);
+    keypad(win, TRUE);
+    my_cur_set(state,false);
+
+    init_curses_color(state);
+
+    // 固定の色ペアはinit_curses_colorが登録済み。構文色はPAIR_SYNTAX_BASE以降へ登録する。
+    if(state->settings_data.built_in_syntax){
+        init_syntax_colors();
+    }
+
+    // 編集カーソルはここが唯一の初期化場所。以降の反映はeditor_sync_cursor()が行う。
+    state->cursor.file_pos = (struct pos){0,0};
+
+    getmaxyx(win, state->scr.scr_size.y, state->scr.scr_size.x);
+    clear();
+
+    my_cur_set(state,true);
+    raw();
+    scrollok(win, TRUE);
+    mouseinterval(0); // クリックの判定待ちを最小にして、ダブルクリックを待たず即反応させる。
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    printf("\033[?1002h");
+    fflush(stdout);
+
+    return 0;
+}
+
+// 編集バッファを画面幅分の容量で確保し、各論理行のオフセットと容量を設定する。
+// 返り値: 成功0、サイズ上限超過または確保失敗1。画面寸法はinit_terminal()で確定済みであること。
+static int init_text_buffer(struct editor_state *state){
+    int line_cap = state->settings_data.default_load_line_size;
+    // ファイルを開くまでは各行へ画面幅分の容量を割り当てておく。
+    // 足りなくなった行はeditor_ensure_line_cap()が伸ばす。
+    int default_line_cols = (state->scr.scr_size.x > 0)
+        ? state->scr.scr_size.x : EDITOR_LINE_COL_SLACK_;
+    if(line_cap < 1 || default_line_cols > LONG_MAX / line_cap){
+        printf("line buffer size is too large");
+        return 1;
+    }
+    if(!editor_alloc_text_buffer(state, line_cap, (long)line_cap * default_line_cols)){
+        printf("state.str.wint_line_str_data calloc error");
+        return 1;
+    }
+
+    for(int i = 0; i < line_cap; i++){
+        state->str.line_offset[i] = (long)i * default_line_cols;
+        state->str.line_cap[i]    = default_line_cols;
+    }
+
+    state->str.input_data_list.input_data_allocate_num = 64;
+    return 0;
+}
+
+// 画面寸法から各画面の枠・編集領域・ステータスバーを決め、state->status_barを接続する。
+// 返り値: なし。status_barは呼び出し側が所有し、stateはそれを借用する。
+static void init_layout(struct editor_state *state, struct editor_input_context *ctx,
+                        struct box *status_bar){
+    ctx->ask_make_file_mode.screen_center_y = state->scr.scr_size.y / 2;
+    ctx->ask_make_file_mode.screen_center_pos.x = state->scr.scr_size.x / 2;
+    ctx->ask_make_file_mode.screen_center_pos.y = ctx->ask_make_file_mode.screen_center_y;
+
+    state->file_browse.box.w = state->scr.scr_size.x / FILE_BROWSE_WIDTH_DIV_;
+    state->file_browse.box.h = ctx->ask_make_file_mode.screen_center_y;
+    state->file_browse.box.pos.x = (state->scr.scr_size.x / 2) - state->file_browse.box.w / 2;
+    state->file_browse.box.pos.y = state->scr.scr_size.y / FILE_BROWSE_TOP_DIV_;
+
+    // 枠の内側は枠線1セル分だけ内側へ寄せる。
+    state->file_browse.area.pos.x = state->file_browse.box.pos.x + 1;
+    state->file_browse.area.pos.y = state->file_browse.box.pos.y + 1;
+    state->file_browse.area.h = state->file_browse.box.h - 2; // 上下の枠線を除く。
+    state->file_browse.area.w = state->file_browse.box.w - 2; // 左右の枠線を除く。
+
+    ft_init_file_tree(&state->file_tree_data);
+
+    state->edit_input_complete_data.box.pos = (struct pos){0,0};
+    state->edit_input_complete_data.box.h =
+        state->settings_data.auto_complete_settings_data.auto_complete_window_size.y;
+    state->edit_input_complete_data.box.w =
+        state->settings_data.auto_complete_settings_data.auto_complete_window_size.x;
+
+    state->write_area.x_start = state->settings_data.line_number_space + 1;
+    state->write_area.y_start = 0;
+    state->write_area.x_end   = state->scr.scr_size.x-1;
+    state->write_area.y_end   = state->scr.scr_size.y;
+    if(state->settings_data.show_status_bar){
+        status_bar->w = state->scr.scr_size.x;
+        status_bar->h = 1;
+        if(state->settings_data.bar_side_state == top){
+            status_bar->pos = (struct pos){0, 1};
+            state->write_area.y_start = status_bar->pos.y + status_bar->h;
+        }
+        else{
+            status_bar->pos = (struct pos){0, state->scr.scr_size.y - 1};
+            state->write_area.y_end = status_bar->pos.y;
+        }
+    }
+    state->status_bar = status_bar;
+    editor_apply_write_area(state);
+    state->write_area.h = state->write_area.y_end - state->write_area.y_start;
+
+    snprintf(state->settings_data.lsp.lsp_language,
+         sizeof(state->settings_data.lsp.lsp_language),
+         "%s", "c");
+
+    memset(&state->write_file_name_area,0,sizeof(struct box));
+}
+
+// カレントディレクトリを起点に、ファイル一覧・本文バッファ・設定項目を確保する。
+// 返り値: 成功0、パス取得・確保・設定項目読込の失敗1。init_layout()の後で呼ぶこと。
+static int init_file_browse(struct editor_state *state){
+    // ファイルブラウザ初期ディレクトリの絶対パスを取得する。
+    if(getcwd(state->file_browse.path_name, sizeof(state->file_browse.path_name)) == NULL){
+        perror("getcwd");
+        return 1;
+    }
+    struct dir_table now_path = {.path_name = state->file_browse.path_name};
+    if(now_open_path_name(&now_path,set) == NULL){
+        return 1;
+    }
+
+    state->file_data.file_line_start_num =
+        calloc(state->settings_data.default_load_line_size, sizeof(long));
+    if(state->file_data.file_line_start_num == NULL){
+        return 1;
+    }
+
+    state->settings_screen_data.box = (struct box){(struct pos){0,0},0,0};
+    if(load_settings_screen_items(&state->settings_screen_data) < 0){
+        error_log_write("settings item load error\n");
+        return 1;
+    }
+
+    editor_set_screen_state(state,
+        state->settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
+
+    // 一覧テーブルは各エントリの名前と種別を保持する。
+    // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
+    state->file_browse.dir_name_table_rows =
+        (state->file_browse.area.h > 0)? state->file_browse.area.h : 1;
+    state->file_browse.dir_name_table =
+        calloc((size_t)state->file_browse.dir_name_table_rows,
+               sizeof(*state->file_browse.dir_name_table));
+
+    int allocate_total_str_size   = state->settings_data.load_buffer_lines;
+    state->file_data.file_str_data = calloc(allocate_total_str_size,sizeof(char*));
+    if(state->file_browse.dir_name_table == NULL ||
+       state->file_data.file_str_data == NULL){
+        free(state->file_browse.dir_name_table);
+        state->file_browse.dir_name_table = NULL;
+        return 1;
+    }
+
+    load_dir_table(state,
+        &state->file_browse.dir_name_table,
+        &state->file_browse.dir_name_table_rows,
+        state->file_browse.path_name,
+        0,
+        &state->file_browse.dir_num,
+        &state->file_browse.dir_name_table_num);
+
+    return 0;
 }
 
 
