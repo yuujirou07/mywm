@@ -251,24 +251,7 @@ int main(int argc, char *argv[])
     bool open_start_menu = state.settings_data.show_start_menu;
     // スタートメニューは共有ライブラリ(プラグイン)として実行時に読み込む。
     if(state.settings_data.show_start_menu){
-        char plugin_path[PATH_MAX];
-        if(editor_path_from_config_home(plugin_path, sizeof(plugin_path), START_MENU_SO_PATH_) == 0){
-            handle = dlopen(plugin_path, RTLD_NOW);
-        }
-        //スタートメニューsoファイルが見つからないならエラーを出す
-        if(handle == NULL){
-            editor_error_screen(&state,"can not load start menu data");
-            error_log_write("sry can not open so file :(\n"); 
-        }
-        else{
-            start_menu = (Start_Menu)dlsym(handle,"draw_start_menu");
-            if(start_menu == NULL){
-                error_log_write("dlsym failed\n");
-                dlclose(handle);
-                end_process(&state);
-                return 1;
-            }
-        }
+        handle = start_menu_plugin(&state,&start_menu);
     }
     
     input_context.win = win;

@@ -43,5 +43,8 @@ void show_make_file_prompt(WINDOW *win, struct editor_state *state, struct box *
                            int screen_center_y, struct pos screen_center_pos);
 int file_save_motion(struct editor_input_context *ctx);
 
+// screen_state/editor_start_menu_screen.c
+void *start_menu_plugin(struct editor_state *state, Start_Menu *out_plugin);
+
 
 #endif

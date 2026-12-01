@@ -86,25 +86,36 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
 
 
 
-void *start_menu_plugin(struct editor_state *state){
+// スタートメニュープラグインの.soを読み込み、draw_start_menuを取り出す。
+// 引数: state=エラー表示先、out_plugin=取り出した関数ポインタの格納先。
+// 返り値: 読み込んだdlopenハンドル(main.cが終了時にdlcloseする)。失敗時NULLで、*out_pluginはNULL。
+void *start_menu_plugin(struct editor_state *state, Start_Menu *out_plugin){
+    if(state == NULL || out_plugin == NULL){
+        return NULL;
+    }
+    *out_plugin = NULL;
 
-    void *tmp_handle = NULL;    
     char plugin_path[PATH_MAX];
-    if(editor_path_from_config_home(plugin_path, sizeof(plugin_path), START_MENU_SO_PATH_) == 0){
-        tmp_handle = dlopen(plugin_path, RTLD_NOW);
-    }
-    //スタートメニューsoファイルが見つからないならエラーを出す
-    if(tmp_handle == NULL){
+    if(editor_path_from_config_home(plugin_path, sizeof(plugin_path), START_MENU_SO_PATH_) != 0){
         editor_error_screen(state,"can not load start menu data");
-        error_log_write("sry can not open so file :(\n"); 
+        error_log_write("start menu plugin path is too long\n");
+        return NULL;
     }
-    else{
-        Start_Menu start_menu = (Start_Menu)dlsym(tmp_handle,"draw_start_menu");
-        if(start_menu == NULL){
-            error_log_write("dlsym failed\n");
-            dlclose(tmp_handle);
-            return NULL;
-        }
+
+    void *handle = dlopen(plugin_path, RTLD_NOW);
+    //スタートメニューsoファイルが見つからないならエラーを出す
+    if(handle == NULL){
+        editor_error_screen(state,"can not load start menu data");
+        error_log_write("sry can not open so file :(\n");
+        return NULL;
     }
-    return tmp_handle;
+
+    *out_plugin = (Start_Menu)dlsym(handle,"draw_start_menu");
+    if(*out_plugin == NULL){
+        error_log_write("dlsym failed\n");
+        dlclose(handle);
+        return NULL;
+    }
+
+    return handle;
 }
