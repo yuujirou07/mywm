@@ -101,10 +101,10 @@ enum path_type get_path_type(const char *path){
         return PATH_TYPE_ERROR;
     }
 
-    if(S_ISDIR(path_state.st_mode)){
+    else if(S_ISDIR(path_state.st_mode)){
         return PATH_TYPE_DIR;
     }
-    if(S_ISREG(path_state.st_mode)){
+    else if(S_ISREG(path_state.st_mode)){
         return PATH_TYPE_FILE;
     }
     if(S_ISLNK(path_state.st_mode)){

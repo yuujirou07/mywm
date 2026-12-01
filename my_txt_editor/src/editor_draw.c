@@ -622,7 +622,11 @@ int clear_box_area(struct box b){
     if(b.h <= 2 || b.w <= 2)return -1;
     attr_t clear_attr = COLOR_PAIR(PAIR_TEXT_);
     for(int i = 0;i < b.h;i++){
-        mvhline(b.pos.y + i,b.pos.x,L' '|clear_attr,b.w );
+        mvhline(
+            b.pos.y + i,
+            b.pos.x,L' '|clear_attr,
+            b.w 
+        );
     }
     return 0;
 }
