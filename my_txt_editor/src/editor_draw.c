@@ -665,7 +665,11 @@ int redraw_write_area_line_str(struct editor_state *state,uint16_t line,uint16_t
     size = (size > state->write_area.h - line)?state->write_area.h - line:size;
     for(int i = 0;i < size;i++){
         //行の範囲外はdraw_editor_buffer_line()が空行として扱う
-        draw_editor_buffer_line(state,state->scr.scr_start_num + line + i,line + i);
+        draw_editor_buffer_line(
+            state,
+            state->scr.scr_start_num + line + i,
+            line + i
+        );
         
     }
     return 0;
