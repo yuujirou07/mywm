@@ -124,6 +124,7 @@ int main(int argc, char *argv[])
         printf("state.str.wint_line_str_data calloc error");
         return 1;
     }
+    
     for(int i = 0; i < line_cap; i++){
         state.str.line_offset[i] = (long)i * default_line_cols;
         state.str.line_cap[i]    = default_line_cols;
@@ -169,8 +170,6 @@ int main(int argc, char *argv[])
         perror("getcwd");
         return 1;
     }
-
-    
     struct dir_table now_path = {.path_name = state.file_browse.path_name};
     if(now_open_path_name(&now_path,set) == NULL)return 0;
     state.file_data.description_line_end = 0;
