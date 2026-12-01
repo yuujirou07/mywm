@@ -641,8 +641,15 @@ int draw_edit_complete_world(struct editor_state *state){
     if(state->edit_input_complete_data.word_data.world_num <= 0)return 0;
     
     for(int i = 0;i < state->edit_input_complete_data.box.h - 2;i++){
-        if(cmp_data->world[i][0] == WNUL_)continue;
-        mvaddnwstr(tmp_cmp_box.pos.y + i,tmp_cmp_box.pos.x + 1,cmp_data->world[i],tmp_cmp_box.w - 2);
+        if(cmp_data->world[i][0] == WNUL_){
+            continue;
+        }
+        mvaddnwstr(
+            tmp_cmp_box.pos.y + i,
+            tmp_cmp_box.pos.x + 1,
+            cmp_data->world[i],
+            tmp_cmp_box.w - 2
+        );
     }
     return 0;
 }
