@@ -39,7 +39,7 @@ bool handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint
         my_cur_set(state,true);
         reset_jump_mode(state);
         editor_set_screen_state(state, edit_screen_mode);
-        if(state->settings_data->built_in_syntax){
+        if(state->settings_data.built_in_syntax){
             set_syntax_data(syntax,state);
         }
     }
@@ -59,8 +59,8 @@ void draw_line_jump(struct editor_state *state){
     struct pos prompt_pos = {state->write_area.x_start - 1,
                              state->write_area.y_start};
 
-    if(state->settings_data->show_status_bar){
-        prompt_pos.y = (state->settings_data->bar_side_state == top)
+    if(state->settings_data.show_status_bar){
+        prompt_pos.y = (state->settings_data.bar_side_state == top)
             ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
         prompt_pos.x = state->status_bar->pos.x;
     }

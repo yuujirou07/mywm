@@ -11,7 +11,7 @@ FILE *key_log_file = NULL;
 // 返り値: 追加0。上限(key_log_buffer_size)到達、または確保・再確保の失敗は-1。
 int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_state){
     if(state->key_board_data.key_log_data.key_count >= 
-            state->settings_data->key_log_settings.key_log_buffer_size){
+            state->settings_data.key_log_settings.key_log_buffer_size){
         return -1; 
     }
 
@@ -31,8 +31,8 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
         state->key_board_data.key_log_data.key_count){
         size_t tmp_realloc_num = 
             (state->key_board_data.key_log_data.key_count * 2 >= 
-                state->settings_data->key_log_settings.key_log_buffer_size)?
-                state->settings_data->key_log_settings.key_log_buffer_size:
+                state->settings_data.key_log_settings.key_log_buffer_size)?
+                state->settings_data.key_log_settings.key_log_buffer_size:
                 state->key_board_data.key_log_data.key_count * 2;
         
 

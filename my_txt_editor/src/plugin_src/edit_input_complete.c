@@ -14,7 +14,7 @@ int init_edit_complete_data(struct editor_state *state){
         &state->edit_input_complete_data;
 
     auto_complete_settings_data *tmp_settings_comp_data = 
-        &state->settings_data->auto_complete_settings_data;
+        &state->settings_data.auto_complete_settings_data;
 
     tmp_comp_data->show_data.size = tmp_settings_comp_data->auto_complete_window_size;
     tmp_comp_data->show_data.pos_mode = tmp_settings_comp_data->auto_complete_position_mode;

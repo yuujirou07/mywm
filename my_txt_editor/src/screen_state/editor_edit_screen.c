@@ -15,17 +15,17 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
 
-    if(state->file_data.now_open_path_name[0] != NUL_ && state->settings_data->show_status_bar){
+    if(state->file_data.now_open_path_name[0] != NUL_ && state->settings_data.show_status_bar){
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
     }
     if (input_result == KEY_CODE_YES && ch == KEY_BACKSPACE && state->cursor.is_cur_show) {
         reduce_edit_comp_candidacy_part_data(state);
         handle_backspace(&ctx->syntax_data, state);
-        if(state->settings_data->lsp.lsp_use){
+        if(state->settings_data.lsp.lsp_use){
             send_lsp_did_change(ctx);
         }
-        if(state->settings_data->built_in_syntax){
+        if(state->settings_data.built_in_syntax){
             set_syntax_data(&ctx->syntax_data,state);
         }
         return true;
@@ -78,7 +78,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
     if (state->cursor.is_cur_show) {
         
         if (ch == KEY_ENTER || ch == '\n' || ch == '\r') {
-            if(state->settings_data->built_in_syntax){
+            if(state->settings_data.built_in_syntax){
                 syntax *tmp_syntax = &ctx->syntax_data;
                 apply_completion_to_editor(tmp_syntax,state);
             }
@@ -95,12 +95,12 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
 
             }
             handle_char_input(win, (wchar_t)ch, state);
-            if(state->settings_data->lsp.lsp_use){
+            if(state->settings_data.lsp.lsp_use){
                 send_lsp_did_change(ctx);
             }
         }
         //struct pos write_area_pos = editor_cursor_write_area_pos(state);
-        if(state->settings_data->built_in_syntax){
+        if(state->settings_data.built_in_syntax){
             set_syntax_data(&ctx->syntax_data,state);
         }
         state->render_flags |= RENDER_LINE_STATUS;
@@ -115,10 +115,10 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
             my_cur_set(state,true);
 
             handle_char_input(win, (wchar_t)ch, state);
-            if(state->settings_data->lsp.lsp_use){
+            if(state->settings_data.lsp.lsp_use){
                 send_lsp_did_change(ctx);
             }
-            if(state->settings_data->built_in_syntax){
+            if(state->settings_data.built_in_syntax){
                 set_syntax_data(&ctx->syntax_data,state);
             }
             state->render_flags |= RENDER_LINE_STATUS;
@@ -129,11 +129,11 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
             my_cur_set(state,true);
             move_view_to_line(state, n - 1, 0);
 
-            if(state->settings_data->built_in_syntax){
+            if(state->settings_data.built_in_syntax){
                 set_syntax_data(&ctx->syntax_data,state);
             }
             
-            if(state->settings_data->auto_complete_settings_data.auto_complete_enabled){
+            if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
                 state->edit_input_complete_data.show = true;
                 state->render_flags |= RENDER_FILE_DATA;
             }
@@ -158,7 +158,7 @@ static void send_lsp_did_change(struct editor_input_context *ctx){
     char *text;
     int next_version;
 
-    if(!state->settings_data->lsp.lsp_use || lsp == NULL ||
+    if(!state->settings_data.lsp.lsp_use || lsp == NULL ||
        !lsp->initialized || lsp->to_server_fd < 0 ||
        lsp->update_data.file_update_counter < 1 ||
        strcmp(lsp->update_data.path_name, state->file_data.now_open_path_name) != 0 ||
@@ -208,10 +208,10 @@ int editor_input_str(struct editor_state *state,wchar_t *str){
 // start_pos/end_posは画面座標の区切り線端点、winは下位描画関数へ渡す。返り値: なし。
 void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos start_pos,struct pos end_pos){
     draw_line_numbers(state);
-    if(state->settings_data->draw_split_line){
+    if(state->settings_data.draw_split_line){
         draw_line(start_pos,end_pos, all_draw_mode);
     }
-    if(state->settings_data->show_status_bar){
+    if(state->settings_data.show_status_bar){
         // draw_status_bar_path()はステータスバー行を丸ごと塗り直すため、
         // 行ステータスより先に描かないと"N/M"が消える。
         draw_status_bar_line(state,*state->status_bar);
@@ -232,7 +232,7 @@ void draw_file_data(struct editor_state *state){
 // 表示開始行がmoved行(正で下方向)動いた分だけ構文情報をずらし、新しく見える行を解析し直す。
 // 引数: syntax=ずらす構文情報、state=画面状態、moved=実際に動いた行数(0なら何もしない)。 返り値: なし。組み込み構文が無効なら何もしない。
 static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,int moved){
-    if(!state->settings_data->built_in_syntax || moved == 0)return;
+    if(!state->settings_data.built_in_syntax || moved == 0)return;
 
     const int h = state->write_area.h;
     int amount = moved > 0 ? moved : -moved;
@@ -253,7 +253,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     const mmask_t same_dir_ev = scroll_up
         ? (BUTTON4_PRESSED | BUTTON4_CLICKED)
         : (BUTTON5_PRESSED | BUTTON5_CLICKED);
-    const int sensitivity = state->settings_data->editor_scroll_sensitivity;
+    const int sensitivity = state->settings_data.editor_scroll_sensitivity;
     wint_t chr;
     MEVENT tmp_msev;
 
@@ -471,7 +471,7 @@ void handle_tab(WINDOW *win, struct editor_state *state) {
         return;
     }
 
-    for(int i = 0; i < state->settings_data->indent_range; i++){
+    for(int i = 0; i < state->settings_data.indent_range; i++){
         handle_char_input(win, L' ', state);
     }
 }
@@ -580,7 +580,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     }
 
     //入力候補ウィンドウ処理
-    if(state->settings_data->auto_complete_settings_data.auto_complete_enabled){
+    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
         if(ch != L' '){
             state->edit_input_complete_data.show = true;
             set_edit_comp_candidacy_part_data(state,ch);
@@ -595,7 +595,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
 // 矢印キー入力を処理し、行長を超えない位置へカーソルを移動する。画面端ではスクロールしながら表示内容を補う。
 // 引数: syntax=スクロール時にずらす構文情報、state=カーソルと表示位置を持つエディタ状態、ch=KEY_UP/DOWN/LEFT/RIGHT。 返り値: なし。
 void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch){
-    int line_limit = state->settings_data->default_load_line_size;
+    int line_limit = state->settings_data.default_load_line_size;
     if(line_limit <= 0)return;
     
 

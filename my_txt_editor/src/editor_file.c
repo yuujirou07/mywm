@@ -338,15 +338,15 @@ static size_t count_line_cells(const char *buff, int indent_range){
 // stateの現在のFILE位置から行頭オフセットと必要セル数の上限を収集する。読込上限はdefault_load_line_size行。
 // 返り値: なし。有効なFILEと行頭配列が必要で、再走査時のFILE位置と行カウンタは呼び出し側で戻す。
 void set_line_memory(struct editor_state *state){
-    int max_line_size = state->settings_data->max_line_size;
+    int max_line_size = state->settings_data.max_line_size;
     // 危険: max_line_sizeは設定JSONで上限を検査していない。
     // このVLAとload_all_lines()内のVLAが大きくなり、スタックを使い切る可能性がある。
     char dummy_buff[max_line_size];
-    int indent_range = state->settings_data->indent_range;
+    int indent_range = state->settings_data.indent_range;
     //ファイル内文字数カウンタ
     size_t file_data_total_str_size = 0;
     bool reached_eof = false;
-    for(int i = 0; i < state->settings_data->default_load_line_size; i++){
+    for(int i = 0; i < state->settings_data.default_load_line_size; i++){
         size_t dummy_buff_size = 0;
         // 行頭のファイル位置を先に控える。後でfseekして必要な行だけ読み直すための目次になる。
         state->file_data.file_line_start_num[state->file_data.file_line_start_num_counter++]
@@ -428,7 +428,7 @@ void load_all_lines(struct editor_state *state){
         exit(1);
     }
 
-    int max_line_size = state->settings_data->max_line_size;
+    int max_line_size = state->settings_data.max_line_size;
     char buf[max_line_size];
     wchar_t wide_buf[max_line_size];
 
@@ -470,7 +470,7 @@ void load_all_lines(struct editor_state *state){
         int visible_width = 0;
         for(size_t j = 0; j < converted && visible_width < line_room; j++){
             if(wide_buf[j] == '\t'){
-                for(int k = 0; k < state->settings_data->indent_range && visible_width < line_room; k++){
+                for(int k = 0; k < state->settings_data.indent_range && visible_width < line_room; k++){
                     cells[visible_width] = L' ';
                     visible_width++;
                 }
@@ -585,7 +585,7 @@ void save_file(struct editor_state *state){
 
     const char *now_open_path_name = state->file_data.now_open_path_name;
     if(now_open_path_name[0] == NUL_){
-        if(state->settings_data->ask_make_file){
+        if(state->settings_data.ask_make_file){
             editor_set_screen_state(state, ask_make_file_mode);
             return;
         }
@@ -963,7 +963,7 @@ int now_input_path_open(struct editor_state *state,syntax *syntax){
         editor_set_cursor(state,0,0);
         restore_edit_screen(state);
         set_file_browse_path_input_mode(&state->file_browse,false);
-        if(state->settings_data->built_in_syntax){
+        if(state->settings_data.built_in_syntax){
             set_syntax_data(syntax,state);
         }
     }

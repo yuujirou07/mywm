@@ -178,7 +178,7 @@ int clear_command_str(struct editor_state *state){
 // カーソルをステータスバー直上のコマンド入力位置へ移動し、入力用カーソルにする。
 // 返り値: 成功時0、ステータスバー非表示なら-1。
 int cursor_set_command_mode_position(struct editor_state *state){
-    if(state->settings_data->show_status_bar == false){
+    if(state->settings_data.show_status_bar == false){
         return -1;
     }
     struct pos status_bar_pos = state->status_bar->pos;

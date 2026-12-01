@@ -252,7 +252,7 @@ struct screen_state_log{
 // エディタ全体で共有する実行時状態。
 struct editor_state {
     struct editor_input_context *input_ctx; // 色表などを参照するための借用ポインタ。init_input_contextが設定する。
-    struct editor_settings    *settings_data; // 設定ファイルとデフォルト値から作った設定。
+    struct editor_settings    settings_data; // 設定ファイルとデフォルト値から作った設定。実体をここが所有する。
     struct scr_data            scr; // 画面サイズ・スクロール状態。
     struct str_data            str; // 編集バッファと行長情報。
     struct cursor              cursor; // 編集カーソルの論理位置。カーソルの唯一の情報源。

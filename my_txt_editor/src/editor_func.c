@@ -46,10 +46,10 @@ void handle_resize(WINDOW *win, struct editor_input_context *ctx){
 
     state->write_area.x_end = state->scr.scr_size.x - right_margin;
     state->write_area.y_end = state->scr.scr_size.y - bottom_margin;
-    if(state->settings_data->show_status_bar){
+    if(state->settings_data.show_status_bar){
         state->status_bar->w = state->scr.scr_size.x;
         state->status_bar->h = 1;
-        if(state->settings_data->bar_side_state == top){
+        if(state->settings_data.bar_side_state == top){
             state->status_bar->pos.y = state->write_area.y_start - state->status_bar->h;
         }
         else{
@@ -208,7 +208,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
 
     state->file_data.description_line_end = used_rows + 1;
     if(state->file_data.file_line_start_num_counter <
-       state->settings_data->default_load_line_size){
+       state->settings_data.default_load_line_size){
         state->file_data.file_line_start_num_counter++;
     }
 
@@ -218,12 +218,12 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
 // 言語を保存し、有効な構文着色と補完データを初期化する。
 // 引数: syntax=初期化する構文情報、state=settings_dataが設定済みのエディタ状態、lang=新しい言語。 返り値: 常に0。現実装では補完データの初期化失敗を返さない。
 int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang){
-    if(state->settings_data->built_in_syntax){
+    if(state->settings_data.built_in_syntax){
         init_syntax(syntax);
         set_syntax_language(lang,syntax);
     }
     env_language_ctl(&lang,set);
-    if(state->settings_data->auto_complete_settings_data.auto_complete_enabled){
+    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
         init_edit_complete_data(state);
     }
 
@@ -246,11 +246,11 @@ int init_input_context(struct editor_input_context *ctx,struct editor_state *sta
 }
 
 // state->settings_dataへ既定値を設定してから、設定JSONの有効な項目で上書きする。
-// 返り値: 常に0。state・settings_dataは呼び出し前に接続しておく。
+// 返り値: 常に0。stateは呼び出し前に初期化しておく。
 int init_settings_data(struct editor_state *state){
     //最初にデフォルト設定を読み込みユーザーが設定している項目だけ更新する
-    load_default_editor_settings(state->settings_data);
-    load_custom_editor_settings(state->settings_data);
+    load_default_editor_settings(&state->settings_data);
+    load_custom_editor_settings(&state->settings_data);
     return 0;
 }
 

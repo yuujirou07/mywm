@@ -48,7 +48,7 @@ static long clamp_editor_target_line(struct editor_state *state, long target_lin
 // 指定行を少し下に表示するための表示開始行を返す。
 // 引数: state=表示領域の高さを持つエディタ状態、target_line=画面内に表示したい論理行番号。 返り値: scr_start_numへ設定する表示開始行。
 static int draw_start_line_for_target(struct editor_state *state, long target_line){
-    int line_limit = state->settings_data->default_load_line_size;
+    int line_limit = state->settings_data.default_load_line_size;
     int context_lines = state->write_area.h - 1;
     if(context_lines > 15) context_lines = 15;
     if(context_lines < 0) context_lines = 0;
@@ -287,8 +287,8 @@ int editor_scroll_logical_line(struct editor_state *state,int diff){
     //スクロール時の最小値最大値ガード
     tmp_line_num = (tmp_line_num < 0)
         ?0:(tmp_line_num + state->write_area.h >
-            state->settings_data->default_load_line_size)
-                ?state->settings_data->default_load_line_size -
+            state->settings_data.default_load_line_size)
+                ?state->settings_data.default_load_line_size -
                     state->write_area.h:tmp_line_num;
 
     state->scr.scr_start_num = tmp_line_num;
@@ -309,7 +309,7 @@ int editor_filetree_offset(struct editor_state *state){
 
 // ファイルツリーの表示状態を反映し、編集領域の左端と幅を決め直す。
 void editor_apply_write_area(struct editor_state *state){
-    state->write_area.x_start = state->settings_data->line_number_space + 1 +
+    state->write_area.x_start = state->settings_data.line_number_space + 1 +
                                 editor_filetree_offset(state);
     int w = state->write_area.x_end - state->write_area.x_start;
     state->write_area.w = (w > 0) ? w : 0;

@@ -250,7 +250,7 @@ void request_draw_box(struct editor_state *state,struct box box){
 // stateの表示開始行とカーソル行をnum行だけ動かし、syntaxの着色位置もずらして再描画を要求する。
 // 引数: syntax/state/num(正で下)。返り値: なし。移動先が有効なときだけ更新し、桁は移動先行へ丸める。
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
-    int line_limit = state->settings_data->default_load_line_size;
+    int line_limit = state->settings_data.default_load_line_size;
     int next_cursor_line = state->cursor.file_pos.y + num;
     int next_scr_start = state->scr.scr_start_num + num;
     if(line_limit <= 0 || next_cursor_line < 0 || next_cursor_line >= line_limit || next_scr_start < 0){
@@ -263,7 +263,7 @@ void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
     state->scr.scr_start_num = next_scr_start;
 
     // 表示がnum行ずれるので構文情報は逆向きにずらし、新しく見える端の1行だけ解析し直す。
-    if(state->settings_data->built_in_syntax){
+    if(state->settings_data.built_in_syntax){
         scroll_syntax_pos_data(syntax,-num,state->write_area.h);
         int update_line = num > 0 ? state->write_area.h - 1 : 0;
         update_line_syntax_data(syntax, state,update_line);
@@ -289,11 +289,11 @@ void draw_status_bar_line(struct editor_state *state,struct box status_bar){
 // ステータスバー中央に現在開いているファイル名を描画する。
 // 引数: state=ファイルパスとステータスバー設定。 返り値: なし。
 void draw_status_bar_path(struct editor_state *state){
-    if(!state->settings_data->show_status_bar){
+    if(!state->settings_data.show_status_bar){
         return;
     }
     
-    int status_y = (state->settings_data->bar_side_state == top)
+    int status_y = (state->settings_data.bar_side_state == top)
         ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
     
     char *draw_path = NULL; 
@@ -321,7 +321,7 @@ void draw_status_bar_path(struct editor_state *state){
     }
     size_t draw_len = strlen(draw_path);
     int draw_x = state->status_bar->pos.x + (state->status_bar->w - draw_len) / 2;
-    if(state->settings_data->bar_side_state == top){
+    if(state->settings_data.bar_side_state == top){
         mvhline(status_y, state->status_bar->pos.x, ' ', state->status_bar->w);
     }
     else{
@@ -345,7 +345,7 @@ void clear_box(struct clear_box_data *clear_box){
 // ステータスバー右端へ現在行と総行数を描画する。
 // 引数: state=カーソル・行数・ステータスバー設定、win=描画先。現在は標準画面へ描くため未使用。 返り値: なし。ステータスバー非表示時は何もしない。
 void draw_line_status(struct editor_state *state,WINDOW *win){
-    if(!state->settings_data->show_status_bar){
+    if(!state->settings_data.show_status_bar){
         return;
     }
 
@@ -355,7 +355,7 @@ void draw_line_status(struct editor_state *state,WINDOW *win){
              state->cursor.file_pos.y+1, state->file_data.description_line_end);
     int total_line_len = strlen(line_status_str);
     struct pos write_start_pos;
-    write_start_pos.y = (state->settings_data->bar_side_state == top)
+    write_start_pos.y = (state->settings_data.bar_side_state == top)
         ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
     if(total_line_len > state->status_bar->w){
         total_line_len = state->status_bar->w;
@@ -605,7 +605,7 @@ int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
     //補完ウィンドウ移動後の下の文字の再描画(未表示なら旧枠はw,hが0)
     if(old_box.w > 0 && old_box.h > 0){
         redraw_write_area_line_str(state,old_box.pos.y,old_box.h);
-        if(state->settings_data->built_in_syntax){
+        if(state->settings_data.built_in_syntax){
             set_syntax_color_line(syntax, state,old_box.pos.y,old_box.h);
         }
     }

@@ -25,12 +25,12 @@ void show_filetree(struct editor_input_context *ctx,struct box ft_box){
     set_filetree_box(&state->file_tree_data,ft_box);
     state->file_tree_data.is_show = true;
 
-    if(state->settings_data->show_status_bar){
+    if(state->settings_data.show_status_bar){
         //ステータスバーが上または下に設定されている場合ファイルツリーと重なってしまうため、
         // ステータスバーのボックスデータを重ならない大きさに変更する
         //(左右にステータスバーを設置する機能は実装していない)
-        if(state->settings_data->bar_side_state == top ||
-            state->settings_data->bar_side_state == bottom){
+        if(state->settings_data.bar_side_state == top ||
+            state->settings_data.bar_side_state == bottom){
             int x = getmaxx(stdscr);
             //ステータスバーの範囲変更
             struct box tmp_status_bar_box =
@@ -67,10 +67,10 @@ void hide_filetree(struct editor_state *state){
     restore_edit_screen(state);
 
     //ステータスバーのサイズを戻す
-    if(state->settings_data->show_status_bar){
-        if(state->settings_data->bar_side_state == top || 
-            state->settings_data->bar_side_state == bottom){
-            int status_bar_y = (state->settings_data->bar_side_state == top)?1:getmaxy(stdscr) - 1;
+    if(state->settings_data.show_status_bar){
+        if(state->settings_data.bar_side_state == top || 
+            state->settings_data.bar_side_state == bottom){
+            int status_bar_y = (state->settings_data.bar_side_state == top)?1:getmaxy(stdscr) - 1;
             state->status_bar->pos = (struct pos){0,status_bar_y};
             state->status_bar->w = getmaxx(stdscr);
             state->status_bar->h = 3;
@@ -176,7 +176,7 @@ enum path_type ft_item_open_event(syntax *syntax,struct editor_state *state,ft_i
             state->render_flags |= RENDER_FILE_DATA;
             state->render_flags |= RENDER_EDIT_SCREEN_BASE;
             state->render_flags |= RENDER_FILETREE;
-            if(state->settings_data->built_in_syntax){
+            if(state->settings_data.built_in_syntax){
                 set_syntax_data(syntax,state);
             }
         }

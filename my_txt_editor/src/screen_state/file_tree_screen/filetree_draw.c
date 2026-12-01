@@ -152,7 +152,7 @@ static void ft_draw_item_data(struct editor_state *state,struct box ft_box,
         icon = view_data->is_open ? FILE_TREE_ICON_OPEN_ : FILE_TREE_ICON_CLOSE_;
     }
     else{
-        icon = get_file_ext_code(item_name,&state->settings_data->icon_data);
+        icon = get_file_ext_code(item_name,&state->settings_data.icon_data);
     }
 
     //アイコンの使用セル数

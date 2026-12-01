@@ -41,10 +41,8 @@ int main(int argc, char *argv[])
     }
     
    
-    struct editor_settings settings_data = {0};
     struct editor_state state      = {0};
     struct ascii_data   ascii_data = {0};
-    state.settings_data = &settings_data;
 
     struct editor_input_context input_context;
     struct box status_bar;
@@ -78,7 +76,7 @@ int main(int argc, char *argv[])
 
 
     // 固定の色ペアはinit_curses_colorが登録済み。構文色はPAIR_SYNTAX_BASE以降へ登録する。
-    if(state.settings_data->built_in_syntax){
+    if(state.settings_data.built_in_syntax){
         init_syntax_colors();
     }
     
@@ -92,7 +90,7 @@ int main(int argc, char *argv[])
     getmaxyx(win, state.scr.scr_size.y, state.scr.scr_size.x);
     clear();
 
-    int line_cap = state.settings_data->default_load_line_size;
+    int line_cap = state.settings_data.default_load_line_size;
     // ファイルを開くまでは各行へ画面幅分の容量を割り当てておく。
     // 足りなくなった行はeditor_ensure_line_cap()が伸ばす。
     int default_line_cols = (state.scr.scr_size.x > 0)
@@ -131,10 +129,10 @@ int main(int argc, char *argv[])
 
     state.edit_input_complete_data.box.pos = (struct pos){0,0};
     state.edit_input_complete_data.box.h = 
-        settings_data.auto_complete_settings_data.auto_complete_window_size.y;
+        state.settings_data.auto_complete_settings_data.auto_complete_window_size.y;
         
     state.edit_input_complete_data.box.w = 
-        settings_data.auto_complete_settings_data.auto_complete_window_size.x;
+        state.settings_data.auto_complete_settings_data.auto_complete_window_size.x;
 
     
     my_cur_set(&state,true);
@@ -154,14 +152,14 @@ int main(int argc, char *argv[])
     struct dir_table now_path = {.path_name = state.file_browse.path_name};
     if(now_open_path_name(&now_path,set) == NULL)return 0;
     state.file_data.description_line_end = 0;
-    state.write_area.x_start = state.settings_data->line_number_space + 1;
+    state.write_area.x_start = state.settings_data.line_number_space + 1;
     state.write_area.y_start = 0;
     state.write_area.x_end   = state.scr.scr_size.x-1;
     state.write_area.y_end   = state.scr.scr_size.y;
-    if(state.settings_data->show_status_bar){
+    if(state.settings_data.show_status_bar){
         status_bar.w = state.scr.scr_size.x;
         status_bar.h = 1;
-        if(state.settings_data->bar_side_state == top){
+        if(state.settings_data.bar_side_state == top){
             status_bar.pos = (struct pos){0, 1};
             state.write_area.y_start = status_bar.pos.y + status_bar.h;
         }
@@ -183,8 +181,8 @@ int main(int argc, char *argv[])
     state.make_file_mode_status.is_input_scene        = false;
     state.make_file_mode_status.new_file_name_counter = 0;
 
-    snprintf(state.settings_data->lsp.lsp_language,
-         sizeof(state.settings_data->lsp.lsp_language),
+    snprintf(state.settings_data.lsp.lsp_language,
+         sizeof(state.settings_data.lsp.lsp_language),
          "%s", "c");
 
     memset(&state.write_file_name_area,0,sizeof(struct box));
@@ -195,7 +193,7 @@ int main(int argc, char *argv[])
     state.file_data.now_open_file  = NULL;
     state.file_data.is_open_file   = 0;
     state.file_data.file_line_start_num_counter = 0;
-    state.file_data.file_line_start_num = calloc(state.settings_data->default_load_line_size, sizeof(long));
+    state.file_data.file_line_start_num = calloc(state.settings_data.default_load_line_size, sizeof(long));
     
 
     if(state.file_data.file_line_start_num == NULL){
@@ -216,14 +214,14 @@ int main(int argc, char *argv[])
     
 
 
-    editor_set_screen_state(&state, state.settings_data->show_start_menu ? start_menu_screen_mode : edit_screen_mode);
+    editor_set_screen_state(&state, state.settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
     // 一覧テーブルは各エントリの名前と種別を保持する。
     // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
     state.file_browse.dir_name_table_rows = (state.file_browse.area.h > 0)
         ? state.file_browse.area.h : 1;
     state.file_browse.dir_name_table =
         calloc((size_t)state.file_browse.dir_name_table_rows,sizeof(*state.file_browse.dir_name_table));
-    int allocate_total_str_size     = state.settings_data->load_buffer_lines;
+    int allocate_total_str_size     = state.settings_data.load_buffer_lines;
     state.file_data.file_str_data   = calloc(allocate_total_str_size,sizeof(char*));
     if(state.file_browse.dir_name_table == NULL || state.file_data.file_str_data == NULL){
         free(state.file_browse.dir_name_table);
@@ -250,9 +248,9 @@ int main(int argc, char *argv[])
     
     //スタートメニュー表示判定
     Start_Menu start_menu = NULL;
-    bool open_start_menu = state.settings_data->show_start_menu;
+    bool open_start_menu = state.settings_data.show_start_menu;
     // スタートメニューは共有ライブラリ(プラグイン)として実行時に読み込む。
-    if(state.settings_data->show_start_menu){
+    if(state.settings_data.show_start_menu){
         char plugin_path[PATH_MAX];
         if(editor_path_from_config_home(plugin_path, sizeof(plugin_path), START_MENU_SO_PATH_) == 0){
             handle = dlopen(plugin_path, RTLD_NOW);
@@ -276,8 +274,8 @@ int main(int argc, char *argv[])
     input_context.win = win;
 
     // 起動時にLSPを起動する設定なら、カレントディレクトリをルートとして起動する。
-    if(is_lsp_enabled(&state) && state.settings_data->lsp.lsp_launch_startup_editor){
-        struct lsp_process *lsp = lsp_run(state.file_browse.path_name,state.settings_data->lsp.lsp_language);
+    if(is_lsp_enabled(&state) && state.settings_data.lsp.lsp_launch_startup_editor){
+        struct lsp_process *lsp = lsp_run(state.file_browse.path_name,state.settings_data.lsp.lsp_language);
         if(lsp != NULL && lsp_server_data_add(&input_context.lsp_server_data,lsp) != 0){
             lsp_close_server(lsp);
             free(lsp->lsp_root_uri);
@@ -321,14 +319,14 @@ int main(int argc, char *argv[])
     
 
     //設定プログラムファイルロード　
-    if(state.settings_data->editor_settings_program.enabled){
+    if(state.settings_data.editor_settings_program.enabled){
         load_first_settings_program_file(&input_context);
     } 
     
     int load_icon_rt = 
         load_icon_data(
             ICON_SETTINGS_PATH_,
-            &settings_data.icon_data
+            &state.settings_data.icon_data
         );
 
     if(load_icon_rt != 0){
@@ -350,7 +348,7 @@ int main(int argc, char *argv[])
         
         //もしlspを使用する設定だったら
         if(is_lsp_enabled(&state) && is_lsp_running(&input_context)){
-            lsp_poll_all(&input_context.lsp_server_data,settings_data.lsp.lsp_epoll_timeout_ms);
+            lsp_poll_all(&input_context.lsp_server_data,state.settings_data.lsp.lsp_epoll_timeout_ms);
         }
 
         //スタートメニュー実行判定
@@ -363,7 +361,7 @@ int main(int argc, char *argv[])
         
         //補完候補があるか確認し、あれば補完ウィンドウを有効にする
         //補完機能が有効か
-        if(state.settings_data->auto_complete_settings_data.auto_complete_enabled){
+        if(state.settings_data.auto_complete_settings_data.auto_complete_enabled){
             //補完ウィンドウの表示フラグがたっているか
             if(state.edit_input_complete_data.show &&
                 editor_get_screen_state(&state) == edit_screen_mode){
@@ -395,7 +393,7 @@ int main(int argc, char *argv[])
         update_screen(&input_context);
         
         if(editor_get_screen_state(&state) == edit_screen_mode){ 
-            if(state.settings_data->built_in_syntax){
+            if(state.settings_data.built_in_syntax){
                 apply_syntax_color(&state,input_context.syntax_data);
             }
             editor_sync_cursor(&state);
@@ -413,7 +411,7 @@ int main(int argc, char *argv[])
         input_result = get_wch(&ch);
         
         //キーログスタックに追加する
-        if(state.settings_data->key_log_settings.use_key_log){
+        if(state.settings_data.key_log_settings.use_key_log){
             KL_add(
                 &state,
                 ch,
@@ -423,7 +421,7 @@ int main(int argc, char *argv[])
         }
 
         //ユーザイベント確認
-        if(state.settings_data->editor_settings_program.enabled){
+        if(state.settings_data.editor_settings_program.enabled){
             check_user_settings_event(&input_context);
         }
         
@@ -494,7 +492,7 @@ static void end_process(struct editor_state *state){
     free(state->str.chr_file_all_str_data);
 
     //キーログ解放
-    if(state->settings_data->key_log_settings.use_key_log){
+    if(state->settings_data.key_log_settings.use_key_log){
         if(state->key_board_data.key_log_data.key_allocate_num > 0){
             free(state->key_board_data.key_log_data.key_log);
         }
@@ -505,7 +503,7 @@ static void end_process(struct editor_state *state){
         free((char *)state->settings_screen_data.item_data[i].explanation);
     }
     free(state->settings_screen_data.item_data);
-    destroy_icon_data(&state->settings_data->icon_data);
+    destroy_icon_data(&state->settings_data.icon_data);
     editor_free_text_buffer(state);
 
     close_error_log_file();

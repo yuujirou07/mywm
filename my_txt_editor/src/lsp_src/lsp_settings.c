@@ -11,7 +11,7 @@
 // 設定でLSPを使う指定になっているかを返す。
 // 返り値: 有効ならtrue、stateがNULLまたは無効ならfalse。
 bool is_lsp_enabled(struct editor_state *state){
-    return state != NULL && state->settings_data->lsp.lsp_use;
+    return state != NULL && state->settings_data.lsp.lsp_use;
 }
 
 // root_pathをルートとして言語サーバー(clangd)を起動し、initialize送信とepoll登録まで行う。languageはdidOpenで送る言語IDになる。

@@ -513,7 +513,7 @@ static MY_TXT_EDITOR_RESULT set_text_cursor_row(const MY_TXT_EDITOR_API *api,int
         return API_ERR_WRONG_MODE;
     }
 
-    if(row > state->settings_data->default_load_line_size){
+    if(row > state->settings_data.default_load_line_size){
         return API_ERR_INVALID_ARG;
     }      
     

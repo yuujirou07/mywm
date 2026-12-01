@@ -123,7 +123,7 @@ bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input
     }
 
     if(input_mode == false){
-        if(state->settings_data->file_select_scene_lighting){
+        if(state->settings_data.file_select_scene_lighting){
 
             if(ch == '\t') {
                 if(editor_get_screen_state_log(state,1) == start_menu_screen_mode){
@@ -216,7 +216,7 @@ bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input
                 char uri[(PATH_MAX * 3) + sizeof("file://")];
                 struct lsp_process *lsp = lsp_get_active(ctx);
 
-                if(state->settings_data->lsp.lsp_use && lsp != NULL &&
+                if(state->settings_data.lsp.lsp_use && lsp != NULL &&
                     lsp->initialized && lsp->to_server_fd >= 0 &&
                     lsp_path_to_file_uri(uri, sizeof(uri), state->file_data.now_open_path_name) == 0 &&
                     lsp_send_did_open(lsp->to_server_fd, uri,
@@ -501,7 +501,7 @@ void draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
         );
 
         const char *icon_code =
-            get_file_ext_code(entry_path,&state->settings_data->icon_data);
+            get_file_ext_code(entry_path,&state->settings_data.icon_data);
       
         mvaddstr(draw_y,draw_x - 2,icon_code);
         if(len <= max_len){
@@ -524,7 +524,7 @@ void draw_select_dir_scene_color(struct editor_state *state,int dir_num,int num)
     int cur_x;
     int cur_y;
     getyx(stdscr,cur_y,cur_x);
-    if(state->settings_data->file_select_scene_lighting == false)
+    if(state->settings_data.file_select_scene_lighting == false)
         return;
 
     if(state->file_browse.area.w <= 0 || dir_num <= 0 ||
@@ -551,7 +551,7 @@ void show_file_browse(struct editor_state *state){
 // stateのブラウザ選択行をlineへ更新し、dir_num件の範囲へ丸めて強調表示を再描画要求する。
 // 返り値: なし。dir_numが0以下、または強調表示が無効なら変更しない。
 void set_file_select_line(struct editor_state *state,int dir_num,int line){
-    if(dir_num <= 0 || state->settings_data->file_select_scene_lighting == false){
+    if(dir_num <= 0 || state->settings_data.file_select_scene_lighting == false){
         return;
     }
     if(line < 0){
@@ -635,7 +635,7 @@ void file_browse_screen_mouse_event(WINDOW *win, MEVENT *event, struct editor_st
         }
     }
 
-    if(state->settings_data->file_select_scene_lighting){
+    if(state->settings_data.file_select_scene_lighting){
         if(event->bstate & BUTTON4_PRESSED){
              // next_lineはハイライトを移す先。端では上下に循環させる。
             int next_line = (state->file_browse.select_line.now_line <= 0) 
