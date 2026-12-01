@@ -158,8 +158,8 @@ void set_settings_screen_box(struct editor_state *state){
     settings_screen_data *st_scr_data = &state->settings_screen_data;
 
     //枠の上限。画面の端まで届かせず、上下左右に余白を残す。
-    int limit_w = state->scr.scr_size.x - state->scr.scr_size.x / SETTINGS_SCREEN_MARGIN_DIV_;
-    int limit_h = state->scr.scr_size.y - state->scr.scr_size.y / SETTINGS_SCREEN_MARGIN_DIV_;
+    const int limit_w = state->scr.scr_size.x - state->scr.scr_size.x / SETTINGS_SCREEN_MARGIN_DIV_;
+    const int limit_h = state->scr.scr_size.y - state->scr.scr_size.y / SETTINGS_SCREEN_MARGIN_DIV_;
 
     //一番長い項目名にキーと余白を足して、1列分の幅を決める。
     int name_width_max = 0;

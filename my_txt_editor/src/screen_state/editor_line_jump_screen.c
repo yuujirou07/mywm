@@ -22,7 +22,11 @@ bool handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint
         state->jump_mode_data.jump_line_num[state->jump_mode_data.jump_line_num_counter] = NUL_;
         state->render_flags |= RENDER_LINE_JUMP;
     }
-    else if(ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == ' '){
+    else if(
+        ch == KEY_ENTER || 
+        ch == '\n' || 
+        ch == '\r' || 
+        ch == ' '){
 
         char *end;
         // nはユーザー入力の1始まり行番号。内部の論理行は0始まりなので確定時に1引く。
