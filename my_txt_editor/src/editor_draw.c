@@ -675,6 +675,32 @@ int set_editor_background_color(short color){
 
 // 画面全体の背景描画用の関数。現状は未実装で、stateの検証のみ行う。
 // 引数: state=エディタ状態。 返り値: stateがNULLなら-1、それ以外は0(描画は行わない)。
+// ここから下はeditor.hでインライン定義していた関数の実体。
+
+// stateに保存されている画面上のカーソル座標を返す。
+struct pos get_screen_cursor_pos(struct editor_state *state){
+    return state->cursor.screen_pos;
+}
+
+// 論理ファイル座標から画面座標を計算して保持する。
+struct pos editor_cursor_screen_pos(struct editor_state *state){
+    state->cursor.screen_pos.x = state->write_area.x_start + state->cursor.file_pos.x;
+    state->cursor.screen_pos.y = state->write_area.y_start +
+        (state->cursor.file_pos.y - state->scr.scr_start_num);
+    return state->cursor.screen_pos;
+}
+
+// 論理カーソル位置を表示領域内の相対座標へ変換する。
+struct pos editor_cursor_write_area_pos(struct editor_state *state){
+    return (struct pos){state->cursor.file_pos.x,state->cursor.file_pos.y - state->scr.scr_start_num};
+}
+
+// カーソル行が現在の表示範囲に入っているかを返す。
+bool editor_cursor_is_visible(struct editor_state *state){
+    struct pos pos = editor_cursor_screen_pos(state);
+    return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end);
+}
+
 int draw_screen_back_ground(struct editor_state *state){
     if(state == NULL){
         return - 1;

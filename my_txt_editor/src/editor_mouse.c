@@ -166,6 +166,20 @@ void my_cur_set(struct editor_state *state,bool set){
 
 // 2つのtimespecの差(t2-t1)をミリ秒で返す。
 // 返り値: 経過ミリ秒。t2がt1より前なら負の値になる。
+// ここから下はeditor.hでインライン定義していた関数の実体。
+
+// 論理カーソル位置から表示座標を計算して反映待ちへ積む。
+void editor_sync_cursor(struct editor_state *state){
+    state->cursor.file_pos.x =
+        editor_cursor_col_boundary(
+            state,
+             state->cursor.file_pos.y,
+            state->cursor.file_pos.x
+        );
+    struct pos pos = editor_cursor_screen_pos(state);
+    cur_pos_push(pos,state);
+}
+
 double comb_time_interval_ms(struct timespec t1,struct timespec t2){
     return (double)((t2.tv_sec * 1000) - (t1.tv_sec * 1000)) + 
         (((double)t2.tv_nsec / 1000000) - ((double)t1.tv_nsec / 1000000));

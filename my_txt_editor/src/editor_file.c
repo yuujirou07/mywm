@@ -971,6 +971,116 @@ int now_input_path_open(struct editor_state *state,syntax *syntax){
 }
 
 
+// ここから下はeditor.hでインライン定義していた関数の実体。
+
+// 編集対象として扱える最大行数を返す。
+// 返り値: 0以上の有効行数。
+int editor_line_limit(struct editor_state *state){
+    int limit = state->str.line_capacity;
+    if(state->file_data.now_open_file != NULL &&
+       state->file_data.file_line_start_num_counter < limit){
+        limit = (int)state->file_data.file_line_start_num_counter;
+    }
+
+    return (limit > 0) ? limit : 0;
+}
+
+// 指定行に確保済みの列数を返す。行が不正なら0。
+int editor_line_cap(struct editor_state *state, int line){
+    if(state->str.line_cap == NULL || line < 0 || line >= state->str.line_capacity){
+        return 0;
+    }
+    return (state->str.line_cap[line] > 0) ? state->str.line_cap[line] : 0;
+}
+
+// 論理行lineに対応するセル配列先頭への借用ポインタを返す。
+// 不正な行・未確保・不正なオフセットはNULL。本文の再確保後は取得し直す。
+wint_t *editor_line_cells(struct editor_state *state, int line){
+    if(state->str.wint_line_str_data == NULL || state->str.line_offset == NULL ||
+       line < 0 || line >= state->str.line_capacity){
+        return NULL;
+    }
+    long offset = state->str.line_offset[line];
+    if(offset < 0 || offset >= state->str.total_capacity){
+        return NULL;
+    }
+    return &state->str.wint_line_str_data[offset];
+}
+
+// 論理行lineの確保容量と可視幅の小さい方を、有効セル数として返す。
+int editor_col_limit(struct editor_state *state, int line){
+    int limit = editor_view_cols(state);
+    int cap   = editor_line_cap(state, line);
+    if(cap < limit){
+        limit = cap;
+    }
+
+    return (limit > 0) ? limit : 0;
+}
+
+// 論理行lineが持つセル数を行容量の範囲へ丸めて返す。不正な行は0。
+int editor_line_len(struct editor_state *state, int line){
+    if(line < 0 || line >= editor_line_limit(state)){
+        return 0;
+    }
+    return editor_clamp_int(state->str.line[line], 0, editor_line_cap(state, line));
+}
+
+// 指定行で有効なカーソル桁へ丸める。行が可視幅より長い場合は可視幅で止める。
+int editor_clamp_col(struct editor_state *state, int line, int col){
+    int len = editor_line_len(state, line);
+    int view = editor_view_cols(state);
+    if(len > view){
+        len = view;
+    }
+    return editor_clamp_int(col, 0, len);
+}
+
+// 幅2以上の文字の継続セル上にある桁を文字先頭へ戻す。
+int editor_cursor_col_boundary(struct editor_state *state, int line, int col){
+    col = editor_clamp_col(state, line, col);
+    int len = editor_line_len(state, line);
+    wint_t *cells = editor_line_cells(state, line);
+    if(cells == NULL){
+        return col;
+    }
+    while(col > 0 && col < len && cells[col] == 0){
+        col--;
+    }
+    return col;
+}
+
+// 直前の文字の先頭セルを返す。行頭なら0。
+int editor_previous_char_col(struct editor_state *state, int line, int col){
+    if(col <= 0){
+        return 0;
+    }
+    wint_t *cells = editor_line_cells(state, line);
+    if(cells == NULL){
+        return col - 1;
+    }
+    int start = col - 1;
+    while(start > 0 && cells[start] == 0){
+        start--;
+    }
+    return start;
+}
+
+// 指定桁の文字幅だけ進んだ桁を返す。行末を越えない。
+int editor_next_char_col(struct editor_state *state, int line, int col){
+    int len = editor_line_len(state, line);
+    if(col >= len){
+        return len;
+    }
+    wint_t *cells = editor_line_cells(state, line);
+    int width = (cells != NULL && cells[col] != 0)
+        ?wcwidth((wchar_t)(cells[col])): 1;
+    if(width < 1){
+        width = 1;
+    }
+    return (col + width < len) ? col + width : len;
+}
+
 // ファイルブラウザの表示開始位置を保存または取得する。
 // 引数: start_num=set時に保存する位置、flags=getまたはset。 返り値: get時は保存値、それ以外は-1。set時も保存後に-1を返す。
 int file_browser_show_mem_start_num(int start_num,enum flags flags){

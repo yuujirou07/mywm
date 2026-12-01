@@ -277,64 +277,23 @@ struct editor_state {
 
 // 現在位置を基準に画面遷移履歴を取得する。
 // 引数: state=画面遷移履歴を持つ状態、history_offset=0なら現在、1なら直前、2なら2つ前。 返り値: 指定位置の画面状態。履歴範囲外ならscreen_state_log_error。
-static inline enum screen_state editor_get_screen_state_log(struct editor_state *state,
-                                                                int history_offset){
-    if(history_offset < 0 ||
-       history_offset >= state->screen_log.screen_state_log_counter){
-        return screen_state_log_error_mode;
-    }
-
-    int log_index = state->screen_log.screen_state_log_counter - history_offset - 1;
-    return state->screen_log.screen_state_log[log_index];
-}
+// 実体は screen_state/editor_state.c
+enum screen_state editor_get_screen_state_log(struct editor_state *state,
+                                              int history_offset);
 
 // 現在の画面状態を返す。
 // 引数: state=画面遷移履歴を持つ状態。 返り値: 現在の画面状態。履歴が空ならscreen_state_log_error。
-static inline enum screen_state editor_get_screen_state(struct editor_state *state){
-    return editor_get_screen_state_log(state,0);
-}
+enum screen_state editor_get_screen_state(struct editor_state *state);
 
 
 
 // stateの履歴へnext_stateを追加する。同じ画面への連続遷移は記録せず、満杯なら最古を捨てる。
 // 返り値: なし。stateの履歴件数と配列が初期化済みであること。
-static inline void editor_set_screen_state(struct editor_state *state,
-                                        enum screen_state next_state){
-
-    
-    SetCursorModeScreen(state,next_state);
-
-    struct screen_state_log *log = &state->screen_log;
-
-    if(log->screen_state_log_counter > 0 &&
-       log->screen_state_log[log->screen_state_log_counter - 1] == next_state){
-        return;
-    }
-    if(log->screen_state_log_counter >= screen_state_log_storage_){
-        for(int i = 1; i < screen_state_log_storage_; i++){
-            log->screen_state_log[i - 1] = log->screen_state_log[i];
-        }
-        log->screen_state_log_counter = screen_state_log_storage_ - 1;
-    }
-    log->screen_state_log[log->screen_state_log_counter++] = next_state;
-}
+void editor_set_screen_state(struct editor_state *state,
+                             enum screen_state next_state);
 
 //編集ファイルのスクロール処理
-static inline int editor_scroll_logical_line(struct editor_state *state,int diff){
-    if(state == NULL){
-        return -1;
-    }
-    int tmp_line_num = state->scr.scr_start_num + diff;
-    //スクロール時の最小値最大値ガード
-    tmp_line_num = (tmp_line_num < 0)
-        ?0:(tmp_line_num + state->write_area.h > 
-            state->settings_data->default_load_line_size)
-                ?state->settings_data->default_load_line_size - 
-                    state->write_area.h:tmp_line_num;
-
-    state->scr.scr_start_num = tmp_line_num;
-    return 0;
-}
+int editor_scroll_logical_line(struct editor_state *state,int diff);
 
 
 
@@ -392,264 +351,119 @@ struct editor_input_context {
 
 // ファイルツリーを表示中に編集領域を右へ寄せる列数を返す。
 // 引数: state=ファイルツリーの表示状態と枠を持つエディタ状態。 返り値: 寄せる列数。表示していない、または枠が未設定なら0。
-static inline int editor_filetree_offset(struct editor_state *state){
-    if(!state->file_tree_data.is_show){
-        return 0;
-    }
-    int offset = state->file_tree_data.ft_box.pos.x +
-                 state->file_tree_data.ft_box.w + 1;
-
-    return (offset > 0) ? offset : 0;
-}
+// 実体は screen_state/editor_state.c
+int editor_filetree_offset(struct editor_state *state);
 
 // ファイルツリーの表示状態を反映し、編集領域の左端と幅を決め直す。x_endは呼び出し側が決めた値(画面幅や右余白)をそのまま使う。
 // 引数: state=編集領域・画面設定・ファイルツリーを持つエディタ状態。 返り値: なし。
-static inline void editor_apply_write_area(struct editor_state *state){
-    state->write_area.x_start = state->settings_data->line_number_space + 1 +
-                                editor_filetree_offset(state);
-    int w = state->write_area.x_end - state->write_area.x_start;
-    state->write_area.w = (w > 0) ? w : 0;
-}
+void editor_apply_write_area(struct editor_state *state);
 
 // 区切り線の座標を現在のwrite_areaへ合わせる。
 // 引数: state=編集領域と区切り線座標を持つエディタ状態(state->input_ctxは設定済みであること)。 返り値: なし。
-static inline void editor_sync_split_line(struct editor_state *state){
-    struct editor_input_context *ctx = state->input_ctx;
-    int x = state->write_area.x_start - 1;
-
-    ctx->edit_screen.line_start_pos = (struct pos){x,state->write_area.y_start};
-    ctx->edit_screen.line_end_pos   = (struct pos){x,state->write_area.y_end};
-}
+void editor_sync_split_line(struct editor_state *state);
 
 // 編集対象として扱える最大行数を返す。
 // 引数: state=行バッファ容量と読み込み済みファイル行数を持つエディタ状態。 返り値: 0以上の有効行数。
-static inline int editor_line_limit(struct editor_state *state){
-    int limit = state->str.line_capacity;
-    if(state->file_data.now_open_file != NULL &&
-       state->file_data.file_line_start_num_counter < limit){
-        limit = (int)state->file_data.file_line_start_num_counter;
-    }
-
-    return (limit > 0) ? limit : 0;
-}
+// 実体は editor_file.c
+int editor_line_limit(struct editor_state *state);
 
 // 画面へ描ける桁数を返す。表示上の都合だけで使う値であり、バッファ容量とは無関係。リサイズで変わるのはこちらだけ。
 // 引数: state=書き込み領域を持つエディタ状態。 返り値: 0以上の桁数。
-static inline int editor_view_cols(struct editor_state *state){
-    return (state->write_area.w > 0) ? state->write_area.w : 0;
-}
+// 実体は screen_state/editor_state.c
+int editor_view_cols(struct editor_state *state);
 
 // 指定行に確保済みの列数を返す。
 // 引数: state=行容量配列を持つエディタ状態、line=調べる論理行番号。 返り値: 確保済み列数。行が不正なら0。
-static inline int editor_line_cap(struct editor_state *state, int line){
-    if(state->str.line_cap == NULL || line < 0 || line >= state->str.line_capacity){
-        return 0;
-    }
-    return (state->str.line_cap[line] > 0) ? state->str.line_cap[line] : 0;
-}
+// 実体は editor_file.c
+int editor_line_cap(struct editor_state *state, int line);
 
 // 左上座標(x,y)と幅w・高さhからstruct boxを作る。
 // 値の範囲検査は行わず、そのまま格納する。
-static inline struct box create_box(int x,int y,int w,int h){
-    return (struct box){(struct pos){x,y},w,h};
-}
+// 実体は editor_func.c
+struct box create_box(int x,int y,int w,int h);
 // 入力可能領域write_areaをstruct boxへ変換する。
 // 返り値: 開始座標と幅・高さを持つbox。
-static inline struct box comb_write_possible_area_to_box(struct write_possible_area write_area){
-    return create_box(write_area.x_start,write_area.y_start,write_area.w,write_area.h);
-}
+struct box comb_write_possible_area_to_box(struct write_possible_area write_area);
 
 // stateの論理行lineに対応するセル配列先頭への借用ポインタを返す。
 // 不正な行・未確保・不正なオフセットはNULL。返値は解放せず、本文の再確保後は取得し直す。
-static inline wint_t *editor_line_cells(struct editor_state *state, int line){
-    if(state->str.wint_line_str_data == NULL || state->str.line_offset == NULL ||
-       line < 0 || line >= state->str.line_capacity){
-        return NULL;
-    }
-    long offset = state->str.line_offset[line];
-    if(offset < 0 || offset >= state->str.total_capacity){
-        return NULL;
-    }
-    return &state->str.wint_line_str_data[offset];
-}
+// 実体は editor_file.c
+wint_t *editor_line_cells(struct editor_state *state, int line);
 
 // stateの論理行lineの確保容量と可視幅の小さい方を、有効セル数として返す。
 // 返り値: 0以上。横スクロール未対応のため、行の保持容量が大きくても可視幅を上限とする。
-static inline int editor_col_limit(struct editor_state *state, int line){
-    int limit = editor_view_cols(state);
-    int cap   = editor_line_cap(state, line);
-    if(cap < limit){
-        limit = cap;
-    }
-
-    return (limit > 0) ? limit : 0;
-}
+int editor_col_limit(struct editor_state *state, int line);
 
 // stateに保存されている画面上のカーソル座標を返す。
 // 引数: state=取得元のエディタ状態。 返り値: cursor.screen_posの値。stateがNULLの場合の動作は未定義。
-static inline struct pos get_screen_cursor_pos(struct editor_state *state){
-    return state->cursor.screen_pos;
-}
+// 実体は editor_draw.c
+struct pos get_screen_cursor_pos(struct editor_state *state);
 
 // valueをmin以上max以下に丸める。
 // 引数: value=丸める値、min=下限、max=上限。 返り値: 範囲内に収めた値。
-static inline int editor_clamp_int(int value, int min, int max){
-    if(value < min){
-        return min;
-    }
-    if(value > max){
-        return max;
-    }
-    return value;
-}
+// 実体は editor_func.c
+int editor_clamp_int(int value, int min, int max);
 
 // stateの論理行lineが持つセル数を行容量の範囲へ丸めて返す。
 // 返り値: 不正な行は0。表示幅では制限せず、保存時も画面外のセルを含む。
-static inline int editor_line_len(struct editor_state *state, int line){
-    if(line < 0 || line >= editor_line_limit(state)){
-        return 0;
-    }
-    return editor_clamp_int(state->str.line[line], 0, editor_line_cap(state, line));
-}
+// 実体は editor_file.c
+int editor_line_len(struct editor_state *state, int line);
 
 // 指定行で有効なカーソル桁へ丸める。行が可視幅より長い場合は可視幅で止める(横スクロール未実装のため)。
 // 引数: state=書き込み領域と行長を持つエディタ状態、line=対象行、col=丸める桁数。 返り値: 0から行末までの範囲に収めた桁数。
-static inline int editor_clamp_col(struct editor_state *state, int line, int col){
-    int len = editor_line_len(state, line);
-    int view = editor_view_cols(state);
-    if(len > view){
-        len = view;
-    }
-    return editor_clamp_int(col, 0, len);
-}
+int editor_clamp_col(struct editor_state *state, int line, int col);
 
 // 幅2以上の文字の継続セル上にある桁を文字先頭へ戻す。
 // 引数: state=行セル配列、line=対象行、col=補正する画面桁。 返り値: 文字の途中を指さない有効な桁。
-static inline int editor_cursor_col_boundary(struct editor_state *state, int line, int col){
-    col = editor_clamp_col(state, line, col);
-    int len = editor_line_len(state, line);
-    wint_t *cells = editor_line_cells(state, line);
-    if(cells == NULL){
-        return col;
-    }
-    while(col > 0 && col < len && cells[col] == 0){
-        col--;
-    }
-    return col;
-}
+// 実体は editor_file.c
+int editor_cursor_col_boundary(struct editor_state *state, int line, int col);
 
 // 直前の文字の先頭セルを返す。
 // 引数: state=行セル配列、line=対象行、col=文字境界。 返り値: 直前の文字の先頭桁。行頭なら0。
-static inline int editor_previous_char_col(struct editor_state *state, int line, int col){
-    if(col <= 0){
-        return 0;
-    }
-    wint_t *cells = editor_line_cells(state, line);
-    if(cells == NULL){
-        return col - 1;
-    }
-    int start = col - 1;
-    while(start > 0 && cells[start] == 0){
-        start--;
-    }
-    return start;
-}
+int editor_previous_char_col(struct editor_state *state, int line, int col);
 
 // 指定桁の文字幅だけ進んだ桁を返す。
 // 引数: state=行セル配列、line=対象行、col=文字境界。 返り値: 次の文字境界。行末を越えない。
-static inline int editor_next_char_col(struct editor_state *state, int line, int col){
-    int len = editor_line_len(state, line);
-    if(col >= len){
-        return len;
-    }
-    wint_t *cells = editor_line_cells(state, line);
-    int width = (cells != NULL && cells[col] != 0)
-        ?wcwidth((wchar_t)(cells[col])): 1;
-    if(width < 1){
-        width = 1;
-    }
-    return (col + width < len) ? col + width : len;
-}
+int editor_next_char_col(struct editor_state *state, int line, int col);
 
 // 論理ファイル座標から画面座標を計算して保持する。
 // 引数: state=カーソル・表示開始行・書き込み領域を持つエディタ状態。 返り値: カーソルを置くべき画面座標。
-static inline struct pos editor_cursor_screen_pos(struct editor_state *state){
-    state->cursor.screen_pos.x = state->write_area.x_start + state->cursor.file_pos.x;
-    state->cursor.screen_pos.y = state->write_area.y_start +
-        (state->cursor.file_pos.y - state->scr.scr_start_num);
-    return state->cursor.screen_pos;
-}
+// 実体は editor_draw.c
+struct pos editor_cursor_screen_pos(struct editor_state *state);
 
 // 論理カーソル位置を表示領域内の相対座標へ変換する。
 // 引数: state=カーソル位置・表示開始行・書き込み領域を持つエディタ状態。 返り値: 書き込み領域左上を原点とするカーソル座標。
-static inline struct pos editor_cursor_write_area_pos(struct editor_state *state){
-    return (struct pos){state->cursor.file_pos.x,state->cursor.file_pos.y - state->scr.scr_start_num};
-}
+struct pos editor_cursor_write_area_pos(struct editor_state *state);
 
 // 現在の論理カーソル行を返す。
 // 引数: state=カーソル位置を持つエディタ状態。 返り値: ファイル先頭を0とする論理行番号。
-static inline int editor_cursor_logical_line_pos(struct editor_state *state){
-    return state->cursor.file_pos.y;
-}
+// 実体は screen_state/editor_state.c
+int editor_cursor_logical_line_pos(struct editor_state *state);
 
 // カーソル行が現在の表示範囲に入っているかを返す。
 // 引数: state=カーソル行・表示開始行・書き込み領域を持つエディタ状態。 返り値: 編集領域内に見えているならtrue。
-static inline bool editor_cursor_is_visible(struct editor_state *state){
-    struct pos pos = editor_cursor_screen_pos(state);
-    return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end);
-}
+// 実体は editor_draw.c
+bool editor_cursor_is_visible(struct editor_state *state);
 
 // cur_pos_push()/set_cur_pos()はeditor_mouse.hで宣言している。
 
 // 論理カーソル位置から表示座標を計算して反映待ちへ積む。
 // 引数: state=論理カーソル位置と反映待ち座標を持つエディタ状態。 返り値: なし。
-static inline void editor_sync_cursor(struct editor_state *state){
-    state->cursor.file_pos.x = 
-        editor_cursor_col_boundary(
-            state,
-             state->cursor.file_pos.y,
-            state->cursor.file_pos.x
-        );
-    struct pos pos = editor_cursor_screen_pos(state);
-    cur_pos_push(pos,state);
-}
+// 実体は editor_mouse.c
+void editor_sync_cursor(struct editor_state *state);
 
 // stateの論理カーソルを0始まりのline行・colセルへそのまま書く。行長・可視幅・文字境界への丸めはしない。
 // 引数: line・colが行・行長の範囲内かは呼び出し側で保証すること。 返り値: 成功0、stateがNULLまたはline・colが負なら-1(変更しない)。端末への反映はeditor_sync_cursorで行う。
-static inline int editor_set_cursor_unchecked(struct editor_state *state, int line, int col){
-    if(state == NULL || line < 0 || col < 0){
-        return -1;
-    }
-    state->cursor.file_pos.y = line;
-    state->cursor.file_pos.x = col;
-    return 0;
-}
+// 実体は screen_state/editor_state.c
+int editor_set_cursor_unchecked(struct editor_state *state, int line, int col);
 
 // stateの論理カーソルを0始まりのline行・colセルへ移し、行範囲・可視幅・文字境界へ丸める。
 // 返り値: なし。有効行がなければ(0,0)。端末への反映はeditor_sync_cursorで行う。
-static inline void editor_set_cursor(struct editor_state *state, int line, int col){
-    int line_limit = editor_line_limit(state);
-    if(line_limit <= 0){
-        (void)editor_set_cursor_unchecked(state,0,0);
-        return;
-    }
-    int clamped_line = editor_clamp_int(line, 0, line_limit - 1);
-    // 丸め済みで負にならないため-1は返らない。
-    (void)editor_set_cursor_unchecked(state,clamped_line,editor_cursor_col_boundary(state, clamped_line, col));
-}
+void editor_set_cursor(struct editor_state *state, int line, int col);
 
 // stateの論理カーソル行をdelta行動かし、列を移動先の行長・可視幅・文字境界へ丸める。
 // 返り値: 有効範囲ならtrue、範囲外なら変更せずfalse。端末への反映は別途行う。
-static inline bool editor_move_cursor_line(struct editor_state *state, int delta){
-    int next = state->cursor.file_pos.y + delta;
-    if(next < 0 || next >= editor_line_limit(state)){
-        return false;
-    }
-    state->cursor.file_pos.y = next;
-    state->cursor.file_pos.x = editor_cursor_col_boundary(state, next, state->cursor.file_pos.x);
-
-    return true;
-}
+bool editor_move_cursor_line(struct editor_state *state, int delta);
 
 #include "editor_draw.h"
 #include "editor_file.h"

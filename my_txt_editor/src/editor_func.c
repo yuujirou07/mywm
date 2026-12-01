@@ -361,3 +361,26 @@ int ulitoa(char *str,size_t maxlen,unsigned long num){
     return 0;
 }
 
+// ここから下はeditor.hでインライン定義していた関数の実体。
+
+// 左上座標(x,y)と幅w・高さhからstruct boxを作る。値の範囲検査は行わない。
+struct box create_box(int x,int y,int w,int h){
+    return (struct box){(struct pos){x,y},w,h};
+}
+
+// 入力可能領域write_areaをstruct boxへ変換する。
+struct box comb_write_possible_area_to_box(struct write_possible_area write_area){
+    return create_box(write_area.x_start,write_area.y_start,write_area.w,write_area.h);
+}
+
+// valueをmin以上max以下に丸める。
+int editor_clamp_int(int value, int min, int max){
+    if(value < min){
+        return min;
+    }
+    if(value > max){
+        return max;
+    }
+    return value;
+}
+
