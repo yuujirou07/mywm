@@ -205,7 +205,7 @@ int main(int argc, char *argv[])
     state.settings_screen_data.settings_item_data_num = 0;
     state.settings_screen_data.settings_item_data_allocate_num = 0;
     state.settings_screen_data.select_line = 0;
-    
+
     if(load_settings_screen_items(&state.settings_screen_data) < 0){
         error_log_write("settings item load error\n");
         end_process(&state);
@@ -305,6 +305,7 @@ int main(int argc, char *argv[])
     input_context.start_menu_screen.has_plugin = (start_menu != NULL);
     input_context.start_menu_screen.plugin = start_menu;
     input_context.start_menu_screen.ascii_data = &ascii_data;
+    
     // 起動時間ログのパスはparse_argument()がctxへ設定済み。
     input_context.start_menu_screen.startup_start_time = startup_timer ? &startup_start_time : NULL;
 
