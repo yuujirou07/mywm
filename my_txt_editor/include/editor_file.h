@@ -28,6 +28,7 @@ char *editor_buffer_to_utf8(struct editor_state *state);
 void save_file(struct editor_state *state);
 void load_screen_size(struct editor_state *state);
 void load_default_editor_settings(struct editor_settings *settings_data);
+// load_custom_editor_settings()の実体は settings_parse_src/editor_settings_parse.c。
 void load_custom_editor_settings(struct editor_settings *settings_data);
 void file_select_line_update(struct file_select_line *file_select_line,int line);
 void input_mode_tmp_path(char *path,enum flags flags);

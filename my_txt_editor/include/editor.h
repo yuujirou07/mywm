@@ -29,13 +29,14 @@
 
 #define SETTINGS_FILE_EXT_ ".json" // 設定ファイルとして受け付ける拡張子。
 
-#define startuptime_log_file_argument_num_ 1 // 起動時間ログのパスを受け取るargv添字。
+#define startuptime_log_file_argument_num_ 1 // 動作モードを指定するargv添字。"sttime"なら起動時間ログ、"mylsp"ならLSP有効で起動する(パスは受け取らない)。
 #define FDS_N_ 4 // epoll_wait()で一度に受け取るイベント配列の要素数。
 #define DRAW_BOX_REQUEST_MAX_ 64 // 1回の更新まで保持できる枠描画要求数。
 #define box_retention_max_ 64    // 1回の更新まで保持できる矩形消去要求数。
 #define screen_state_log_storage_ 256 // 画面遷移履歴へ保持できる状態数。
 // ファイルブラウザ一覧に保持する名前の最大長。
-// 使用: ファイルブラウザ・ファイルツリーの項目構造体の名前配列(d_name・name)のサイズ。
+// 使用: ファイルブラウザの項目構造体の名前配列(d_name・name)のサイズ。
+// ファイルツリー側はstruct dirent.d_nameをそのまま持つため、この定数は使わない。
 #define DIR_ENTRY_NAME_MAX_ 256
 // 各行へ前もって足す余白列数。ここに収まる入力は再配置なしで処理できる。
 // 使用: 読込時の行容量計算、editor_ensure_line_capの伸長の初期値、空行の確保、画面幅が取れないときの代替値。
@@ -126,7 +127,7 @@ struct make_file_mode_status{
 
 // ファイルブラウザで決定された項目名と種別。
 struct file_browse_select_state{
-    enum path_type select_state; // 選択項目がファイル・フォルダ・エラーのどれか。
+    enum path_type select_state; // 選択項目の種別(get_path_type()の判定結果。PATH_TYPE_DIRならフォルダ)。
     char select_name[NAME_MAX + 1]; // 選択された項目名。
 };
 
@@ -476,7 +477,7 @@ int editor_input_str(struct editor_state *state,wchar_t *str);
 int cur_pos_mg(struct pos mouse_pos,enum flags flags);
 void my_mvaddstr(struct pos pos,char *str);
 
-
+// editor_func.c
 int get_write_screen_pos_chr(struct editor_state *state,struct pos pos,char *chr);
 
 
