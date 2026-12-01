@@ -14,6 +14,7 @@
 #define LSP_INVALID_FD_ (-1) // 言語サーバーとのパイプが未接続であることを表す値。
 #define LSP_HEADER_MAX_ 8192 // 受信するLSPヘッダーの最大バイト数。
 #define LSP_CONTENT_MAX_ ((size_t)32 * 1024 * 1024) // fdへdataのlenバイトを全て書く。短い書込みは続行し、EINTRは再試行する。
+
 // 返り値: 完了0、書込失敗・0バイト書込みは-1。blocking fdでは完了まで待機する。
 static int lsp_write_all(int fd, const char *data, size_t len)
 {
@@ -79,8 +80,8 @@ static size_t lsp_parse_content_length(const char *header)
             }
             errno = 0;
             length = strtoull(value, &end, 10);
-            if(errno != 0 || end == value || *value == '-' ||
-               length > (unsigned long long)LSP_CONTENT_MAX_){
+            if(errno != 0 || end == value || 
+                *value == '-' || length > (unsigned long long)LSP_CONTENT_MAX_){
                 return SIZE_MAX;
             }
             return (size_t)length;

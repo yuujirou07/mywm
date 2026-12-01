@@ -205,6 +205,7 @@ int main(int argc, char *argv[])
     state.settings_screen_data.settings_item_data_num = 0;
     state.settings_screen_data.settings_item_data_allocate_num = 0;
     state.settings_screen_data.select_line = 0;
+    
     if(load_settings_screen_items(&state.settings_screen_data) < 0){
         error_log_write("settings item load error\n");
         end_process(&state);
@@ -214,16 +215,27 @@ int main(int argc, char *argv[])
     
 
 
-    editor_set_screen_state(&state, state.settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
+    editor_set_screen_state(
+        &state,
+        state.settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode
+    );
+
     // 一覧テーブルは各エントリの名前と種別を保持する。
     // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
-    state.file_browse.dir_name_table_rows = (state.file_browse.area.h > 0)
-        ? state.file_browse.area.h : 1;
+    state.file_browse.dir_name_table_rows = 
+        (state.file_browse.area.h > 0)? state.file_browse.area.h : 1;
+
     state.file_browse.dir_name_table =
-        calloc((size_t)state.file_browse.dir_name_table_rows,sizeof(*state.file_browse.dir_name_table));
+        calloc(
+            (size_t)state.file_browse.dir_name_table_rows,
+            sizeof(*state.file_browse.dir_name_table)
+        );
+
     int allocate_total_str_size     = state.settings_data.load_buffer_lines;
     state.file_data.file_str_data   = calloc(allocate_total_str_size,sizeof(char*));
-    if(state.file_browse.dir_name_table == NULL || state.file_data.file_str_data == NULL){
+    if(state.file_browse.dir_name_table == NULL || 
+        state.file_data.file_str_data == NULL){
+
         free(state.file_browse.dir_name_table);
         free(state.file_data.file_str_data);
         free(state.file_data.file_line_start_num);
@@ -232,8 +244,16 @@ int main(int argc, char *argv[])
     }
     state.file_browse.dir_num = 0;
     state.file_browse.dir_name_table_num = 0;
-    load_dir_table(&state,&state.file_browse.dir_name_table,&state.file_browse.dir_name_table_rows,state.file_browse.path_name,0,
-                   &state.file_browse.dir_num,&state.file_browse.dir_name_table_num);
+
+    load_dir_table(
+        &state,
+        &state.file_browse.dir_name_table,
+        &state.file_browse.dir_name_table_rows,
+        state.file_browse.path_name,
+        0,
+        &state.file_browse.dir_num,
+        &state.file_browse.dir_name_table_num
+    );
 
     input_context.ask_make_file_mode.screen_center_pos.x = state.scr.scr_size.x / 2;
     input_context.ask_make_file_mode.screen_center_pos.y = input_context.ask_make_file_mode.screen_center_y;
