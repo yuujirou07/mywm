@@ -108,7 +108,7 @@ void *start_menu_plugin(struct editor_state *state, Start_Menu *out_plugin){
         editor_error_screen(state,"can not load start menu data");
         error_log_write("sry can not open so file :(\n");
         return NULL;
-    }
+    }   
 
     *out_plugin = (Start_Menu)dlsym(handle,"draw_start_menu");
     if(*out_plugin == NULL){
