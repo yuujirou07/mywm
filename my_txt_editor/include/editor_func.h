@@ -16,6 +16,11 @@ int remove_line_join_str_data(struct editor_state *state,long remove_line_num);
 int make_new_line_space(struct editor_state *state,long make_space_line_num);
 int init_input_context(struct editor_input_context *ctx,struct editor_state *state);
 int init_settings_data(struct editor_state *state);
+// 起動時の段階別初期化。main()の可読性のためにeditor_func.cが持つ。
+int init_terminal(struct editor_state *state);
+// status_barは呼び出し側が所有し、stateはそれを借用する。
+void init_layout(struct editor_state *state, struct editor_input_context *ctx,
+                 struct box *status_bar);
 int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang);
 int env_language_ctl(language *lang,enum flags flags);
 language get_env_language();

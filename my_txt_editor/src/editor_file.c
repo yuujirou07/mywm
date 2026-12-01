@@ -973,6 +973,89 @@ int now_input_path_open(struct editor_state *state,syntax *syntax){
 
 // ここから下はeditor.hでインライン定義していた関数の実体。
 
+// 編集バッファを画面幅分の容量で確保し、各論理行のオフセットと容量を設定する。
+// 返り値: 成功0、サイズ上限超過または確保失敗1。画面寸法はinit_terminal()で確定済みであること。
+int init_text_buffer(struct editor_state *state){
+    int line_cap = state->settings_data.default_load_line_size;
+    // ファイルを開くまでは各行へ画面幅分の容量を割り当てておく。
+    // 足りなくなった行はeditor_ensure_line_cap()が伸ばす。
+    int default_line_cols = (state->scr.scr_size.x > 0)
+        ? state->scr.scr_size.x : EDITOR_LINE_COL_SLACK_;
+    if(line_cap < 1 || default_line_cols > LONG_MAX / line_cap){
+        printf("line buffer size is too large");
+        return 1;
+    }
+    if(!editor_alloc_text_buffer(state, line_cap, (long)line_cap * default_line_cols)){
+        printf("state.str.wint_line_str_data calloc error");
+        return 1;
+    }
+
+    for(int i = 0; i < line_cap; i++){
+        state->str.line_offset[i] = (long)i * default_line_cols;
+        state->str.line_cap[i]    = default_line_cols;
+    }
+
+    state->str.input_data_list.input_data_allocate_num = 64;
+    return 0;
+}
+
+// カレントディレクトリを起点に、ファイル一覧・本文バッファ・設定項目を確保する。
+// 返り値: 成功0、パス取得・確保・設定項目読込の失敗1。init_layout()の後で呼ぶこと。
+int init_file_browse(struct editor_state *state){
+    // ファイルブラウザ初期ディレクトリの絶対パスを取得する。
+    if(getcwd(state->file_browse.path_name, sizeof(state->file_browse.path_name)) == NULL){
+        perror("getcwd");
+        return 1;
+    }
+    struct dir_table now_path = {.path_name = state->file_browse.path_name};
+    if(now_open_path_name(&now_path,set) == NULL){
+        return 1;
+    }
+
+    state->file_data.file_line_start_num =
+        calloc(state->settings_data.default_load_line_size, sizeof(long));
+    if(state->file_data.file_line_start_num == NULL){
+        return 1;
+    }
+
+    state->settings_screen_data.box = (struct box){(struct pos){0,0},0,0};
+    if(load_settings_screen_items(&state->settings_screen_data) < 0){
+        error_log_write("settings item load error\n");
+        return 1;
+    }
+
+    editor_set_screen_state(state,
+        state->settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
+
+    // 一覧テーブルは各エントリの名前と種別を保持する。
+    // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
+    state->file_browse.dir_name_table_rows =
+        (state->file_browse.area.h > 0)? state->file_browse.area.h : 1;
+    state->file_browse.dir_name_table =
+        calloc((size_t)state->file_browse.dir_name_table_rows,
+               sizeof(*state->file_browse.dir_name_table));
+
+    int allocate_total_str_size    = state->settings_data.load_buffer_lines;
+    state->file_data.file_str_data = calloc(allocate_total_str_size,sizeof(char*));
+    if(state->file_browse.dir_name_table == NULL ||
+       state->file_data.file_str_data == NULL){
+        free(state->file_browse.dir_name_table);
+        state->file_browse.dir_name_table = NULL;
+        return 1;
+    }
+
+    load_dir_table(state,
+        &state->file_browse.dir_name_table,
+        &state->file_browse.dir_name_table_rows,
+        state->file_browse.path_name,
+        0,
+        &state->file_browse.dir_num,
+        &state->file_browse.dir_name_table_num);
+
+    return 0;
+}
+
+
 // 編集対象として扱える最大行数を返す。
 // 返り値: 0以上の有効行数。
 int editor_line_limit(struct editor_state *state){

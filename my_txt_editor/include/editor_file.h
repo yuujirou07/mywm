@@ -15,6 +15,9 @@ struct file_browse_select_state;
 struct file_select_line;
 
 // editor_file.c
+// 起動時の段階別初期化。init_terminal()→init_layout()→本関数群の順で呼ぶ。
+int init_text_buffer(struct editor_state *state);
+int init_file_browse(struct editor_state *state);
 int load_dir_table(struct editor_state *state,struct dir_entry **table,int *table_rows,char *path_name,int start_num,int *dir_num,int *table_num);
 void load_file(struct editor_state *state,struct dir_entry *table,int table_num,char *path_name,struct file_browse_select_state *select_state);
 bool editor_alloc_text_buffer(struct editor_state *state, int line_count, long total_capacity);
