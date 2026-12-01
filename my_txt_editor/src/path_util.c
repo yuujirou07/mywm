@@ -100,26 +100,25 @@ enum path_type get_path_type(const char *path){
     if(lstat(path,&path_state) != 0){
         return PATH_TYPE_ERROR;
     }
-
     else if(S_ISDIR(path_state.st_mode)){
         return PATH_TYPE_DIR;
     }
     else if(S_ISREG(path_state.st_mode)){
         return PATH_TYPE_FILE;
     }
-    if(S_ISLNK(path_state.st_mode)){
+    else if(S_ISLNK(path_state.st_mode)){
         return PATH_TYPE_LNK;
     }
-    if(S_ISCHR(path_state.st_mode)){
+    else if(S_ISCHR(path_state.st_mode)){
         return PATH_TYPE_CHR;
     }
-    if(S_ISBLK(path_state.st_mode)){
+    else if(S_ISBLK(path_state.st_mode)){
         return PATH_TYPE_BLK;
     }
-    if(S_ISFIFO(path_state.st_mode)){
+    else if(S_ISFIFO(path_state.st_mode)){
         return PATH_TYPE_FIFO;
     }
-    if(S_ISSOCK(path_state.st_mode)){
+    else if(S_ISSOCK(path_state.st_mode)){
         return PATH_TYPE_SOCK;
     }
     return PATH_TYPE_UNKOWN;
