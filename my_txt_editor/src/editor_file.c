@@ -911,7 +911,11 @@ int check_dir_mem(struct dir_table *dir_table,int size){
     }
 
     for(int i = 0; i < dir_mem_counter;i++){
-        memcpy(dir_table[i].d_name,sorted_dirent[i].d_name,sizeof(sorted_dirent[i].d_name));
+        memcpy(
+            dir_table[i].d_name,
+            sorted_dirent[i].d_name,
+            sizeof(sorted_dirent[i].d_name)
+        );
         dir_table[i].d_type = sorted_dirent[i].d_type;
         dir_table[i].path_name = NULL;
     }

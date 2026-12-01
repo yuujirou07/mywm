@@ -55,12 +55,17 @@ static void fix_line_damage(struct pos start_pos, int range, int step_x, int ste
     int is_fixed_all = 0;
 
     for(int i = 0; i < range; i++){
-        is_fixed_all += fix_line_cell(start_pos.y + i * step_y,
-                                      start_pos.x + i * step_x,
-                                      line_ch);
-        is_fixed_all += fix_line_cell(start_pos.y + (range - i) * step_y,
-                                      start_pos.x + (range - i) * step_x,
-                                      line_ch);
+        is_fixed_all += fix_line_cell(
+            start_pos.y + i * step_y,
+            start_pos.x + i * step_x,
+            line_ch
+        );
+
+        is_fixed_all += fix_line_cell(
+            start_pos.y + (range - i) * step_y,
+            start_pos.x + (range - i) * step_x,
+            line_ch
+        );
 
         // fix_line_cellは「既に正しい」で1を返す。両端から1セルずつ見て正常なセルが
         // 2つ続いたら、それ以上内側は無事とみなして走査を打ち切る(毎回全セルを確認しない)。
@@ -76,7 +81,8 @@ void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
     int screen_y = state->write_area.y_start + write_y;
     //描画に使うのは可視幅だけ。バッファ側の容量とは無関係。
     int col_limit = editor_view_cols(state);
-    if(screen_y < state->write_area.y_start || screen_y >= state->write_area.y_end || col_limit <= 0){
+    if(screen_y < state->write_area.y_start || 
+        screen_y >= state->write_area.y_end || col_limit <= 0){
         return;
     }
 
@@ -88,14 +94,18 @@ void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
     // addwstrで詰めて描くと2桁幅文字の後ろでズレるため、
     // セルごとのx座標へ1文字ずつ描く。
     wint_t *cells = editor_line_cells(state, line);
-    if(cells == NULL) return;
+    if(cells == NULL){
+        return;
+    }
 
     int max_col = editor_line_len(state, line);
     if(max_col > col_limit) max_col = col_limit;
 
     for(int col = 0; col < max_col; col++){
         wint_t cell = cells[col];
-        if(cell == 0) continue;
+        if(cell == 0){
+            continue;
+        }
 
         wchar_t ch = (wchar_t)cell;
         mvaddnwstr(screen_y, state->write_area.x_start + col, &ch, 1);
