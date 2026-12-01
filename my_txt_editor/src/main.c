@@ -47,8 +47,10 @@ int main(int argc, char *argv[])
         int result = strcmp(argv[startuptime_log_file_argument_num_],"sttime");
 
         if(result == 0){
-            if(editor_path_from_config_home(startuptime_log_file_path_name,sizeof(startuptime_log_file_path_name),
-                        EDITOR_LOG_DIR_ "/startuptime_log.log") == 0){
+            if(editor_path_from_config_home(
+                startuptime_log_file_path_name,
+                sizeof(startuptime_log_file_path_name),
+                EDITOR_LOG_DIR_ "/startuptime_log.log") == 0){
                 startup_timer = 1;
             }
             else{
@@ -124,7 +126,7 @@ int main(int argc, char *argv[])
         printf("state.str.wint_line_str_data calloc error");
         return 1;
     }
-    
+
     for(int i = 0; i < line_cap; i++){
         state.str.line_offset[i] = (long)i * default_line_cols;
         state.str.line_cap[i]    = default_line_cols;
@@ -532,6 +534,15 @@ static void end_process(struct editor_state *state){
     refresh();
     endwin();
 }
+
+
+int parse_argument(int argv,char **argc){
+    
+
+
+}
+
+
 
 // 指定した画面座標へNUL終端文字列を描画する。
 // 引数: pos=描画開始座標、str=描画する文字列。 返り値: なし。ncursesの描画失敗は呼び出し元へ通知しない。
