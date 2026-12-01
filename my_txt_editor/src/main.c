@@ -44,8 +44,6 @@ int main(int argc, char *argv[])
     }
     
    
-   
-
     struct editor_settings settings_data = {0};
     struct editor_state state      = {0};
     struct ascii_data   ascii_data = {0};
