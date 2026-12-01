@@ -281,13 +281,17 @@ int draw_settings_search_box(struct editor_state *state){
 
     settings_screen_data st_scr_data = state->settings_screen_data;
 
-    if(st_scr_data.box.pos.y <= 0)return -1;
+    if(st_scr_data.box.pos.y <= 0){
+        return -1;
+    }
 
     struct pos search_box_pos = (struct pos){st_scr_data.box.pos.x,st_scr_data.box.pos.y - 3};
     struct box search_box = {search_box_pos,st_scr_data.box.w,3};
     draw_box(search_box);
     int input_w = search_box.w - 2;
-    if(input_w <= 0)return -1;
+    if(input_w <= 0){
+        return -1;
+    }
 
     mvhline(search_box.pos.y + 1,search_box.pos.x + 1,' ',input_w);
 
@@ -310,11 +314,16 @@ int draw_settings_search_box(struct editor_state *state){
 
     int input_start = st_scr_data.input_value_len - input_w;
     if(input_start < 0)input_start = 0;
-    int value_type_str_len = wcslen(value_type_str);
+    const int value_type_str_len = wcslen(value_type_str);
     mvaddwstr(search_box.pos.y + 1,search_box.pos.x + 1,value_type_str);
+
     if(st_scr_data.input_value_len > input_start){
-        mvaddnwstr(search_box.pos.y + 1,search_box.pos.x + 1 + value_type_str_len,
-                   &st_scr_data.input_value[input_start],input_w);
+        mvaddnwstr(
+            search_box.pos.y + 1,
+            search_box.pos.x + 1 + value_type_str_len,
+            &st_scr_data.input_value[input_start],
+            input_w
+        );
     }
     return 0;
 }
@@ -357,7 +366,9 @@ void draw_settings_explanation_box(struct editor_input_context *ctx){
     for(int w = SETTINGS_EXPLATAION_BOX_MIN_W_;w < explanation_box_max_w;w++){
         for(int h = st_scr_data.box.h; h < explanation_box_max_h;h++){
             int explanation_box_area = w * h;
-            if(explanation_box_area < explanation_str_h)continue;
+            if(explanation_box_area < explanation_str_h){
+                continue;
+            }
             area_w = w;
             area_h = h;
             break;
