@@ -145,8 +145,8 @@ static void ft_draw_item_data(struct editor_state *state,struct box ft_box,
                          ft_item_view_data *view_data){
 
     const char *item_name = view_data->table_ptr->s_data.d_name;
+    
     const char *icon;
-
     //ディレクトリは開閉状態、それ以外は拡張子に応じたアイコンを使う
     if(view_data->table_ptr->s_data.d_type == DT_DIR){
         icon = view_data->is_open ? FILE_TREE_ICON_OPEN_ : FILE_TREE_ICON_CLOSE_;

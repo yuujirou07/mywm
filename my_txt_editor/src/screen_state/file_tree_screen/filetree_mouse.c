@@ -263,9 +263,7 @@ static double get_time_elapsed_MS(struct timespec time){
 // ファイルツリー内のマウスクリックを処理する。クリック行の項目を探して選択・操作する。
 // 返り値: なし。
 static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVENT mev){
-
-
-    
+ 
     const int item_num = state->file_tree_data.item_view_count_num;
     ft_item_view_data *tmp_item_data = state->file_tree_data.item_view_data;
     //クリックした位置にアイテムがあるか調べる
