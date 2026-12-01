@@ -326,8 +326,9 @@ bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input
                     .path_name = char_path,
                 };
                 now_open_path_name(&now_path,set);
-                if(candidate->d_type != DT_REG)
+                if(candidate->d_type != DT_REG){
                     state->render_flags |= RENDER_FILE_BROWSE;
+                }
             }
             if(candidate->d_type == DT_REG){
                 now_input_path_open(state,&ctx->syntax_data);
@@ -358,9 +359,10 @@ bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input
 
                 for(int i = 0; i < table_rows;i++){
                     if(i < men_num){
-                        snprintf(file_browse->dir_name_table[i].name,
-                            sizeof(file_browse->dir_name_table[i].name),
-                            "%s",table[i].d_name);
+                        memcpy(file_browse->dir_name_table[i].name,
+                            table[i].d_name,
+                            sizeof(file_browse->dir_name_table[i].name));
+
                         file_browse->dir_name_table[i].d_type = table[i].d_type;
                     }
                     else{
@@ -378,7 +380,9 @@ bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input
     if(ch == KEY_UP || (ch == 'k' && !input_mode)){
         int visible_num = file_browse->dir_num -
             file_browse->select_line.now_logical_line;
-        if(visible_num > file_browse->area.h)visible_num = file_browse->area.h;
+        if(visible_num > file_browse->area.h){
+            visible_num = file_browse->area.h;
+        }
         int next_line = file_browse->select_line.now_line;
         if(next_line > 0){
             next_line--;
