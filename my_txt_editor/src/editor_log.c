@@ -13,6 +13,21 @@
 static FILE *error_file = NULL;
 static FILE *log_file = NULL;
 
+int open_log_file(void)
+{
+    if(set_error_log_file(EDITOR_LOG_DIR_ "/" EDITOR_ERROR_LOG_FILE_NAME_) < 0){
+        wrp_stderr_puts_("can not set error log file");
+        return EXIT_SUCCESS;
+    }
+    if(set_log_file(EDITOR_LOG_DATA_) != 0){
+        wrp_stderr_puts_("can not open log file");
+        return EXIT_SUCCESS;
+    }
+    return 0;
+}
+
+
+
 
 // エラーログの出力先を初回だけ開く。relative_pathはmy_txt_editor/直下からの相対パス。
 // 返り値: 成功0、失敗-1。開いたFILEはこのモジュールが保持し、close_error_log_file()が閉じる。

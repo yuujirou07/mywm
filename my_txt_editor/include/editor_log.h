@@ -16,7 +16,7 @@ void error_log_write(const char *error_comment);
 void editor_log(const char msg[],const char *date,const char *time,const char *file,int line);
 int set_log_file(const char *relative_path);
 int close_editor_log();
-
+int open_log_file(void);
 
 // 式名、ソースファイル、行番号を整形して現在のエラーログへ書き込む。
 

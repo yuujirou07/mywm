@@ -35,19 +35,15 @@ int main(int argc, char *argv[])
 
     //エラーログ履歴ファイルのパス設定(my_txt_editor/直下からの相対パス)
     //エラーログが作れない場合終了する
-    if(set_error_log_file(EDITOR_LOG_DIR_ "/" EDITOR_ERROR_LOG_FILE_NAME_) < 0){
-        wrp_stderr_puts_("can not set error log file");
-        return EXIT_SUCCESS;
-    }
-    if(set_log_file(EDITOR_LOG_DATA_) != 0){
-        return EXIT_SUCCESS;
+    int rt = 0;
+    if((rt = open_log_file()) != 0){
+        return rt;
     }
     
    
     struct editor_settings settings_data = {0};
     struct editor_state state      = {0};
     struct ascii_data   ascii_data = {0};
-
     state.settings_data = &settings_data;
 
     struct editor_input_context input_context;
