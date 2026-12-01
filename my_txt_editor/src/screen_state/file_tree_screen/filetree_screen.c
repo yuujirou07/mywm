@@ -209,6 +209,7 @@ int ft_enter_search_mode(struct editor_state *state){
         (struct pos){serch_box_pos.x,serch_box_pos.y};
 
     cur_pos_push(cur_pos,state);
+    SetCursorMode(state,CURSOR_INPUT_MODE);
     my_cur_set(state,true);
     state->file_tree_data.ft_search_data.is_search_mode = true;
     return 0;     
