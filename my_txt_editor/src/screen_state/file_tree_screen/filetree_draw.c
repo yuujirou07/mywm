@@ -13,13 +13,14 @@
 #include "editor_screen.h"
 #include "editor_color.h"
 
+
 static struct pos ft_get_item_name_pos(struct box ft_box,int file_h,int layer);
 
 // tree_tableの子の名前を、filetree_box左上にlayer列・pos_y行を加えた位置へ順に描く。
 // 返り値: 常に0。現実装は各項目の座標を進めず、同じ場所へ重ねて描く。
 int set_tree_item(struct box filetree_box,int layer,int pos_y,struct table *tree_table){
-    int x = filetree_box.pos.x + layer;
-    int y = filetree_box.pos.y + pos_y;
+    const int x = filetree_box.pos.x + layer;
+    const int y = filetree_box.pos.y + pos_y;
 
     for(int i = 0; i < tree_table->c_table_num;i++){
         mvaddstr(y,x,tree_table->c_table[i].s_data.d_name);
@@ -51,7 +52,8 @@ static void ft_update_filetree_data(struct editor_state *state,
         // 上へスクロールアウトした項目はscreen_y=-1のまま残す
         if(view_h >= 1){
             // i番目の要素の名前を描く画面座標
-            struct pos item_name_pos = ft_get_item_name_pos(box,view_h,layer);
+            struct pos item_name_pos = 
+                ft_get_item_name_pos(box,view_h,layer);
             //取得した名前の座標をitemに代入する
             item_data->screen_y = item_name_pos.y;
             item_data->screen_x = item_name_pos.x;
@@ -61,8 +63,14 @@ static void ft_update_filetree_data(struct editor_state *state,
         //i番目のテーブルにそのディレクトリ内の要素のデータをつける
         if(table[i].s_data.d_type == DT_DIR && item_data->is_open){
             if(load_child_dir(&table[i]) == 0){
-                ft_update_filetree_data(state,filetree_data,table[i].c_table,
-                                    table[i].c_table_num,layer + 1,file_h);
+                ft_update_filetree_data(
+                    state,
+                    filetree_data,
+                    table[i].c_table,
+                    table[i].c_table_num,
+                    layer + 1,
+                    file_h
+                );
             }
         }
     }
@@ -207,7 +215,6 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
                 ft_box.w
             );
         }
-
         
         drawing_item_count++;
         i++;
@@ -224,29 +231,36 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
 int ft_draw_serch_input(struct editor_state *state){
     
     const ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
-    const size_t str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
+    const int str_draw_width_max = tmp_search_data->ft_search_box.w - 1;
     
     const wchar_t *tmp_wchr = &tmp_search_data->serch_str[0];
 
-
-
-    int wstr_len = wcslen(tmp_wchr);
-    //search_str文字配列の使用セル数
-    size_t wstr_width = wcswidth(tmp_wchr,wstr_len);
+    //search_str文字配列の使用文字数
+    const int wstr_len = wcslen(tmp_wchr);
 
     //検索枠内に描画文字列を制限する
-    if(wstr_width >= str_draw_width_max){
-        const wchar_t *wchr_st_ptr = &tmp_wchr[(wstr_len - 1) - str_draw_width_max];
-        for(int i = 0;i < wstr_len;i++){
-            size_t wwidth = wcswidth(wchr_st_ptr + i,wstr_len - i);
-            if(wwidth < str_draw_width_max){
-                tmp_wchr = wchr_st_ptr + i;
+    //文字数ではなく表示セル幅で判定し、枠に収まる末尾の部分を描く(入力中の文字が見えるように)
+    if(str_draw_width_max > 0){
+        int draw_str_len = 0;
+        int draw_width = 0;
+
+        for(int i = wstr_len - 1;i >= 0;i--){
+            const int wchr_width = wcwidth(tmp_wchr[i]);
+            //幅を持たない文字と、枠に収まらない文字の手前で打ち切る
+            if(wchr_width < 1 || draw_width + wchr_width > str_draw_width_max){
+                break;
             }
+            draw_width += wchr_width;
+            draw_str_len++;
         }
+        tmp_wchr = &tmp_wchr[wstr_len - draw_str_len];
+    }
+    else{
+        //枠に描ける幅が無ければ空文字列にする
+        tmp_wchr = &tmp_wchr[wstr_len];
     }
 
     struct pos cur_pos = tmp_search_data->ft_search_box.pos;
-    mvhline(cur_pos.y,cur_pos.x,' ',tmp_search_data->ft_search_box.w);
 
     mvaddwstr(
         tmp_search_data->ft_search_box.pos.y,

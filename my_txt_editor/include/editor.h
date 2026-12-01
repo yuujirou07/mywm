@@ -412,14 +412,14 @@ static inline void editor_apply_write_area(struct editor_state *state){
 }
 
 // 区切り線の座標を現在のwrite_areaへ合わせる。
-// 引数: ctx=編集領域と区切り線座標を持つ入力context。 返り値: なし。
-static inline void editor_sync_split_line(struct editor_input_context *ctx){
-    int x = ctx->state->write_area.x_start - 1;
+// 引数: state=編集領域と区切り線座標を持つエディタ状態(state->input_ctxは設定済みであること)。 返り値: なし。
+static inline void editor_sync_split_line(struct editor_state *state){
+    struct editor_input_context *ctx = state->input_ctx;
+    int x = state->write_area.x_start - 1;
 
-    ctx->edit_screen.line_start_pos = (struct pos){x,ctx->state->write_area.y_start};
-    ctx->edit_screen.line_end_pos   = (struct pos){x,ctx->state->write_area.y_end};
+    ctx->edit_screen.line_start_pos = (struct pos){x,state->write_area.y_start};
+    ctx->edit_screen.line_end_pos   = (struct pos){x,state->write_area.y_end};
 }
-
 
 // 編集対象として扱える最大行数を返す。
 // 引数: state=行バッファ容量と読み込み済みファイル行数を持つエディタ状態。 返り値: 0以上の有効行数。

@@ -60,7 +60,7 @@ void handle_resize(WINDOW *win, struct editor_input_context *ctx){
     editor_apply_write_area(state);
     state->write_area.h = state->write_area.y_end - state->write_area.y_start;
 
-    editor_sync_split_line(ctx);
+    editor_sync_split_line(state);
 
     // 幅が縮むと桁が可視範囲外へ出るため、新しい可視幅で丸め直す。
     // 行番号は変わらないので、行方向はupdate_screen_ratio()側の判定に任せる。

@@ -6,6 +6,7 @@
 #include <wctype.h>
 
 #include "editor.h"
+#include "editor_mouse.h"
 #include "path_util.h"
 #include "editor_func.h"
 #include "editor_log.h"
@@ -45,7 +46,7 @@ void show_filetree(struct editor_input_context *ctx,struct box ft_box){
     }
     // 編集領域と区切り線を新しい左端へ合わせ、新しい位置で描き直す。
     editor_apply_write_area(state);
-    editor_sync_split_line(ctx);
+    editor_sync_split_line(state);
     editor_sync_cursor(state);
     state->render_flags |= RENDER_EDIT_SCREEN_BASE;
     state->render_flags |= RENDER_FILETREE;
@@ -54,15 +55,13 @@ void show_filetree(struct editor_input_context *ctx,struct box ft_box){
 
 
 // ファイルツリーを閉じ、編集領域を元の位置へ戻す。
-// 引数: ctx=画面サイズ・編集領域・ファイルツリーを持つ入力context。 返り値: なし。
-void hide_filetree(struct editor_input_context *ctx){
-    struct editor_state *state = ctx->state;
-
+// 引数: state=編集領域・画面サイズ・ファイルツリーを持つエディタ状態(state->input_ctxは設定済みであること)。 返り値: なし。
+void hide_filetree(struct editor_state *state){
     state->file_tree_data.is_show = false;
     state->file_tree_data.ft_box = (struct box){(struct pos){0,0},0,0};
     state->file_tree_data.ft_item_box = (struct box){(struct pos){0,0},0,0};
     editor_apply_write_area(state);
-    editor_sync_split_line(ctx);
+    editor_sync_split_line(state);
 
     // ツリーの枠が残らないよう画面全体を消してから編集画面へ戻す。
     restore_edit_screen(state);
@@ -71,13 +70,17 @@ void hide_filetree(struct editor_input_context *ctx){
     if(state->settings_data->show_status_bar){
         if(state->settings_data->bar_side_state == top || 
             state->settings_data->bar_side_state == bottom){
-            int status_bar_y = (state->settings_data->bar_side_state == top)?1:getmaxy(ctx->win) - 1;
+            int status_bar_y = (state->settings_data->bar_side_state == top)?1:getmaxy(stdscr) - 1;
             state->status_bar->pos = (struct pos){0,status_bar_y};
-            state->status_bar->w = getmaxx(ctx->win);
+            state->status_bar->w = getmaxx(stdscr);
             state->status_bar->h = 3;
         }
         state->render_flags |= RENDER_STATUS_BAR_LINE;
     }
+
+    file_tree_data *tmp_file_tree = &state->file_tree_data;
+    end_search_mode(tmp_file_tree);    
+    
 }
 
 
@@ -120,7 +123,10 @@ bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int
     struct editor_state *state = ctx->state;
     file_tree_data *tmp_file_tree = &state->file_tree_data;
 
-    if(tmp_file_tree->ft_search_data.is_search_mode){
+    if(ch == KEY_MOUSE){
+        handle_mouse(ctx,0);
+    }
+    else if(tmp_file_tree->ft_search_data.is_search_mode){
         ft_handle_search_mode(state,(wchar_t)ch);
     }
     else{
@@ -248,7 +254,7 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
 
     if(wchr == CTRL_('n')){
         // ツリーを出したキーと同じキーで閉じる。
-        hide_filetree(ctx);
+        hide_filetree(state);
         return true;
     }
     else if(wchr == CTRL_('h')){
@@ -306,6 +312,10 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
 
     if(wchr == L'q'){
         tmp_search_data->is_search_mode = false;
+    }
+
+    if(wchr == CTRL_('n')){
+        hide_filetree(state);
     }
 
     return 0;

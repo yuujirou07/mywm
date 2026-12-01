@@ -84,7 +84,7 @@ int set_filetree_box(file_tree_data *filetree_data,struct box filetree_box);
 int draw_filetree(struct editor_state *state,file_tree_data *filetree_data);
 int change_file_tree_width(struct editor_input_context *ctx,int width);
 void show_filetree(struct editor_input_context *ctx,struct box ft_box);
-void hide_filetree(struct editor_input_context *ctx);
+void hide_filetree(struct editor_state *state);
 
 
 int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
@@ -116,4 +116,5 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr);
 
 int ft_draw_serch_input(struct editor_state *state);
 
+int end_search_mode(file_tree_data *file_tree_data);
 #endif

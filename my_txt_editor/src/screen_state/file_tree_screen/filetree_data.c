@@ -101,6 +101,7 @@ ft_item_view_data *get_filetree_item_data(file_tree_data *file_tree,
 
     file_tree->item_view_data = new_data;
     file_tree->item_view_count_num = new_count;
+    
     new_data[new_count - 1].table_ptr = table_ptr;
     new_data[new_count - 1].is_open = false;
     new_data[new_count - 1].layer = 0;
@@ -188,11 +189,9 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
         return -1;
     }
 
-    memcpy(
-        layer_item_view_data,
-        tmp_item_view_data_list,
-        tmp_item_view_data_count * sizeof(*layer_item_view_data)
-    );
+    for(int i = 0;i < tmp_item_view_data_count;i++){
+        layer_item_view_data[i] = tmp_item_view_data_list[i];
+    }
 
     *item_view_data = layer_item_view_data;
     *item_view_num = tmp_item_view_data_count;
@@ -234,11 +233,10 @@ int ft_get_sorted_screen_y_item_view_data(
         return -1;
     }
 
-    memcpy(
-        *tmp_sorted_data,
-        item_view_data,
-        item_view_num * sizeof(ft_item_view_data *)
-    );
+    // 構造体の配列から各要素へのポインタを並べる(中身のコピーではなく借用)
+    for(int i = 0;i < item_view_num;i++){
+        tmp_sorted_data[i] = &item_view_data[i];
+    }
 
     qsort(
         tmp_sorted_data,
@@ -273,5 +271,14 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
     return tmp_layer;
 }
 
+int end_search_mode(file_tree_data *file_tree_data){
+
+    ft_search_data *tmp_search_data = &file_tree_data->ft_search_data;
+    if(tmp_search_data->is_search_mode){
+        tmp_search_data->is_search_mode = false;
+        tmp_search_data->serch_str[0] = WNUL_;
+    }
+    return 0;
+}
 
 
