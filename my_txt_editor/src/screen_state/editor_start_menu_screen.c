@@ -2,6 +2,10 @@
 #include "editor_screen.h"
 #include "editor_types.h"
 
+#include"path_util.h"
+#include"editor_log.h"
+#include"editor.h"
+#include<dlfcn.h>
 // start menu pluginを実行し、選択結果に対応する画面へ遷移する。
 // 引数: ctx=pluginと各遷移先の状態を持つcontext、ch=dispatcherとの共通形式用で未使用。 返り値: 入力ループを続けるならtrue、pluginが終了を要求したらfalse。
 bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
@@ -82,3 +86,25 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
 
 
 
+void *start_menu_plugin(struct editor_state *state){
+
+    void *tmp_handle = NULL;    
+    char plugin_path[PATH_MAX];
+    if(editor_path_from_config_home(plugin_path, sizeof(plugin_path), START_MENU_SO_PATH_) == 0){
+        tmp_handle = dlopen(plugin_path, RTLD_NOW);
+    }
+    //スタートメニューsoファイルが見つからないならエラーを出す
+    if(tmp_handle == NULL){
+        editor_error_screen(state,"can not load start menu data");
+        error_log_write("sry can not open so file :(\n"); 
+    }
+    else{
+        Start_Menu start_menu = (Start_Menu)dlsym(tmp_handle,"draw_start_menu");
+        if(start_menu == NULL){
+            error_log_write("dlsym failed\n");
+            dlclose(tmp_handle);
+            return NULL;
+        }
+    }
+    return tmp_handle;
+}
