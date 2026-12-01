@@ -81,8 +81,6 @@ int main(int argc, char *argv[])
     }
     
 
-    state.scr.scr_start_num = 0;
-
     // 編集カーソルはここが唯一の初期化場所。以降、位置はstate.cursorだけが持ち、
     // 端末側へはeditor_sync_cursor()で反映する。
     state.cursor.file_pos = (struct pos){0,0};
@@ -108,12 +106,8 @@ int main(int argc, char *argv[])
         state.str.line_offset[i] = (long)i * default_line_cols;
         state.str.line_cap[i]    = default_line_cols;
     }
-    state.str.chr_file_all_str_data = NULL;
-
 
     state.str.input_data_list.input_data_allocate_num = 64;
-    state.str.input_data_list.input_data_num = 0;
-    state.str.input_data_list.input_data = NULL;
     
 
 
@@ -151,7 +145,6 @@ int main(int argc, char *argv[])
     }
     struct dir_table now_path = {.path_name = state.file_browse.path_name};
     if(now_open_path_name(&now_path,set) == NULL)return 0;
-    state.file_data.description_line_end = 0;
     state.write_area.x_start = state.settings_data.line_number_space + 1;
     state.write_area.y_start = 0;
     state.write_area.x_end   = state.scr.scr_size.x-1;
@@ -171,15 +164,11 @@ int main(int argc, char *argv[])
     state.status_bar   = &status_bar;
     editor_apply_write_area(&state);
     state.write_area.h = state.write_area.y_end - state.write_area.y_start;
-    state.file_data.file_str_line_end = 0;
 
     state.file_browse.area.pos.x = state.file_browse.box.pos.x + 1;
     state.file_browse.area.pos.y = state.file_browse.box.pos.y + 1;
     state.file_browse.area.h = state.file_browse.box.h - 2; // 上下の枠線を除く。
     state.file_browse.area.w = state.file_browse.box.w - 2; // 左右の枠線を除く。
-
-    state.make_file_mode_status.is_input_scene        = false;
-    state.make_file_mode_status.new_file_name_counter = 0;
 
     snprintf(state.settings_data.lsp.lsp_language,
          sizeof(state.settings_data.lsp.lsp_language),
@@ -187,12 +176,6 @@ int main(int argc, char *argv[])
 
     memset(&state.write_file_name_area,0,sizeof(struct box));
 
-    state.file_browse.select_line.now_line         = 0;
-    state.file_browse.select_line.previous_line    = 0;
-    state.file_browse.select_line.now_logical_line = 0;
-    state.file_data.now_open_file  = NULL;
-    state.file_data.is_open_file   = 0;
-    state.file_data.file_line_start_num_counter = 0;
     state.file_data.file_line_start_num = calloc(state.settings_data.default_load_line_size, sizeof(long));
     
 
@@ -201,17 +184,12 @@ int main(int argc, char *argv[])
         return 1;
     }
     state.settings_screen_data.box = (struct box){(struct pos){0,0},0,0};
-    state.settings_screen_data.item_data = NULL;
-    state.settings_screen_data.settings_item_data_num = 0;
-    state.settings_screen_data.settings_item_data_allocate_num = 0;
-    state.settings_screen_data.select_line = 0;
 
     if(load_settings_screen_items(&state.settings_screen_data) < 0){
         error_log_write("settings item load error\n");
         end_process(&state);
         return 1;
     }
-    state.jump_mode_data.jump_line_num_counter = 0;
     
 
 
@@ -305,13 +283,9 @@ int main(int argc, char *argv[])
     input_context.start_menu_screen.has_plugin = (start_menu != NULL);
     input_context.start_menu_screen.plugin = start_menu;
     input_context.start_menu_screen.ascii_data = &ascii_data;
-    
+
     // 起動時間ログのパスはparse_argument()がctxへ設定済み。
     input_context.start_menu_screen.startup_start_time = startup_timer ? &startup_start_time : NULL;
-
-    input_context.state->key_board_data.key_log_data.key_allocate_num = 0;
-    input_context.state->key_board_data.key_log_data.key_count  = 0;
-    input_context.state->key_board_data.key_log_data.key_log  = NULL;
 
     if(init_command_mode(&state) != 0){
         error_log_("command mode init error");
