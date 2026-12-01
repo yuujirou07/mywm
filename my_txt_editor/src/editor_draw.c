@@ -696,7 +696,7 @@ struct pos get_screen_cursor_pos(struct editor_state *state){
 // 論理ファイル座標から画面座標を計算して保持する。
 struct pos editor_cursor_screen_pos(struct editor_state *state){
     state->cursor.screen_pos.x = state->write_area.x_start + state->cursor.file_pos.x;
-    state->cursor.screen_pos.y = state->write_area.y_start +
+    state->cursor.screen_pos.y = state->write_area.y_start + 
         (state->cursor.file_pos.y - state->scr.scr_start_num);
     return state->cursor.screen_pos;
 }
