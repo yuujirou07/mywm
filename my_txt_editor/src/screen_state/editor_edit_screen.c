@@ -555,6 +555,8 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     for(int i = 1; i < char_width; i++){
         cells[writing_area + i] = 0;
     }
+    memset(&cells[writing_area + 1],0,(char_width - 1) * sizeof(wint_t));
+    
     if(state->str.line[line] <= writing_area){
         state->str.line[line] = writing_area + char_width;
     }
