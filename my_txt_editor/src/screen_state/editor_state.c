@@ -9,7 +9,7 @@ bool editor_handle_screen_input(struct editor_input_context *ctx, int input_resu
         case edit_screen_mode:
             return handle_edit_screen_input(ctx, input_result, ch);
         case file_browse_screen_mode:
-            return handle_file_browse_screen_input(ctx, input_result, ch);
+            return fb_handle_screen_input(ctx, input_result, ch);
         case line_jump_mode:
             return handle_line_jump_mode_input(&ctx->syntax_data, ctx->state, ch);
         case error_screen_mode:
@@ -146,7 +146,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
             // clear()ではなく「前の枠+上のパス表示2行」の範囲だけを消去予約する。
             struct box old_box = state->file_browse.box;
 
-            resize_file_browser(state);
+            fb_resize(state);
 
             struct box clear_area = clamp_box_to_screen(state, browser_clear_area(old_box));
             bool is_box_moved = (old_box.pos.x != state->file_browse.box.pos.x ||
@@ -182,7 +182,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
         case error_screen_mode:
             // エラー文言を保持していないため描き直せない。表示位置の基準になる
             // file_browse.areaだけ新サイズへ合わせ、戻ったときにずれないようにする。
-            resize_file_browser(state);
+            fb_resize(state);
             break;
         case start_menu_screen_mode:
             // start menu pluginが次のループで新しい画面サイズを見て描き直す

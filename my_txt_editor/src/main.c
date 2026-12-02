@@ -66,7 +66,7 @@ int main(int argc, char *argv[])
 
     if(init_text_buffer(&state) != 0) goto fail;
     init_layout(&state, &input_context, &status_bar);
-    if(init_file_browse(&state) != 0) goto fail;
+    if(fb_init(&state) != 0) goto fail;
 
     bkgd(COLOR_PAIR(PAIR_TEXT_));
     editor_sync_cursor(&state);
@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
         continue;
     }
     // 終了処理。確保した順の逆に解放し、最後にend_processでncursesを終了する。
-    // resize_file_browser()がreallocした場合、最新のポインタはstate側にある。
+    // fb_resize()がreallocした場合、最新のポインタはstate側にある。
     free(state.file_browse.dir_name_table);
     free(input_context.syntax_data.syntax_list_data.syntax_data);
     if(state.file_tree_data.root_node != NULL){

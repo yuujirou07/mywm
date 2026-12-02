@@ -415,7 +415,7 @@ void update_screen(struct editor_input_context *ctx){
                       ctx->edit_screen.line_end_pos, all_draw_mode);
         }
         if(flags & RENDER_SELECT_DIR_SCENE_COLOR){
-            draw_select_dir_scene_color(state,state->file_browse.dir_name_table_num,PAIR_SELECT_);
+            fb_draw_select_scene_color(state,state->file_browse.dir_name_table_num,PAIR_SELECT_);
         }
         if(flags & RENDER_EDIT_SCREEN_BASE){
             draw_edit_screen_base(state, win, ctx->edit_screen.line_start_pos,
@@ -429,7 +429,7 @@ void update_screen(struct editor_input_context *ctx){
             }
         }
         if(flags & RENDER_FILE_BROWSE){
-            draw_file_browse(ctx);
+            fb_draw(ctx);
         }
         if(flags & RENDER_BOX){
             flush_box_queue(&state->draw_box_queue);

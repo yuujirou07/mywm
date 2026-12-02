@@ -35,7 +35,7 @@ void handle_mouse(struct editor_input_context *ctx,int dir_num) {
             break;
         }
         case file_browse_screen_mode:{
-            file_browse_screen_mouse_event(win,event,state,dir_num);
+            fb_mouse_event(win,event,state,dir_num);
             break;
         }
         case filetree_screen_mode:{

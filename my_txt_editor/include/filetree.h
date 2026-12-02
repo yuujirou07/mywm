@@ -74,7 +74,7 @@ typedef struct{
 
 int ft_init_file_tree(file_tree_data *file_tree);
 
-int get_root_file_tree_data(file_tree_data *file_tree,char *path);
+int get_root_file_tree_data(file_tree_data *file_tree,const char *path);
 
 ft_item_view_data *get_filetree_item_data(file_tree_data *file_tree,
                                                 struct table *table_ptr);
@@ -111,10 +111,13 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr);
 
 int ft_move_select_line(file_tree_data *file_tree,int diff);
 
-int ft_handle_search_mode(struct editor_state *state,wchar_t wchr);
+int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wchr);
 
 
 int ft_draw_serch_input(struct editor_state *state);
 
 int end_search_mode(file_tree_data *file_tree_data);
+
+int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path);
+
 #endif

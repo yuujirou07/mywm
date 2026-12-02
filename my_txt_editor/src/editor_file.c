@@ -11,7 +11,7 @@
 
 // path_nameの全項目を呼び出し側所有の*tableへ読み、*table_rowsを必要時拡張する。stateはブラウザ状態。
 // start_num以降の可視件数を*table_num、全件数を*dir_numへ返す。返り値: 成功0、引数・読込・確保の失敗-1。
-int load_dir_table(struct editor_state *state,struct dir_entry **table,int *table_rows,char *path_name,int start_num,int *dir_num,int *table_num){
+int fb_load_dir_table(struct editor_state *state,struct dir_entry **table,int *table_rows,char *path_name,int start_num,int *dir_num,int *table_num){
     if(table == NULL || table_rows == NULL || dir_num == NULL || table_num == NULL)return -1;
     *dir_num = 0;
     *table_num = 0;
@@ -71,14 +71,14 @@ int load_dir_table(struct editor_state *state,struct dir_entry **table,int *tabl
     if(*table_num > state->file_browse.area.h)*table_num = state->file_browse.area.h;
 
     if(*table_num > 0 && state->file_browse.select_line.now_line >= *table_num){
-        file_select_line_update(&state->file_browse.select_line,*table_num - 1);
+        fb_select_line_update(&state->file_browse.select_line,*table_num - 1);
     }
     return 0;
 }
 
 // stateの選択行をtable/table_numから開く。tableがNULLならpath_nameを直接使い、それ以外は親パスとする。
 // 返り値: なし。種類・名前をselect_stateへ返し、成功時のFILEは旧FILEを閉じてstateが所有する。失敗はerror。
-void load_file(struct editor_state *state,struct dir_entry *table,int table_num,
+void fb_load_file(struct editor_state *state,struct dir_entry *table,int table_num,
                     char *path_name,struct file_browse_select_state *select_state){
     select_state->select_name[0] = NUL_;
     select_state->select_state = PATH_TYPE_ERROR;
@@ -730,7 +730,7 @@ void load_default_editor_settings(struct editor_settings *settings_data){
 
 // 現在の選択行をprevious_lineに保存し、新しい選択行を設定する。
 // 引数: file_select_line=更新対象の選択行状態、line=新しい行番号。NULLは指定できない。 返り値: なし。
-void file_select_line_update(struct file_select_line *file_select_line,int line){
+void fb_select_line_update(struct file_select_line *file_select_line,int line){
     file_select_line->previous_line = file_select_line->now_line;
     file_select_line->now_line = line;
 }
@@ -738,7 +738,7 @@ void file_select_line_update(struct file_select_line *file_select_line,int line)
 
 // flagsがsetならpathを借用して内部に保持する。NULLは何もしない。
 // 返り値: なし。getは値渡しのローカル変数だけを書き換えるため、呼び出し側へパスを返さない。
-void input_mode_tmp_path(char *path,enum flags flags){
+void fb_input_mode_tmp_path(char *path,enum flags flags){
     if(path == NULL)return;
     static char *tmp_path = NULL;
 
@@ -753,7 +753,7 @@ void input_mode_tmp_path(char *path,enum flags flags){
 
 // flags=setでpathのパスを内部複製し、getでpathがあれば借用パス・名前・種類を書き戻す。
 // 返り値: 次回呼出しまで有効なワイド文字列、失敗NULL。返値は解放不可、getのpath_nameは次回setで無効になる。
-const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
+const wchar_t *fb_now_open_path_name(struct dir_table *path,enum flags flags){
     if((path == NULL || path->path_name == NULL) && flags == set)return NULL;
 
     // ファイルブラウザで入力・移動中のパス。
@@ -827,11 +827,11 @@ const wchar_t *now_open_path_name(struct dir_table *path,enum flags flags){
 
 // 現在パスの末尾名を含むディレクトリエントリを最大size件収集する。
 // 引数: dir_table=結果の格納先配列、size=配列の要素数。0以下は無効。 返り値: 格納した件数。引数不正、文字変換、ディレクトリオープン失敗時は-1。
-int check_dir_mem(struct dir_table *dir_table,int size){
+int fb_check_dir_mem(struct dir_table *dir_table,int size){
     if(dir_table == NULL || size <= 0)return -1;
     memset(dir_table,0,(size_t)size * sizeof(*dir_table));
 
-    const wchar_t *path = now_open_path_name(NULL,get);
+    const wchar_t *path = fb_now_open_path_name(NULL,get);
 
     
     if(path == NULL){
@@ -926,15 +926,15 @@ int check_dir_mem(struct dir_table *dir_table,int size){
 
 // パス入力欄の完成済みパスを開き、種類(ファイルやディレクトリ)に応じて画面状態を更新する。
 // 引数: state=読込先の編集状態、syntax=開いたファイルの構文情報の再構築先。 返り値: 成功時0、引数不正・判定失敗時-1。完成パスが無い場合はtrue。
-int now_input_path_open(struct editor_state *state,syntax *syntax){
+int fb_input_path_open(struct editor_state *state,syntax *syntax){
     if(state == NULL || syntax == NULL)return -1;
     struct dir_table dir_info = {0};
-    now_open_path_name(&dir_info,get);
+    fb_now_open_path_name(&dir_info,get);
 
     if(dir_info.path_name == NULL)return true;
 
     struct file_browse_select_state select_state;
-    load_file(state,NULL,0,dir_info.path_name,&select_state);
+    fb_load_file(state,NULL,0,dir_info.path_name,&select_state);
     if(select_state.select_state == PATH_TYPE_UNKOWN || select_state.select_state == PATH_TYPE_ERROR)return -1;
     if(select_state.select_state == PATH_TYPE_DIR){
         char *last_slash_ptr = strrchr(dir_info.path_name,'/');
@@ -943,7 +943,7 @@ int now_input_path_open(struct editor_state *state,syntax *syntax){
         }
         else{
             *(last_slash_ptr + 1) = NUL_;
-            load_dir_table(
+            fb_load_dir_table(
                 state,
                 &state->file_browse.dir_name_table,
                 &state->file_browse.dir_name_table_rows,
@@ -962,7 +962,7 @@ int now_input_path_open(struct editor_state *state,syntax *syntax){
         load_screen_size(state);
         editor_set_cursor(state,0,0);
         restore_edit_screen(state);
-        set_file_browse_path_input_mode(&state->file_browse,false);
+        fb_set_path_input_mode(&state->file_browse,false);
         if(state->settings_data.built_in_syntax){
             set_syntax_data(syntax,state);
         }
@@ -1001,14 +1001,14 @@ int init_text_buffer(struct editor_state *state){
 
 // カレントディレクトリを起点に、ファイル一覧・本文バッファ・設定項目を確保する。
 // 返り値: 成功0、パス取得・確保・設定項目読込の失敗1。init_layout()の後で呼ぶこと。
-int init_file_browse(struct editor_state *state){
+int fb_init(struct editor_state *state){
     // ファイルブラウザ初期ディレクトリの絶対パスを取得する。
     if(getcwd(state->file_browse.path_name, sizeof(state->file_browse.path_name)) == NULL){
         perror("getcwd");
         return 1;
     }
     struct dir_table now_path = {.path_name = state->file_browse.path_name};
-    if(now_open_path_name(&now_path,set) == NULL){
+    if(fb_now_open_path_name(&now_path,set) == NULL){
         return 1;
     }
 
@@ -1044,7 +1044,7 @@ int init_file_browse(struct editor_state *state){
         return 1;
     }
 
-    load_dir_table(state,
+    fb_load_dir_table(state,
         &state->file_browse.dir_name_table,
         &state->file_browse.dir_name_table_rows,
         state->file_browse.path_name,
@@ -1166,7 +1166,7 @@ int editor_next_char_col(struct editor_state *state, int line, int col){
 
 // ファイルブラウザの表示開始位置を保存または取得する。
 // 引数: start_num=set時に保存する位置、flags=getまたはset。 返り値: get時は保存値、それ以外は-1。set時も保存後に-1を返す。
-int file_browser_show_mem_start_num(int start_num,enum flags flags){
+int fb_show_mem_start_num(int start_num,enum flags flags){
     static int static_start_num = 0;
     if(flags == get)return static_start_num;
     else if(flags == set)static_start_num = start_num;

@@ -198,7 +198,6 @@ int ft_mouse_event(struct editor_input_context *ctx){
     return 0;
 }
 
-
 // 1回目のクリック時刻stからの経過時間がダブルクリック判定間隔未満かを返す。
 // 返り値: 間隔未満ならtrue。
 static bool is_within_double_click(struct timespec st){

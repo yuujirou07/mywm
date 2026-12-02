@@ -9,6 +9,7 @@
 #include "editor_types.h"
 #include "filetree.h"
 #include "ftj.h"
+#include "path_util.h"
 
 
 // ファイルツリーのデータを初期状態(領域0・ツリー未作成・非表示)にする。
@@ -38,7 +39,11 @@ int ft_init_file_tree(file_tree_data *file_tree){
 
 // pathを起点とするツリーと直下項目の表示状態を、未確保のfile_treeへ作成する。
 // 返り値: 成功0、作成・確保失敗-1。成功後は呼び出し側でroot_nodeをclose_treeし、item_view_dataをfreeする。
-int get_root_file_tree_data(file_tree_data *file_tree,char *path){
+int get_root_file_tree_data(file_tree_data *file_tree,const char *path){
+    if(file_tree->root_node != NULL){
+        close_tree(file_tree->root_node);        
+    }
+
     file_tree->root_node = create_tree(path);
     if(file_tree->root_node == NULL){
         error_log_("can not create file tree");
@@ -47,12 +52,26 @@ int get_root_file_tree_data(file_tree_data *file_tree,char *path){
 
     const int mem_num = file_tree->root_node->c_table_num; 
     if(mem_num == 0)return 0;
-
-    file_tree->item_view_data = malloc(sizeof(ft_item_view_data) * mem_num);
+    
     if(file_tree->item_view_data == NULL){
-        close_tree(file_tree->root_node);
-        file_tree->root_node = NULL;
-        return -1;
+        file_tree->item_view_data = malloc(sizeof(ft_item_view_data) * mem_num);
+        if(file_tree->item_view_data == NULL){
+            close_tree(file_tree->root_node);
+            file_tree->root_node = NULL;
+            return -1;
+        }
+    }
+    else if(file_tree->item_view_data_allocate_num <= mem_num){
+        ft_item_view_data *tmp_item_view_data = 
+            realloc(
+                file_tree->item_view_data,
+                sizeof(ft_item_view_data) * mem_num
+            );
+        if(tmp_item_view_data == NULL){
+            wrp_stderr_puts_("realloc error");
+            return -1;
+        }
+        file_tree->item_view_data = tmp_item_view_data;
     }
     file_tree->item_view_count_num = mem_num;
     file_tree->item_view_data_allocate_num = mem_num;
@@ -282,3 +301,63 @@ int end_search_mode(file_tree_data *file_tree_data){
 }
 
 
+
+int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path){
+    
+    enum path_type type = get_path_type(path);
+    if(type != PATH_TYPE_DIR){
+        return -1;
+    }
+
+    struct root_node *tmp_root_node = create_tree(path); 
+    if(tmp_root_node == NULL){
+        return -1;
+    }
+
+    const int root_mem = tmp_root_node->c_table_num;
+    if(root_mem <= 0){
+        return -1;
+    }
+
+    ft_item_view_data *tmp_item_data = ft_tree_data->item_view_data; 
+    if(tmp_item_data == NULL){
+        tmp_item_data = malloc(root_mem * sizeof(ft_item_view_data));
+        if(tmp_item_data == NULL){
+            wrp_stderr_puts_("malloc error");
+            close_tree(tmp_root_node);
+            return -1;
+        }
+        ft_tree_data->item_view_data_allocate_num = root_mem;
+    }
+    else if(ft_tree_data->item_view_data_allocate_num <= root_mem){
+        ft_item_view_data *tmp_tmp_item_data = 
+            realloc(
+                tmp_item_data,
+                root_mem * sizeof(ft_item_view_data)
+            );
+        if(tmp_tmp_item_data == NULL){
+            wrp_stderr_puts_("realloc error");
+            close_tree(tmp_root_node);   
+            return -1;
+        }
+        tmp_item_data = tmp_tmp_item_data;
+        ft_tree_data->item_view_data_allocate_num = root_mem;
+    }
+
+    // 新しい根へ差し替え、古いツリーは解放する。
+    close_tree(ft_tree_data->root_node);
+    ft_tree_data->root_node = tmp_root_node;
+    ft_tree_data->item_view_data = tmp_item_data;
+    ft_tree_data->item_view_count_num = root_mem;
+
+    // 直下項目を閉じた状態・階層0で並べる(表示位置は描画時に求める)。
+    for(int i = 0;i < root_mem;i++){
+        tmp_item_data[i].table_ptr = &tmp_root_node->c_table[i];
+        tmp_item_data[i].is_open = false;
+        tmp_item_data[i].layer = 0;
+        tmp_item_data[i].screen_y = -1;
+        tmp_item_data[i].screen_x = -1;
+    }
+
+    return 0;
+}

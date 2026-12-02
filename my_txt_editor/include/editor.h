@@ -105,7 +105,7 @@ struct file_data{
     char**  file_str_data; // ファイルから読み込んだ各行の文字列配列。
     // 実際に開いて編集・保存・LSP通知するファイルパス。ブラウザから開く場合は絶対パス、
     // 新規作成時は入力された相対パスまたは絶対パスをそのまま保持する。
-    // now_open_path_name()内のファイルブラウザ用パスとは別に保持する。
+    // fb_now_open_path_name()内のファイルブラウザ用パスとは別に保持する。
     char    now_open_path_name[DEFAULT_PATH_NAME_MAX_SIZE_];
     long*   file_line_start_num;  // 論理行番号(0始まり)で引く、その行がfile_str_dataで始まる添字。
     long    file_line_start_num_counter; // file_line_start_numに登録済みの行数。

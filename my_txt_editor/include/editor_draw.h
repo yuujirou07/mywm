@@ -44,12 +44,12 @@ void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos sta
 void draw_file_data(struct editor_state *state);
 
 // screen_state/editor_file_browse_screen.c
-void draw_now_path_name(struct box file_browse_box,char *path_name);
-void draw_box_inside_dir(struct editor_state *state,struct dir_entry *table);
-void draw_select_dir_scene_color(struct editor_state *state,int dir_num,int num);
-void show_file_browse(struct editor_state *state);
-void set_file_select_line(struct editor_state *state,int dir_num,int line);
-void draw_file_browse(struct editor_input_context *ctx);
+void fb_draw_now_path_name(struct box file_browse_box,char *path_name);
+void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table);
+void fb_draw_select_scene_color(struct editor_state *state,int dir_num,int num);
+void fb_show(struct editor_state *state);
+void fb_set_select_line(struct editor_state *state,int dir_num,int line);
+void fb_draw(struct editor_input_context *ctx);
 
 // screen_state/editor_error_screen.c
 void editor_error_screen(struct editor_state *state,char *error_comment);

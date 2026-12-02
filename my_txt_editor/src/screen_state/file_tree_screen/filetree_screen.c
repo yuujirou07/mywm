@@ -1,4 +1,5 @@
 #include <ncurses.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <math.h>
@@ -116,10 +117,10 @@ static void ft_open_select_item(syntax *syntax,struct editor_state *state){
 }
 
 
-// ctxのツリー画面でchの開閉・幅変更・マウス操作・行ジャンプを処理する。input_resultは未使用。
+// ctxのツリー画面でchの開閉・幅変更・マウス操作・行ジャンプを処理する。
+// 引数: ctx=入力context、ch=入力文字またはKEY_*、input_result=get_wch()の結果。
 // 返り値: qによる終了要求はfalse、それ以外はtrue。ctxの各画面状態とウィンドウは設定済みとする。
 bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int input_result){
-    (void)input_result;
     struct editor_state *state = ctx->state;
     file_tree_data *tmp_file_tree = &state->file_tree_data;
 
@@ -127,7 +128,7 @@ bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int
         handle_mouse(ctx,0);
     }
     else if(tmp_file_tree->ft_search_data.is_search_mode){
-        ft_handle_search_mode(state,(wchar_t)ch);
+        ft_handle_search_mode(state,input_result,(wchar_t)ch);
     }
     else{
         ft_handle_normal_mode(ctx,ch);
@@ -166,7 +167,7 @@ enum path_type ft_item_open_event(syntax *syntax,struct editor_state *state,ft_i
     }
     else if(path_state == PATH_TYPE_FILE){
         struct file_browse_select_state select_state;
-        load_file(state,NULL,0
+        fb_load_file(state,NULL,0
             ,item->table_ptr->absolute_path,
             &select_state);
         
@@ -277,13 +278,14 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
 }
 
 // ファイルツリーの検索モードでの1文字入力を処理し、検索文字列へ反映する。
-// 返り値: 常に0。
-int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
+// 引数: state=ファイルツリーを持つエディタ状態、input_result=get_wch()の結果、wchr=入力文字またはKEY_*。
+// 返り値: 常に0。input_resultがOK(文字入力)のときだけ検索文字列へ追加する。
+int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wchr){
 
     file_tree_data *tmp_file_tree = &state->file_tree_data;
     ft_search_data *tmp_search_data = &tmp_file_tree->ft_search_data;
 
-    if((iswgraph((wint_t)wchr) || wchr == L' ')&& wchr != KEY_BACKSPACE){
+    if(input_result == OK && (iswgraph((wint_t)wchr) || wchr == L' ')&& wchr != KEY_BACKSPACE){
         const size_t serch_str_len = wcslen(tmp_search_data->serch_str);
         //文字数がオーバーフローしていないかの判定
         if(serch_str_len >= 
@@ -297,11 +299,36 @@ int ft_handle_search_mode(struct editor_state *state,wchar_t wchr){
         state->render_flags|=RENDER_FILETREE;
     }
 
+
     if(wchr == KEY_BACKSPACE){
         size_t search_str_len = wcslen(tmp_search_data->serch_str);
         if(search_str_len > 0){
             tmp_search_data->serch_str[search_str_len - 1] = WNUL_;
             state->render_flags |= RENDER_FILETREE;
+        }
+    }
+
+
+    
+    if(wchr == '\n' || wchr == KEY_ENTER || wchr == '\r'){
+        size_t wcs_len = wcswidth(
+            tmp_search_data->serch_str,
+            wcslen(tmp_search_data->serch_str)
+        );
+        char chr_str[wcs_len];
+        chr_str[wcs_len - 1] = NUL_;
+
+        size_t wcs_rt = wcstombs(
+            chr_str,
+            tmp_search_data->serch_str,
+            wcs_len
+        );
+
+        if(wcs_rt == (size_t)-1){
+            return true;
+        }
+        if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
+            state->render_flags |= RENDER_FILETREE; 
         }
     }
 

@@ -8,7 +8,7 @@
 
 // 画面別の入力ハンドラ。実体は行末のコメント先。
 bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch); // screen_state/editor_edit_screen.c
-bool handle_file_browse_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch); // screen_state/editor_file_browse_screen.c
+bool fb_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch); // screen_state/editor_file_browse_screen.c
 bool handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint_t ch); // screen_state/editor_line_jump_screen.c
 bool handle_error_screen_input(struct editor_state *state, wint_t ch); // screen_state/editor_error_screen.c
 bool handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch); // screen_state/editor_make_file_screen.c
@@ -34,9 +34,11 @@ void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch);
 int set_status_bar_size(struct editor_state *state,struct box box);
 
 // screen_state/editor_file_browse_screen.c
-void resize_file_browser(struct editor_state *state);
-void set_file_browse_path_input_mode(struct file_browse_state *file_browse,bool flag);
-bool get_file_browse_path_input_mode(struct file_browse_state *file_browse);
+void fb_resize(struct editor_state *state);
+void fb_set_path_input_mode(struct file_browse_state *file_browse,bool flag);
+bool fb_get_path_input_mode(struct file_browse_state *file_browse);
+int fb_input_handle(struct editor_state *state,int input_result,wchar_t wchr);
+int fb_select_mode_handle(struct editor_state *state,int input_result,wchar_t wchr);
 
 // screen_state/editor_make_file_screen.c
 void show_make_file_prompt(WINDOW *win, struct editor_state *state, struct box *file_box,

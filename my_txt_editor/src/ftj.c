@@ -57,8 +57,13 @@ struct root_node *create_tree(const char *path){
 
         struct table *child = &Root_Node->c_table[load_num];
         const char *separator = strcmp(root_path,"/") == 0 ? "" : "/";
-        int path_len = snprintf(child->absolute_path,sizeof(child->absolute_path),"%s%s%s",
-            root_path,separator,root_dirent->d_name);
+        int path_len = snprintf(
+            child->absolute_path,
+            sizeof(child->absolute_path),
+            "%s%s%s",
+            root_path,separator,root_dirent->d_name
+        );
+        
         if(path_len < 0 || (size_t)path_len >= sizeof(child->absolute_path))continue;
 
         child->s_data = *root_dirent;
@@ -113,6 +118,7 @@ void close_table(struct table *table,int table_num){
         table[i].c_table_num = 0;
     }
     free(table);
+    table = NULL;
 }
 
 
@@ -124,4 +130,5 @@ void close_tree(struct root_node *tree){
     tree->c_table = NULL;
     tree->c_table_num = 0;
     free(tree);
+    tree = NULL;
 }

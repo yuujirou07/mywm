@@ -105,7 +105,8 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         }
         state->render_flags |= RENDER_LINE_STATUS;
         
-    } else {
+    } 
+    else {
         if (input_result == OK && iswprint((wint_t)ch)) {
             // カーソル非表示中は、論理行を見える位置へ戻してから入力する。
             if(editor_line_limit(state) == 0){
@@ -137,7 +138,6 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
                 state->edit_input_complete_data.show = true;
                 state->render_flags |= RENDER_FILE_DATA;
             }
-
         }
     }
     if(ch == 'q') {
@@ -505,9 +505,9 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
 
     state->cursor.file_pos.x = 
         editor_cursor_col_boundary(
-        state,
-        line,
-        state->cursor.file_pos.x
+            state,
+            line,
+            state->cursor.file_pos.x
         );
 
     int writing_area = state->cursor.file_pos.x;
