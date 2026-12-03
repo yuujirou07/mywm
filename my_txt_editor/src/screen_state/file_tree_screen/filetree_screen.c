@@ -22,7 +22,7 @@
 // 返り値: なし。本文と枠の再描画を要求し、ツリーの内容は解放しない。
 void show_filetree(struct editor_input_context *ctx,struct box ft_box){
     struct editor_state *state = ctx->state;
-
+    my_cur_set(state,false);
     set_filetree_box(&state->file_tree_data,ft_box);
     state->file_tree_data.is_show = true;
 
