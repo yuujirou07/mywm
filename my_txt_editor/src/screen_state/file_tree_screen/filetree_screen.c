@@ -311,17 +311,23 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
 
     
     if(wchr == '\n' || wchr == KEY_ENTER || wchr == '\r'){
-        size_t wcs_len = wcswidth(
+        size_t wcs_len = wcslen(tmp_search_data->serch_str);
+        if(wcs_len <= 0){
+            return -1;
+        }
+
+        size_t wcs_width = wcswidth(
             tmp_search_data->serch_str,
-            wcslen(tmp_search_data->serch_str)
+            wcs_len
         );
-        char chr_str[wcs_len];
-        chr_str[wcs_len - 1] = NUL_;
+    
+        char chr_str[wcs_width];
+        chr_str[wcs_width - 1] = NUL_;
 
         size_t wcs_rt = wcstombs(
             chr_str,
             tmp_search_data->serch_str,
-            wcs_len
+            wcs_width
         );
 
         if(wcs_rt == (size_t)-1){
