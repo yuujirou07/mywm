@@ -339,8 +339,9 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
     }
 
 
-    if(wchr == L'q'){
+    if(wchr == KEY_EXIT){
         end_search_mode(tmp_file_tree);
+        my_cur_set(state,false);
         state->render_flags |= RENDER_FILETREE;
     }
 
