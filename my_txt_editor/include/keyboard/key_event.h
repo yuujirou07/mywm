@@ -19,11 +19,12 @@ typedef struct{
     int key_event_allocate_num; // 確保済みの要素数。
 }key_event_list_data;
 
-// ユーザー設定の入力(キーマップ、今後はマウスイベントも)をまとめて管理する。
+// 設定プログラム(外部)がAPI経由で登録したキー設定をまとめて保持する。
+// 本体の組み込みキー割り当てとは別管理で、こちらは拡張専用。
 typedef struct{
-    key_map_list_data key_maps; // ユーザーが登録したキーマップの一覧。
-    key_event_list_data key_events; // ユーザーが登録した入力イベントの一覧。
-}editor_input_manager;
+    key_map_list_data key_maps; // 外部が登録した2キーのショートカット。
+    key_event_list_data key_events; // 外部が登録した1キーの入力イベント。
+}user_key_settings;
 
 // chrの入力イベントへmodeの画面でactionを呼ぶ処理を登録する。初回追加時に配列を確保し、満杯なら2倍に拡張する。
 // 返り値: 成功0、引数不正・確保失敗-1(追加しない)。

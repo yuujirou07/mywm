@@ -278,7 +278,7 @@ int main(int argc, char *argv[])
     }
 
 
-    key_map_list_destroy(&input_context.input_manager.key_maps);
+    key_map_list_destroy(&input_context.user_keys.key_maps);
     destroy_dl_path(&input_context);
     destroy_key_input_event_handle(&input_context);
     destory_command_mode(&state);

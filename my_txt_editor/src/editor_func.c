@@ -126,7 +126,7 @@ int remove_line_join_str_data(struct editor_state *state,long remove_line_num){
             &state->str.line_cap[target + 1],
             sizeof(int) * (size_t)move_count
         );
-        
+
         memmove(&state->str.line[target],
             &state->str.line[target + 1],
             sizeof(int) * (size_t)move_count
@@ -261,7 +261,7 @@ int init_input_context(struct editor_input_context *ctx,struct editor_state *sta
     ctx->state       = state;
     state->input_ctx = ctx;
 
-    if(key_map_list_init(&ctx->input_manager.key_maps) != 0){
+    if(key_map_list_init(&ctx->user_keys.key_maps) != 0){
         return -1;
     }
     return 0;

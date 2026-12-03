@@ -347,7 +347,7 @@ struct editor_input_context {
     struct edit_screen_context edit_screen; // 編集画面の配置情報。
     struct ask_make_file_mode_context ask_make_file_mode; // 新規作成ダイアログの配置情報。
     struct start_menu_screen_context start_menu_screen; // スタートメニューの借用データ。
-    editor_input_manager input_manager; // ユーザー設定の入力管理。
+    user_key_settings user_keys; // 設定プログラム(外部)が登録したキー設定。
     loading_dl_data dl_data;
     MY_TXT_EDITOR_API editor_api;
 };

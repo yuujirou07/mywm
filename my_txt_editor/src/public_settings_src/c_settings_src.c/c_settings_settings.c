@@ -77,7 +77,7 @@ static MY_TXT_EDITOR_RESULT api_key_mapping(void *userdata,wchar_t key1,wchar_t 
     }
 
 
-    if(key_map_list_add(&ctx->input_manager.key_maps,key1,key2,mode,action) != 0){
+    if(key_map_list_add(&ctx->user_keys.key_maps,key1,key2,mode,action) != 0){
         return API_ERR_NO_MEMORY;
     }
     return API_OK;
@@ -176,18 +176,18 @@ void check_key_maps_entry(struct editor_input_context *ctx,wchar_t chr[2],MY_TXT
     screen_state editor_screen_state = editor_get_screen_state(ctx->state);
 
     
-    for(int i = 0;i < ctx->input_manager.key_maps.key_map_num;i++){
+    for(int i = 0;i < ctx->user_keys.key_maps.key_map_num;i++){
         //キーが押されているか
-        if(ctx->input_manager.key_maps.key_map_list[i].ch[0] == chr[0] &&
-            ctx->input_manager.key_maps.key_map_list[i].ch[1] == chr[1]){
+        if(ctx->user_keys.key_maps.key_map_list[i].ch[0] == chr[0] &&
+            ctx->user_keys.key_maps.key_map_list[i].ch[1] == chr[1]){
                 
             screen_state combed_screen_state = 
                 comb_my_txt_editor_screen_mode_To_screen_state(
-                    ctx->input_manager.key_maps.key_map_list[i].mode
+                    ctx->user_keys.key_maps.key_map_list[i].mode
                 );
             //設定したスクリーンステートだったら実行する
             if(editor_screen_state == combed_screen_state){
-                ctx->input_manager.key_maps.key_map_list[i].action_func(api);
+                ctx->user_keys.key_maps.key_map_list[i].action_func(api);
             }
         }
     }
@@ -205,7 +205,7 @@ static MY_TXT_EDITOR_RESULT add_key_input_event_handle(void *userdata,wchar_t ch
 
     struct editor_input_context *ctx = userdata;
 
-    if(key_event_list_add(&ctx->input_manager.key_events,chr,mode,action) != 0){
+    if(key_event_list_add(&ctx->user_keys.key_events,chr,mode,action) != 0){
         return API_ERR_NO_MEMORY;
     }
     return API_OK;
@@ -218,7 +218,7 @@ int destroy_key_input_event_handle(struct editor_input_context *ctx){
         return -1;
     }
 
-    key_event_list_destroy(&ctx->input_manager.key_events);
+    key_event_list_destroy(&ctx->user_keys.key_events);
     return 0;
 }
 
@@ -467,11 +467,11 @@ static int check_input_handle(struct editor_input_context *ctx,wchar_t chr){
 
     screen_state editor_screen_state = editor_get_screen_state(ctx->state);
 
-    for(int i = 0; i < ctx->input_manager.key_events.key_event_num;i++){
-        if(ctx->input_manager.key_events.key_event_list[i].chr == chr &&
+    for(int i = 0; i < ctx->user_keys.key_events.key_event_num;i++){
+        if(ctx->user_keys.key_events.key_event_list[i].chr == chr &&
             editor_screen_state ==
-                comb_my_txt_editor_screen_mode_To_screen_state(ctx->input_manager.key_events.key_event_list[i].mode)){
-            ctx->input_manager.key_events.key_event_list[i].action_func(&ctx->editor_api);
+                comb_my_txt_editor_screen_mode_To_screen_state(ctx->user_keys.key_events.key_event_list[i].mode)){
+            ctx->user_keys.key_events.key_event_list[i].action_func(&ctx->editor_api);
         }
     }
     return 0;
