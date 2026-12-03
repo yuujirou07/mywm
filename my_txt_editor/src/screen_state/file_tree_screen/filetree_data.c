@@ -302,7 +302,7 @@ int end_search_mode(file_tree_data *file_tree_data){
 int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path){
     
     enum path_type type = get_path_type(path);
-    if(type != PATH_TYPE_DIR){
+    if(type != PATH_TYPE_DIR && type != PATH_TYPE_LNK){
         return -1;
     }
 
