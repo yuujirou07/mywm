@@ -117,15 +117,18 @@ int SetCursorModeScreen(struct editor_state *state,screen_state screen_state){
 
 
 // カーソル形状を設定して端末へ出力し、stateへ保存する。
+// terminfoのSsがあればtparmで形状番号を渡し、無い端末では直接エスケープを書く。
 // 返り値: 常に0。
 int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode){
-
-    const char *ss = tigetstr("Ss");
-
-
-
     state->cursor.CurMode = CurMode;
-    fputs(CURSOR_SHAPE[state->cursor.CurMode],stdout);
+
+    const char *ss = tigetstr(MOUSE_SET_CURSOR_STYLE_FLAG);
+    if(ss != NULL && ss != (char *)-1){
+        putp(tparm(ss,(int)CurMode));
+    }
+    else{
+        fputs(CURSOR_SHAPE[state->cursor.CurMode],stdout);
+    }
     fflush(stdout);
     return 0;
 }

@@ -9,7 +9,7 @@
 
 
 #define MOUSE_DOUBLE_CLICK_INTERVAL_ 290.0
-
+#define MOUSE_SET_CURSOR_STYLE_FLAG "Ss"
 
 
 struct editor_input_context;

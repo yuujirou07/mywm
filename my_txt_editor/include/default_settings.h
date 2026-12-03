@@ -261,20 +261,23 @@ static const char *const SETTINGS_LANGUAGE_JSON_KEY_STR[] =
         "unknown",
     };
 
-static const char *const CURSOR_SHAPE[] = 
-    {
-        "\033[6 q",
-        "\033[2 q",
-        "\033[0 q",
-    };
-
-// 端末カーソルの形状モード。CURSOR_SHAPEの添字として使う。
+// 端末カーソルの形状モード。値はDECSCUSRの形状番号そのもの。
+// terminfoのSs(tparm)へそのまま渡せる。
 // 入力・通常・端末既定の3種類を持つ。
 typedef enum{
-    CURSOR_INPUT_MODE   = 0,
-    CURSOR_NORMAL_MODE  = 1,
-    CURSOR_DEFAULT_MODE = 2,
+    CURSOR_INPUT_MODE   = 6, // 縦棒。
+    CURSOR_NORMAL_MODE  = 2, // ブロック。
+    CURSOR_DEFAULT_MODE = 0, // 端末既定。
 }CURSOR_MODE;
+
+
+// 端末カーソルの形状制御文字列。CURSOR_MODEの値を添字に引く。
+static const char *const CURSOR_SHAPE[] = 
+    {
+        [CURSOR_INPUT_MODE]   = "\033[6 q",
+        [CURSOR_NORMAL_MODE]  = "\033[2 q",
+        [CURSOR_DEFAULT_MODE] = "\033[0 q",
+    };
 
 
 
