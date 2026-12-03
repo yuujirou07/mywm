@@ -322,7 +322,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             tmp_search_data->serch_str,
             wcs_len
         );
-        if(wcs_width <= 0){
+        if(wcs_width < 0){
             return -1;
         }
     
