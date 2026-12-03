@@ -35,14 +35,11 @@
 #define box_retention_max_ 64    // 1回の更新まで保持できる矩形消去要求数。
 #define screen_state_log_storage_ 256 // 画面遷移履歴へ保持できる状態数。
 // ファイルブラウザ一覧に保持する名前の最大長。
-// 使用: ファイルブラウザの項目構造体の名前配列(d_name・name)のサイズ。
-// ファイルツリー側はstruct dirent.d_nameをそのまま持つため、この定数は使わない。
+// ファイルツリーはdirent.d_nameを直接持つので使わない。
 #define DIR_ENTRY_NAME_MAX_ 256
-// 各行へ前もって足す余白列数。ここに収まる入力は再配置なしで処理できる。
-// 使用: 読込時の行容量計算、editor_ensure_line_capの伸長の初期値、空行の確保、画面幅が取れないときの代替値。
+// 各行へ前もって足す余白列数。これに収まる入力は再配置なしで処理できる。
 #define EDITOR_LINE_COL_SLACK_ 16
-// 1行が確保できる列数の絶対上限。これを超える伸長要求は拒否する。
-// 使用: editor_ensure_line_capの上限判定と容量の丸め、設定値max_line_sizeの許可範囲の上限。
+// 1行が確保できる列数の上限。これを超える伸長要求は拒否する。
 #define EDITOR_LINE_COL_MAX_ 65536
 
 
@@ -74,12 +71,10 @@ enum render_flags {
 
 
 
-// ファイルツリーは編集画面の左端に重ねて出し、編集領域をその幅だけ右へ寄せる。
-// 描画側でwrite_areaを書き換えると再描画やリサイズで位置がずれるため、
-// レイアウトの計算はeditor_apply_write_area()へ集約する。
+// ファイルツリーは編集画面の左端に重ね、編集領域をその幅だけ右へ寄せる。
+// 位置がずれないよう、レイアウト計算はeditor_apply_write_area()に集約する。
 
-// <sys/ttydefaults.h>(sys/epoll.h経由で入る)も同名・同値のCTRLを定義しているため、
-// 先に外してから定義し直す。値は同じなので、どちらが残っても動作は変わらない。
+// <sys/ttydefaults.h>も同値のCTRLを定義するため、外してから定義し直す。
 #ifdef CTRL_
 #undef CTRL_
 #endif
@@ -105,9 +100,8 @@ struct jump_mode{
 struct file_data{
     FILE*   now_open_file; // 現在開いているFILE。未オープンならNULL。
     char**  file_str_data; // ファイルから読み込んだ各行の文字列配列。
-    // 実際に開いて編集・保存・LSP通知するファイルパス。ブラウザから開く場合は絶対パス、
-    // 新規作成時は入力された相対パスまたは絶対パスをそのまま保持する。
-    // fb_now_open_path_name()内のファイルブラウザ用パスとは別に保持する。
+    // 実際に編集・保存・LSP通知するファイルパス(ブラウザから開いたなら絶対パス)。
+    // ファイルブラウザ用のパスとは別に保持する。
     char    now_open_path_name[DEFAULT_PATH_NAME_MAX_SIZE_];
     long*   file_line_start_num;  // 論理行番号(0始まり)で引く、その行がfile_str_dataで始まる添字。
     long    file_line_start_num_counter; // file_line_start_numに登録済みの行数。
@@ -153,8 +147,7 @@ struct file_select_line {
     int now_logical_line; // dir_name_tableの表示開始添字。
 };
 
-// ファイルブラウザ画面の状態。外枠・内側領域・一覧テーブル・現在パス・選択行を
-// 1箇所にまとめる。描画側と入力側が同じ実体を直接見るので、実体を指す別名ポインタは持たない。
+// ファイルブラウザ画面の状態。描画側と入力側が同じ実体を直接参照する。
 struct file_browse_state{
     struct box box; // ブラウザ全体の外枠(画面座標)。
     struct box search_box; // パス入力欄の枠(画面座標)。
@@ -163,8 +156,7 @@ struct file_browse_state{
     int dir_name_table_rows; // dir_name_tableの確保済み行数。
     int dir_num; // ディレクトリ内の全エントリ数。
     int dir_name_table_num; // 現在の表示範囲にある有効な行数。
-    // 現在表示しているディレクトリ。getcwd()で絶対パスに初期化するが、
-    // パス入力モードでは相対パスも入り得る。実体はここが所有する。
+    // 表示中のディレクトリ。初期値は絶対パスだが、パス入力で相対パスも入り得る。
     char path_name[PATH_MAX];
     bool path_input_mode; // trueならパス入力欄を編集中。
     struct file_select_line select_line; // 反転表示する行。
@@ -181,8 +173,7 @@ struct write_possible_area {
     int h; // 入力可能範囲の高さ(行数)。
 };
 
-// 画面サイズ・スクロール開始行。
-// カーソル位置はここには持たない(struct cursorが唯一の保持場所)。
+// 画面サイズとスクロール開始行。カーソル位置はstruct cursorだけが持つ。
 struct scr_data {
     struct pos scr_size; // 現在の画面サイズ(x=幅、y=高さ。座標ではなくセル数)。
     int scr_start_num; // 編集領域の先頭行に表示している論理行番号(論理行基準)。
@@ -198,8 +189,7 @@ struct cursor {
     CURSOR_COLOR Color;
 };
 
-// 入力された1文字と、その論理位置(行・桁)の組。
-// 入力履歴や補完で、どこに何を入力したかを記録するために使う。
+// 入力した1文字と論理位置(行・桁)の組。入力履歴や補完で使う。
 typedef struct{
     wint_t chr;//入力文字
     long line;//論理行
@@ -208,7 +198,6 @@ typedef struct{
 
 
 // input_dataの可変長配列。input_data_numが使用数、input_data_allocate_numが確保数。
-// 要素数が確保数に達したら拡張する。
 typedef struct{
     input_data *input_data;
     size_t input_data_num;
@@ -216,10 +205,8 @@ typedef struct{
 }_input_data_list;   
 
 
-// 編集バッファ本体と、行ごとの文字数・容量情報。
-// wint_line_str_dataは「行数×画面幅」の矩形ではなく、行ごとに必要な分だけを
-// 連続領域へ詰めた可変長レイアウトで持つ。行の先頭位置はline_offsetが持ち、
-// その行に確保済みの列数はline_capが持つ。画面幅とは完全に独立している。
+// 編集バッファ本体。行ごとに必要な分だけ連続領域へ詰め、画面幅とは独立している。
+// 行の先頭位置はline_offset、確保済み列数はline_capが持つ。
 struct str_data {
     wint_t *wint_line_str_data; // 編集中テキストを保持するワイド文字バッファ。
     char   *chr_file_all_str_data; // ファイル全体をUTF-8文字列化するときの作業バッファ。
@@ -238,8 +225,7 @@ struct clear_box_data{
     int clear_box_counter; // clear_boxに積まれている数。
 };
 
-// 次回更新で描く枠を積むキュー。配列と件数を分けて持つと
-// 「件数 <= 確保数」を呼び出し側が守る必要があるため、1つにまとめる。
+// 次回更新で描く枠のキュー。件数と確保数の整合を保つため1つにまとめる。
 struct box_queue{
     struct box box[DRAW_BOX_REQUEST_MAX_]; // 積まれた枠(画面座標)。先頭からcount個が有効。
     int count; // boxに入っている有効な数。
@@ -278,20 +264,18 @@ struct editor_state {
     bool                       mylsp_use; // 起動引数でLSP使用を要求されたならtrue。
 };
 
-// 現在位置を基準に画面遷移履歴を取得する。
-// 引数: state=画面遷移履歴を持つ状態、history_offset=0なら現在、1なら直前、2なら2つ前。 返り値: 指定位置の画面状態。履歴範囲外ならscreen_state_log_error。
-// 実体は screen_state/editor_state.c
+// 画面遷移履歴を返す。history_offsetが0なら現在、1なら直前。
+// 範囲外ならscreen_state_log_error。
 enum screen_state editor_get_screen_state_log(struct editor_state *state,
                                               int history_offset);
 
-// 現在の画面状態を返す。
-// 引数: state=画面遷移履歴を持つ状態。 返り値: 現在の画面状態。履歴が空ならscreen_state_log_error。
+// 現在の画面状態を返す。履歴が空ならscreen_state_log_error。
 enum screen_state editor_get_screen_state(struct editor_state *state);
 
 
 
-// stateの履歴へnext_stateを追加する。同じ画面への連続遷移は記録せず、満杯なら最古を捨てる。
-// 返り値: なし。stateの履歴件数と配列が初期化済みであること。
+// 画面遷移履歴へnext_stateを追加する。
+// 同じ画面への連続遷移は記録せず、満杯なら最古を捨てる。
 void editor_set_screen_state(struct editor_state *state,
                              enum screen_state next_state);
 
@@ -314,16 +298,14 @@ struct ask_make_file_mode_context {
 };
 
 
-// 読み込んだ共有ライブラリのdlopenハンドル配列。
-// dl_handles_list_numが使用数、dl_handles_list_allocate_numが確保数。
+// 読み込んだ共有ライブラリのdlopenハンドル配列(_numが使用数、_allocate_numが確保数)。
 typedef struct{
     void **dl_handles_list;
     size_t dl_handles_list_num;
     size_t dl_handles_list_allocate_num;
 }DL_handle_data;
 
-// 読込対象の共有ライブラリのパス文字列配列。
-// now_loading_lib_numが使用数、now_loading_lib_allocate_numが確保数。
+// 読込対象の共有ライブラリのパス配列(_numが使用数、_allocate_numが確保数)。
 typedef struct{
     char **loading_dl_lib;
     size_t now_loading_lib_num;
@@ -352,120 +334,88 @@ struct editor_input_context {
     MY_TXT_EDITOR_API editor_api;
 };
 
-// ファイルツリーを表示中に編集領域を右へ寄せる列数を返す。
-// 引数: state=ファイルツリーの表示状態と枠を持つエディタ状態。 返り値: 寄せる列数。表示していない、または枠が未設定なら0。
-// 実体は screen_state/editor_state.c
+// ファイルツリー表示中に編集領域を右へ寄せる列数を返す。非表示・枠未設定なら0。
 int editor_filetree_offset(struct editor_state *state);
 
-// ファイルツリーの表示状態を反映し、編集領域の左端と幅を決め直す。x_endは呼び出し側が決めた値(画面幅や右余白)をそのまま使う。
-// 引数: state=編集領域・画面設定・ファイルツリーを持つエディタ状態。 返り値: なし。
+// ファイルツリーの表示状態に合わせて編集領域の左端と幅を決め直す。
+// x_endは呼び出し側が決めた値をそのまま使う。
 void editor_apply_write_area(struct editor_state *state);
 
-// 区切り線の座標を現在のwrite_areaへ合わせる。
-// 引数: state=編集領域と区切り線座標を持つエディタ状態(state->input_ctxは設定済みであること)。 返り値: なし。
+// 区切り線の座標をwrite_areaに合わせる。state->input_ctxは設定済みであること。
 void editor_sync_split_line(struct editor_state *state);
 
-// 編集対象として扱える最大行数を返す。
-// 引数: state=行バッファ容量と読み込み済みファイル行数を持つエディタ状態。 返り値: 0以上の有効行数。
-// 実体は editor_file.c
+// 編集対象として扱える最大行数(0以上)を返す。
 int editor_line_limit(struct editor_state *state);
 
-// 画面へ描ける桁数を返す。表示上の都合だけで使う値であり、バッファ容量とは無関係。リサイズで変わるのはこちらだけ。
-// 引数: state=書き込み領域を持つエディタ状態。 返り値: 0以上の桁数。
-// 実体は screen_state/editor_state.c
+// 画面へ描ける桁数を返す。バッファ容量とは無関係で、リサイズで変わる。
 int editor_view_cols(struct editor_state *state);
 
-// 指定行に確保済みの列数を返す。
-// 引数: state=行容量配列を持つエディタ状態、line=調べる論理行番号。 返り値: 確保済み列数。行が不正なら0。
-// 実体は editor_file.c
+// line行に確保済みの列数を返す。行が不正なら0。
 int editor_line_cap(struct editor_state *state, int line);
 
-// 左上座標(x,y)と幅w・高さhからstruct boxを作る。
-// 値の範囲検査は行わず、そのまま格納する。
-// 実体は editor_func.c
+// 左上(x,y)と幅w・高さhからboxを作る。範囲検査はしない。
 struct box create_box(int x,int y,int w,int h);
-// 入力可能領域write_areaをstruct boxへ変換する。
-// 返り値: 開始座標と幅・高さを持つbox。
+// write_areaをstruct boxへ変換する。
 struct box comb_write_possible_area_to_box(struct write_possible_area write_area);
 
-// stateの論理行lineに対応するセル配列先頭への借用ポインタを返す。
-// 不正な行・未確保・不正なオフセットはNULL。返値は解放せず、本文の再確保後は取得し直す。
-// 実体は editor_file.c
+// line行のセル配列先頭への借用ポインタを返す。不正ならNULL。
+// 本文の再確保後は取得し直すこと。
 wint_t *editor_line_cells(struct editor_state *state, int line);
 
-// stateの論理行lineの確保容量と可視幅の小さい方を、有効セル数として返す。
-// 返り値: 0以上。横スクロール未対応のため、行の保持容量が大きくても可視幅を上限とする。
+// line行の確保容量と可視幅の小さい方を有効セル数として返す。
+// 横スクロール未対応のため可視幅を上限とする。
 int editor_col_limit(struct editor_state *state, int line);
 
-// stateに保存されている画面上のカーソル座標を返す。
-// 引数: state=取得元のエディタ状態。 返り値: cursor.screen_posの値。stateがNULLの場合の動作は未定義。
-// 実体は editor_draw.c
+// 保存されている画面上のカーソル座標(cursor.screen_pos)を返す。
 struct pos get_screen_cursor_pos(struct editor_state *state);
 
 // valueをmin以上max以下に丸める。
-// 引数: value=丸める値、min=下限、max=上限。 返り値: 範囲内に収めた値。
-// 実体は editor_func.c
 int editor_clamp_int(int value, int min, int max);
 
-// stateの論理行lineが持つセル数を行容量の範囲へ丸めて返す。
-// 返り値: 不正な行は0。表示幅では制限せず、保存時も画面外のセルを含む。
-// 実体は editor_file.c
+// line行のセル数を行容量の範囲へ丸めて返す。不正な行は0。
+// 表示幅では制限しない(保存時も画面外のセルを含む)。
 int editor_line_len(struct editor_state *state, int line);
 
-// 指定行で有効なカーソル桁へ丸める。行が可視幅より長い場合は可視幅で止める(横スクロール未実装のため)。
-// 引数: state=書き込み領域と行長を持つエディタ状態、line=対象行、col=丸める桁数。 返り値: 0から行末までの範囲に収めた桁数。
+// colをline行で有効なカーソル桁(0〜行末)へ丸める。
+// 横スクロール未実装のため、長い行は可視幅で止める。
 int editor_clamp_col(struct editor_state *state, int line, int col);
 
-// 幅2以上の文字の継続セル上にある桁を文字先頭へ戻す。
-// 引数: state=行セル配列、line=対象行、col=補正する画面桁。 返り値: 文字の途中を指さない有効な桁。
-// 実体は editor_file.c
+// 幅2以上の文字の継続セル上にある桁を文字の先頭へ戻す。
 int editor_cursor_col_boundary(struct editor_state *state, int line, int col);
 
-// 直前の文字の先頭セルを返す。
-// 引数: state=行セル配列、line=対象行、col=文字境界。 返り値: 直前の文字の先頭桁。行頭なら0。
+// colの直前の文字の先頭桁を返す。行頭なら0。
 int editor_previous_char_col(struct editor_state *state, int line, int col);
 
-// 指定桁の文字幅だけ進んだ桁を返す。
-// 引数: state=行セル配列、line=対象行、col=文字境界。 返り値: 次の文字境界。行末を越えない。
+// colの文字幅だけ進んだ次の文字境界を返す。行末を越えない。
 int editor_next_char_col(struct editor_state *state, int line, int col);
 
-// 論理ファイル座標から画面座標を計算して保持する。
-// 引数: state=カーソル・表示開始行・書き込み領域を持つエディタ状態。 返り値: カーソルを置くべき画面座標。
-// 実体は editor_draw.c
+// 論理カーソル位置から画面座標を計算して保持し、その座標を返す。
 struct pos editor_cursor_screen_pos(struct editor_state *state);
 
-// 論理カーソル位置を表示領域内の相対座標へ変換する。
-// 引数: state=カーソル位置・表示開始行・書き込み領域を持つエディタ状態。 返り値: 書き込み領域左上を原点とするカーソル座標。
+// 論理カーソル位置を、書き込み領域左上を原点とする座標へ変換する。
 struct pos editor_cursor_write_area_pos(struct editor_state *state);
 
-// 現在の論理カーソル行を返す。
-// 引数: state=カーソル位置を持つエディタ状態。 返り値: ファイル先頭を0とする論理行番号。
-// 実体は screen_state/editor_state.c
+// 現在の論理カーソル行(ファイル先頭が0)を返す。
 int editor_cursor_logical_line_pos(struct editor_state *state);
 
-// カーソル行が現在の表示範囲に入っているかを返す。
-// 引数: state=カーソル行・表示開始行・書き込み領域を持つエディタ状態。 返り値: 編集領域内に見えているならtrue。
-// 実体は editor_draw.c
+// カーソル行が編集領域内に見えているならtrueを返す。
 bool editor_cursor_is_visible(struct editor_state *state);
 
 // cur_pos_push()/set_cur_pos()はeditor_mouse.hで宣言している。
 
 // 論理カーソル位置から表示座標を計算して反映待ちへ積む。
-// 引数: state=論理カーソル位置と反映待ち座標を持つエディタ状態。 返り値: なし。
-// 実体は editor_mouse.c
 void editor_sync_cursor(struct editor_state *state);
 
-// stateの論理カーソルを0始まりのline行・colセルへそのまま書く。行長・可視幅・文字境界への丸めはしない。
-// 引数: line・colが行・行長の範囲内かは呼び出し側で保証すること。 返り値: 成功0、stateがNULLまたはline・colが負なら-1(変更しない)。端末への反映はeditor_sync_cursorで行う。
-// 実体は screen_state/editor_state.c
+// 論理カーソルをline行・colセルへ丸めずに書く。範囲は呼び出し側で保証する。
+// 返り値: 成功0、stateがNULLかline・colが負なら-1。
 int editor_set_cursor_unchecked(struct editor_state *state, int line, int col);
 
-// stateの論理カーソルを0始まりのline行・colセルへ移し、行範囲・可視幅・文字境界へ丸める。
-// 返り値: なし。有効行がなければ(0,0)。端末への反映はeditor_sync_cursorで行う。
+// 論理カーソルをline行・colセルへ移し、行範囲・可視幅・文字境界へ丸める。
+// 有効行がなければ(0,0)。端末への反映はeditor_sync_cursorで行う。
 void editor_set_cursor(struct editor_state *state, int line, int col);
 
-// stateの論理カーソル行をdelta行動かし、列を移動先の行長・可視幅・文字境界へ丸める。
-// 返り値: 有効範囲ならtrue、範囲外なら変更せずfalse。端末への反映は別途行う。
+// 論理カーソル行をdelta行動かし、列を移動先の行へ丸める。
+// 返り値: 成功true、範囲外なら変更せずfalse。
 bool editor_move_cursor_line(struct editor_state *state, int delta);
 
 #include "editor_draw.h"

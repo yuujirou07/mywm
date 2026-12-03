@@ -11,14 +11,11 @@ struct editor_state;
 #define SETTINGS_ITEM_KEY_WIDTH_ 3
 // 設定項目の1列あたりの最小幅。これ未満になるくらいなら列を増やさない。
 #define SETTINGS_ITEM_COLUMN_MIN_WIDTH_ 24
-// 設定項目の1列あたりの最大幅。枠が広くてもキーが右端まで離れないよう、
-// 余った幅は左右の余白へ回して中央に寄せる。
+// 設定項目1列の最大幅。余った幅は左右の余白に回して中央に寄せる。
 #define SETTINGS_ITEM_COLUMN_MAX_WIDTH_ 32
-// 設定画面の枠を画面いっぱいまで広げないための余白。画面サイズをこの値で
-// 割った分を上下左右に残し、残りを枠の上限として使う。
+// 画面サイズをこの値で割った分を、枠の外側の余白として残す。
 #define SETTINGS_SCREEN_MARGIN_DIV_ 5
-// 設定画面の枠の最小サイズ。項目が少なくてもこれ以上は確保し、見た目の
-// 大きさが項目数で極端に変わらないようにする。
+// 設定画面の枠の最小サイズ。項目数で見た目が極端に変わらないようにする。
 #define SETTINGS_SCREEN_MIN_W_ 44
 #define SETTINGS_SCREEN_MIN_H_ 10
 #define SETTINGS_INPUT_MAX_ 64 // 設定値入力欄の要素数。終端WNULを含む。

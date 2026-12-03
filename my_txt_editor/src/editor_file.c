@@ -9,8 +9,8 @@
 #include "json_read.h"
 #include "editor_types.h"
 
-// path_nameの全項目を呼び出し側所有の*tableへ読み、*table_rowsを必要時拡張する。stateはブラウザ状態。
-// start_num以降の可視件数を*table_num、全件数を*dir_numへ返す。返り値: 成功0、引数・読込・確保の失敗-1。
+// path_nameの全項目を*tableへ読み、可視件数を*table_num、全件数を*dir_numへ返す。
+// 返り値: 成功0、失敗-1。*table_rowsは必要に応じて拡張する。
 int fb_load_dir_table(struct editor_state *state,struct dir_entry **table,int *table_rows,char *path_name,int start_num,int *dir_num,int *table_num){
     if(table == NULL || table_rows == NULL || dir_num == NULL || table_num == NULL)return -1;
     *dir_num = 0;
@@ -28,12 +28,11 @@ int fb_load_dir_table(struct editor_state *state,struct dir_entry **table,int *t
     }
     struct dirent *ent;
     int entry_num = 0;
-    // 先に件数だけ数えて一度でテーブルを確保し、rewinddirで読み直す2パス方式にしている。
+    // 件数を数えて一度で確保し、rewinddirで読み直す2パス方式。
     while(readdir(dir) != NULL){
         entry_num++;
     }
 
-    //配列拡張
     if(entry_num > *table_rows){
         struct dir_entry *new_table = 
             realloc(
@@ -76,8 +75,8 @@ int fb_load_dir_table(struct editor_state *state,struct dir_entry **table,int *t
     return 0;
 }
 
-// stateの選択行をtable/table_numから開く。tableがNULLならpath_nameを直接使い、それ以外は親パスとする。
-// 返り値: なし。種類・名前をselect_stateへ返し、成功時のFILEは旧FILEを閉じてstateが所有する。失敗はerror。
+// 選択行を開き、種類・名前をselect_stateへ返す。tableがNULLならpath_nameを直接使う。
+// 成功時は旧FILEを閉じ、新しいFILEをstateが所有する。
 void fb_load_file(struct editor_state *state,struct dir_entry *table,int table_num,
                     char *path_name,struct file_browse_select_state *select_state){
     select_state->select_name[0] = NUL_;
@@ -145,8 +144,7 @@ void fb_load_file(struct editor_state *state,struct dir_entry *table,int table_n
         return;
     }
     select_state->select_state = PATH_TYPE_FILE;
-    //初回はNULLなので除外する
-    // 新しいファイルを開けた後で旧FILEを閉じる。開けなかったときに現在のファイルを失わないため。
+    // 開けなかったとき現在のファイルを失わないよう、開けた後で旧FILEを閉じる。
     if(state->file_data.now_open_file != NULL){
         fclose(state->file_data.now_open_file);
     }
@@ -159,8 +157,7 @@ void fb_load_file(struct editor_state *state,struct dir_entry *table,int table_n
     return;
 }
 
-// 編集バッファと行情報配列をまとめて解放する。
-// 引数: state=解放対象のエディタ状態。 返り値: なし。NULLのstateは何もしない。解放後の各ポインタはNULLに戻す。
+// 編集バッファと行情報配列を解放し、各ポインタをNULLに戻す。NULLなら何もしない。
 void editor_free_text_buffer(struct editor_state *state){
     if(state == NULL){
         return;
@@ -177,8 +174,8 @@ void editor_free_text_buffer(struct editor_state *state){
     state->str.line_capacity      = 0;
 }
 
-// stateの旧バッファを解放し、line_count行分の情報とtotal_capacity個のwint_tをゼロ初期化して確保する。
-// 返り値: 成功true、失敗false。引数不正は旧領域を保持、確保失敗は全解放。成功後の行オフセット・容量は呼び出し側で設定する。
+// 旧バッファを解放し、line_count行分の情報とtotal_capacity個のセルをゼロ初期化で確保する。
+// 返り値: 成功true、失敗false。行オフセット・容量は呼び出し側で設定する。
 bool editor_alloc_text_buffer(struct editor_state *state, int line_count, long total_capacity){
     if(state == NULL || line_count < 1 || total_capacity < 1){
         return false;
@@ -205,8 +202,8 @@ bool editor_alloc_text_buffer(struct editor_state *state, int line_count, long t
     return true;
 }
 
-// stateの論理行lineにneedセル以上を確保し、後続行のデータとオフセットも更新する。
-// 返り値: 成功true、不正な状態・上限超過・確保失敗false。失敗時は保持し、成功時は既存セルポインタが無効になり得る。
+// line行にneedセル以上を確保し、後続行のデータとオフセットも更新する。
+// 返り値: 成功true、失敗false。成功時は既存のセルポインタが無効になり得る。
 bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
     if(state == NULL || state->str.wint_line_str_data == NULL ||
        state->str.line_offset == NULL || state->str.line_cap == NULL){
@@ -223,8 +220,7 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
         return false;
     }
 
-    // 全行の本文は1本の連続バッファに詰めて持つ。1行だけ伸ばすと後続行を丸ごとずらし、
-    // 各行のoffsetも更新する必要がある。倍々で伸ばすのはこの高コストな操作の回数を減らすため。
+    // 1行を伸ばすと後続行を丸ごとずらすため、倍々で伸ばして回数を減らす。
     int old_cap = state->str.line_cap[line];
     int new_cap = (old_cap > 0) ? old_cap : EDITOR_LINE_COL_SLACK_;
 
@@ -254,14 +250,10 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
 
     // 対象行の直後から末尾までをdelta分後方へ動かし、空いた隙間を0で埋める
     long tail_start = state->str.line_offset[line] + old_cap;
-    //lineが最終行番号だと、
-    // tail_startが確保している要素数になるため、tail_lenが0以下になる
+    // lineが最終行ならtail_lenは0以下になる。
     long tail_len   = state->str.total_capacity - tail_start;
-    //最終行だと配列終端のためガードで避ける
     if(tail_len > 0){
-        //もともとline + 1行目の始まり(tail_start)に
-        // 新しくline行の文字としてdelta分文字を追加するので、
-        //line + 1行目の文字をline + deltaに移動する
+        // line+1行目以降をdeltaだけ後ろへずらし、line行に空きを作る。
         memmove(&buf[tail_start + delta], &buf[tail_start],
                 (size_t)tail_len * sizeof(wint_t));
     }
@@ -277,8 +269,8 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
     return true;
 }
 
-// stateの行情報配列をneed_rows行以上へ拡張する。本文セルの容量は増やさない。
-// 返り値: 成功true、不正な状態・確保失敗false。一部の再確保だけ成功した場合もポインタは更新されるが行容量は保持する。
+// 行情報配列をneed_rows行以上へ拡張する(本文セルの容量は増やさない)。
+// 返り値: 成功true、失敗false。
 bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     if(state == NULL || state->str.line == NULL || state->str.line_offset == NULL ||
        state->str.line_cap == NULL || need_rows < 0){
@@ -302,8 +294,7 @@ bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     long *line_offset = realloc(state->str.line_offset, (size_t)new_cap * sizeof(long));
     int  *line_cap    = realloc(state->str.line_cap, (size_t)new_cap * sizeof(int));
     
-    // reallocは失敗しても元のポインタを解放しないため、成功した分だけでも
-    // state側へ反映させておく(そうしないと古いポインタのままfreeし損ねる/二重解放になる)。
+    // reallocは失敗しても元を解放しないので、成功した分だけでもstateへ反映する。
     if(line != NULL)        state->str.line        = line;
     if(line_offset != NULL) state->str.line_offset = line_offset;
     if(line_cap != NULL)    state->str.line_cap    = line_cap;
@@ -322,8 +313,8 @@ bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     return true;
 }
 
-// NUL終端のbuffをバイト単位で数え、タブをindent_rangeセルに展開した必要セル数の上限を返す。CR/LFは除外する。
-// UTF-8のバイト数のまま数えれば実セル数以上になるため、全角文字でも確保不足にならない。
+// buffのタブを展開した必要セル数の上限を返す(CR/LFは除く)。
+// UTF-8のバイト数で数えるので、全角文字でも確保不足にならない。
 static size_t count_line_cells(const char *buff, int indent_range){
     size_t cells = 0;
     for(const char *p = buff; *p != NUL_; p++){
@@ -335,20 +326,18 @@ static size_t count_line_cells(const char *buff, int indent_range){
     return cells;
 }
 
-// stateの現在のFILE位置から行頭オフセットと必要セル数の上限を収集する。読込上限はdefault_load_line_size行。
-// 返り値: なし。有効なFILEと行頭配列が必要で、再走査時のFILE位置と行カウンタは呼び出し側で戻す。
+// 現在のFILE位置から行頭オフセットと必要セル数の上限を集める(最大default_load_line_size行)。
+// 再走査時のFILE位置と行カウンタは呼び出し側で戻す。
 void set_line_memory(struct editor_state *state){
     int max_line_size = state->settings_data.max_line_size;
-    // 危険: max_line_sizeは設定JSONで上限を検査していない。
-    // このVLAとload_all_lines()内のVLAが大きくなり、スタックを使い切る可能性がある。
+    // 危険: max_line_sizeは上限未検査のため、このVLAがスタックを使い切る可能性がある。
     char dummy_buff[max_line_size];
     int indent_range = state->settings_data.indent_range;
-    //ファイル内文字数カウンタ
     size_t file_data_total_str_size = 0;
     bool reached_eof = false;
     for(int i = 0; i < state->settings_data.default_load_line_size; i++){
         size_t dummy_buff_size = 0;
-        // 行頭のファイル位置を先に控える。後でfseekして必要な行だけ読み直すための目次になる。
+        // 後でfseekして必要な行だけ読み直すため、行頭のファイル位置を控える。
         state->file_data.file_line_start_num[state->file_data.file_line_start_num_counter++]
             = ftell(state->file_data.now_open_file);
         if(fgets(dummy_buff, max_line_size, state->file_data.now_open_file) == NULL){
@@ -358,7 +347,7 @@ void set_line_memory(struct editor_state *state){
         }
         dummy_buff_size += count_line_cells(dummy_buff, indent_range);
 
-        // 1行がmax_line_sizeより長いとfgetsが途中で切れるため、改行に着くまで読み継いで1行分のセル数を数える。
+        // 長い行はfgetsが途中で切れるため、改行まで読み継いでセル数を数える。
         while(strlen(dummy_buff) == (size_t)(max_line_size - 1) && dummy_buff[max_line_size - 2] != '\n'){
             if(fgets(dummy_buff, max_line_size, state->file_data.now_open_file) == NULL){
                 //i行目の途中でEOFに達したので、i行目までが保存対象
@@ -380,8 +369,8 @@ void set_line_memory(struct editor_state *state){
     return;
 }
 
-// stateの記録済みload_start_lineへシークし、最大load_size回のfgetsで確保済みfile_str_dataへ読み込む。
-// 返り値: なし。開始行が記録数以上ならexit(1)。1回の読込幅はwrite_area.wで、EOF・NULLの格納先で打ち切る。
+// load_start_lineへシークし、最大load_size行をfile_str_dataへ読み込む。
+// 開始行が記録数以上ならexit(1)する。
 void load_string_data(struct editor_state *state,long load_start_line,int load_size){
     if(load_start_line >= state->file_data.file_line_start_num_counter){
         exit(1);
@@ -397,8 +386,8 @@ void load_string_data(struct editor_state *state,long load_start_line,int load_s
     }
 }
 
-// stateのファイル全文と、記録済み行数分の編集セル配列を読み直す。タブは空白、全角の後続セルは0にする。
-// 返り値: なし。確保した本文はstateが所有し、ファイル読込失敗はエラー画面、編集バッファ確保失敗はexit(1)。
+// ファイル全文と編集セル配列を読み直す。タブは空白、全角の後続セルは0にする。
+// 読込失敗はエラー画面、バッファ確保失敗はexit(1)。
 void load_all_lines(struct editor_state *state){
     long line_count = (state->file_data.file_line_start_num_counter < 1 )
         ?1:state->file_data.file_line_start_num_counter;
@@ -411,8 +400,7 @@ void load_all_lines(struct editor_state *state){
     free(state->str.chr_file_all_str_data);
     state->str.chr_file_all_str_data = file_all_str_data;
 
-    // 合計桁数はUTF-8のバイト数で数えた上限値なので、実際の表示桁数より必ず大きい。
-    // これに行ごとの編集用余白を足したものをバッファ全体の容量にする。
+    // UTF-8のバイト数は表示桁数以上なので、これに行ごとの余白を足して全体容量にする。
     long total_cells = state->file_data.file_total_str_size;
     if(total_cells < 0){
         total_cells = 0;
@@ -477,9 +465,7 @@ void load_all_lines(struct editor_state *state){
                 continue;
             }
 
-            // state->str.lineは文字数ではなく画面上の桁数として使う。
-            // 日本語など2桁幅の文字でもカーソル位置と配列位置が合うように、
-            // wint_line_str_dataもvisible_widthの位置へ配置する。
+            // lineは画面上の桁数として使うため、全角文字もvisible_widthの位置へ置く。
             int char_width = wcwidth(wide_buf[j]);
             if(char_width < 1){
                 char_width = 1;
@@ -516,8 +502,8 @@ void load_all_lines(struct editor_state *state){
     }
 }
 
-// stateの編集セルを現在のロケールでマルチバイト化し、各行末に改行を付ける。UTF-8利用時は対応ロケールが必要。
-// 返り値: 呼び出し側がfreeするNUL終端文字列、状態不正・容量超過・確保・変換失敗はNULL。値0のセルは出力しない。
+// 編集セルを現在のロケールでマルチバイト化し、各行末に改行を付ける。
+// 返り値: 呼び出し側がfreeする文字列、失敗ならNULL。値0のセルは出力しない。
 char *editor_buffer_to_utf8(struct editor_state *state)
 {
     int line_count;
@@ -578,8 +564,8 @@ char *editor_buffer_to_utf8(struct editor_state *state)
     return text;
 }
 
-// stateの本文を保存先と同じディレクトリの一時ファイルへ書き、成功時だけ置き換えてFILEを更新する。
-// 返り値: なし。保存先未指定は設定に応じて作成確認かエラー画面へ、保存失敗はエラー画面へ遷移する。NULLは何もしない。
+// 本文を一時ファイルへ書き、成功時だけ保存先と置き換える。
+// 保存先未指定なら作成確認かエラー画面、失敗ならエラー画面へ遷移する。
 void save_file(struct editor_state *state){
     if(state == NULL)return;
 
@@ -601,8 +587,7 @@ void save_file(struct editor_state *state){
         return;
     }
 
-    // 保存は「同じディレクトリに一時ファイルを書いてrename」で置き換える。
-    // 書込み途中で失敗・停電しても元ファイルが壊れず、同一ディレクトリなのでrenameがアトミックになる。
+    // 同じディレクトリの一時ファイルをrenameで置き換え、失敗しても元ファイルを壊さない。
     struct stat st;
     char resolved_path[PATH_MAX];
     const char *save_path = now_open_path_name;
@@ -613,7 +598,7 @@ void save_file(struct editor_state *state){
             editor_error_screen(state, "can not save file");
             return;
         }
-        // シンボリックリンクはrealpathで実体へ解決する。そのままrenameするとリンク自体が通常ファイルに置き換わる。
+        // シンボリックリンクは実体へ解決する(そのままrenameするとリンクが置き換わる)。
         save_path = resolved_path;
     }
     else{
@@ -683,8 +668,7 @@ void save_file(struct editor_state *state){
     set_line_memory(state);
 }
 
-// ファイル読み込み後に行開始位置と編集バッファを作り直し、表示開始行とカーソル行を先頭へ戻す。
-// 引数: state=ファイル読み込み後に初期化するエディタ状態。 返り値: なし。
+// 読込後に行開始位置と編集バッファを作り直し、表示開始行とカーソルを先頭へ戻す。
 void load_screen_size(struct editor_state *state){
     state->file_data.file_line_start_num_counter = 0;
     set_line_memory(state);
@@ -693,8 +677,7 @@ void load_screen_size(struct editor_state *state){
     state->cursor.file_pos = (struct pos){0,0};
 }
 
-// エディタ設定へコンパイル時の既定値を入れる。
-// 引数: settings_data=初期化する設定構造体。 返り値: なし。
+// 設定へコンパイル時の既定値を入れる。
 void load_default_editor_settings(struct editor_settings *settings_data){
     settings_data->default_load_line_size       = DEFAULT_LOAD_LINE_SIZE_;
     settings_data->load_buffer_lines            = LOAD_BUFFER_LINES_;
@@ -728,16 +711,15 @@ void load_default_editor_settings(struct editor_settings *settings_data){
     settings_data->editor_settings_program.language     = DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_;
 }
 
-// 現在の選択行をprevious_lineに保存し、新しい選択行を設定する。
-// 引数: file_select_line=更新対象の選択行状態、line=新しい行番号。NULLは指定できない。 返り値: なし。
+// 現在の選択行をprevious_lineへ退避し、選択行をlineにする。
 void fb_select_line_update(struct file_select_line *file_select_line,int line){
     file_select_line->previous_line = file_select_line->now_line;
     file_select_line->now_line = line;
 }
 
 
-// flagsがsetならpathを借用して内部に保持する。NULLは何もしない。
-// 返り値: なし。getは値渡しのローカル変数だけを書き換えるため、呼び出し側へパスを返さない。
+// flagsがsetならpathを借用して保持する。NULLなら何もしない。
+// getは呼び出し側へパスを返さない(ローカル変数を書き換えるだけ)。
 void fb_input_mode_tmp_path(char *path,enum flags flags){
     if(path == NULL)return;
     static char *tmp_path = NULL;
@@ -751,21 +733,18 @@ void fb_input_mode_tmp_path(char *path,enum flags flags){
 }
 
 
-// flags=setでpathのパスを内部複製し、getでpathがあれば借用パス・名前・種類を書き戻す。
-// 返り値: 次回呼出しまで有効なワイド文字列、失敗NULL。返値は解放不可、getのpath_nameは次回setで無効になる。
+// setでpathを内部に複製し、getで保持中のパス・名前・種類をpathへ書き戻す。
+// 返り値: 次回呼出しまで有効なワイド文字列(解放不可)、失敗NULL。
 const wchar_t *fb_now_open_path_name(struct dir_table *path,enum flags flags){
     if((path == NULL || path->path_name == NULL) && flags == set)return NULL;
 
-    // ファイルブラウザで入力・移動中のパス。
-    // state->file_data.now_open_path_nameの編集中ファイルパスとは別に保持する。
+    // ファイルブラウザで入力・移動中のパス(編集中ファイルのパスとは別)。
     static struct dir_table now_open_path;
     static wchar_t wide_path[PATH_MAX]; // now_open_path.path_nameを変換した返値用バッファ。
     if(flags == set){
         const size_t path_size = strlen(path->path_name);
-        // name_endはpath_name末尾のNULを指す「名前の終端」。
-        // まず末尾の'/'をすべて読み飛ばし、name_endを最後の名の直後まで戻す。
-        // 例: "/home/user///" -> 'r'の次。'/'だけの入力で消えすぎないよう、
-        // 下限をpath_name+1に置いて先頭1文字は残す。
+        // 末尾の'/'を読み飛ばし、name_endを最後の名前の直後へ戻す(例: "/home/user///"→'r'の次)。
+        // '/'だけの入力で消えすぎないよう、先頭1文字は残す。
         char *name_end = path->path_name + path_size;
         
         while(name_end > path->path_name + 1 && name_end[-1] == '/'){
@@ -825,8 +804,8 @@ const wchar_t *fb_now_open_path_name(struct dir_table *path,enum flags flags){
 }
 
 
-// 現在パスの末尾名を含むディレクトリエントリを最大size件収集する。
-// 引数: dir_table=結果の格納先配列、size=配列の要素数。0以下は無効。 返り値: 格納した件数。引数不正、文字変換、ディレクトリオープン失敗時は-1。
+// 現在パスの末尾名を含むディレクトリエントリを最大size件集める。
+// 返り値: 格納した件数、失敗-1。
 int fb_check_dir_mem(struct dir_table *dir_table,int size){
     if(dir_table == NULL || size <= 0)return -1;
     memset(dir_table,0,(size_t)size * sizeof(*dir_table));
@@ -892,9 +871,7 @@ int fb_check_dir_mem(struct dir_table *dir_table,int size){
         }
 
     }  
-    //候補を文字列内で'/'以降の入力文字が見つかるのが速かった順にソートする
-    // 各候補より前に並ぶ候補の数を数えて、それをそのまま並び順(行番号)にする。
-    // 見つかる位置が同じ場合は元の順を保つ。
+    // 入力文字が見つかった位置が前の候補ほど上に並べる(同位置なら元の順)。
     struct dirent sorted_dirent[size];
     for(int i = 0;i < dir_mem_counter;i++){
         size_t dir_mem_len_i = dir_mem_pos[i];
@@ -924,8 +901,8 @@ int fb_check_dir_mem(struct dir_table *dir_table,int size){
     return dir_mem_counter;
 }
 
-// パス入力欄の完成済みパスを開き、種類(ファイルやディレクトリ)に応じて画面状態を更新する。
-// 引数: state=読込先の編集状態、syntax=開いたファイルの構文情報の再構築先。 返り値: 成功時0、引数不正・判定失敗時-1。完成パスが無い場合はtrue。
+// 入力欄の完成済みパスを開き、種類に応じて画面状態を変える。
+// 返り値: 成功0、失敗-1、完成パスが無ければtrue。
 int fb_input_path_open(struct editor_state *state,syntax *syntax){
     if(state == NULL || syntax == NULL)return -1;
     struct dir_table dir_info = {0};
@@ -971,14 +948,12 @@ int fb_input_path_open(struct editor_state *state,syntax *syntax){
 }
 
 
-// ここから下はeditor.hでインライン定義していた関数の実体。
 
-// 編集バッファを画面幅分の容量で確保し、各論理行のオフセットと容量を設定する。
-// 返り値: 成功0、サイズ上限超過または確保失敗1。画面寸法はinit_terminal()で確定済みであること。
+// 編集バッファを画面幅分の容量で確保し、各行のオフセットと容量を設定する。
+// 返り値: 成功0、失敗1。init_terminal()の後に呼ぶ。
 int init_text_buffer(struct editor_state *state){
     int line_cap = state->settings_data.default_load_line_size;
-    // ファイルを開くまでは各行へ画面幅分の容量を割り当てておく。
-    // 足りなくなった行はeditor_ensure_line_cap()が伸ばす。
+    // ファイルを開くまでは各行に画面幅分を割り当て、不足分はeditor_ensure_line_cap()で伸ばす。
     int default_line_cols = (state->scr.scr_size.x > 0)
         ? state->scr.scr_size.x : EDITOR_LINE_COL_SLACK_;
     if(line_cap < 1 || default_line_cols > LONG_MAX / line_cap){
@@ -999,8 +974,8 @@ int init_text_buffer(struct editor_state *state){
     return 0;
 }
 
-// カレントディレクトリを起点に、ファイル一覧・本文バッファ・設定項目を確保する。
-// 返り値: 成功0、パス取得・確保・設定項目読込の失敗1。init_layout()の後で呼ぶこと。
+// カレントディレクトリを起点に一覧・本文バッファ・設定項目を確保する。
+// 返り値: 成功0、失敗1。init_layout()の後に呼ぶ。
 int fb_init(struct editor_state *state){
     // ファイルブラウザ初期ディレクトリの絶対パスを取得する。
     if(getcwd(state->file_browse.path_name, sizeof(state->file_browse.path_name)) == NULL){
@@ -1027,8 +1002,7 @@ int fb_init(struct editor_state *state){
     editor_set_screen_state(state,
         state->settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
 
-    // 一覧テーブルは各エントリの名前と種別を保持する。
-    // 行数は表示できる件数分だけ確保し、幅の変化では作り直さない。
+    // 一覧テーブルは表示できる件数分だけ確保し、幅の変化では作り直さない。
     state->file_browse.dir_name_table_rows =
         (state->file_browse.area.h > 0)? state->file_browse.area.h : 1;
     state->file_browse.dir_name_table =
@@ -1056,8 +1030,6 @@ int fb_init(struct editor_state *state){
 }
 
 
-// 編集対象として扱える最大行数を返す。
-// 返り値: 0以上の有効行数。
 int editor_line_limit(struct editor_state *state){
     int limit = state->str.line_capacity;
     if(state->file_data.now_open_file != NULL &&
@@ -1068,7 +1040,6 @@ int editor_line_limit(struct editor_state *state){
     return (limit > 0) ? limit : 0;
 }
 
-// 指定行に確保済みの列数を返す。行が不正なら0。
 int editor_line_cap(struct editor_state *state, int line){
     if(state->str.line_cap == NULL || line < 0 || line >= state->str.line_capacity){
         return 0;
@@ -1076,8 +1047,6 @@ int editor_line_cap(struct editor_state *state, int line){
     return (state->str.line_cap[line] > 0) ? state->str.line_cap[line] : 0;
 }
 
-// 論理行lineに対応するセル配列先頭への借用ポインタを返す。
-// 不正な行・未確保・不正なオフセットはNULL。本文の再確保後は取得し直す。
 wint_t *editor_line_cells(struct editor_state *state, int line){
     if(state->str.wint_line_str_data == NULL || state->str.line_offset == NULL ||
        line < 0 || line >= state->str.line_capacity){
@@ -1090,7 +1059,6 @@ wint_t *editor_line_cells(struct editor_state *state, int line){
     return &state->str.wint_line_str_data[offset];
 }
 
-// 論理行lineの確保容量と可視幅の小さい方を、有効セル数として返す。
 int editor_col_limit(struct editor_state *state, int line){
     int limit = editor_view_cols(state);
     int cap   = editor_line_cap(state, line);
@@ -1101,7 +1069,6 @@ int editor_col_limit(struct editor_state *state, int line){
     return (limit > 0) ? limit : 0;
 }
 
-// 論理行lineが持つセル数を行容量の範囲へ丸めて返す。不正な行は0。
 int editor_line_len(struct editor_state *state, int line){
     if(line < 0 || line >= editor_line_limit(state)){
         return 0;
@@ -1109,7 +1076,6 @@ int editor_line_len(struct editor_state *state, int line){
     return editor_clamp_int(state->str.line[line], 0, editor_line_cap(state, line));
 }
 
-// 指定行で有効なカーソル桁へ丸める。行が可視幅より長い場合は可視幅で止める。
 int editor_clamp_col(struct editor_state *state, int line, int col){
     int len = editor_line_len(state, line);
     int view = editor_view_cols(state);
@@ -1119,7 +1085,6 @@ int editor_clamp_col(struct editor_state *state, int line, int col){
     return editor_clamp_int(col, 0, len);
 }
 
-// 幅2以上の文字の継続セル上にある桁を文字先頭へ戻す。
 int editor_cursor_col_boundary(struct editor_state *state, int line, int col){
     col = editor_clamp_col(state, line, col);
     int len = editor_line_len(state, line);
@@ -1133,7 +1098,6 @@ int editor_cursor_col_boundary(struct editor_state *state, int line, int col){
     return col;
 }
 
-// 直前の文字の先頭セルを返す。行頭なら0。
 int editor_previous_char_col(struct editor_state *state, int line, int col){
     if(col <= 0){
         return 0;
@@ -1149,7 +1113,6 @@ int editor_previous_char_col(struct editor_state *state, int line, int col){
     return start;
 }
 
-// 指定桁の文字幅だけ進んだ桁を返す。行末を越えない。
 int editor_next_char_col(struct editor_state *state, int line, int col){
     int len = editor_line_len(state, line);
     if(col >= len){
@@ -1164,8 +1127,8 @@ int editor_next_char_col(struct editor_state *state, int line, int col){
     return (col + width < len) ? col + width : len;
 }
 
-// ファイルブラウザの表示開始位置を保存または取得する。
-// 引数: start_num=set時に保存する位置、flags=getまたはset。 返り値: get時は保存値、それ以外は-1。set時も保存後に-1を返す。
+// ファイルブラウザの表示開始位置をsetで保存、getで取得する。
+// 返り値: getなら保存値、setなら-1。
 int fb_show_mem_start_num(int start_num,enum flags flags){
     static int static_start_num = 0;
     if(flags == get)return static_start_num;

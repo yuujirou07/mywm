@@ -30,7 +30,8 @@ do{\
 }while(0)
 
 
-// editor_logへmsgとビルド日時、呼び出し元のファイル名と行番号を渡す。set_log_file()で出力先を設定済みであること。
+// msgをビルド日時・呼び出し元のファイル名と行番号付きでログへ書く。
+// set_log_file()で出力先を設定済みであること。
 #define editor_log_msg_(msg) do{editor_log((msg),__DATE__,__TIME__,__FILE__,__LINE__);}while(0)\
 
 

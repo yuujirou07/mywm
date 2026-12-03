@@ -18,8 +18,7 @@ typedef struct{
     screen_state screen_state;
 }key_data;
 
-// key_dataの可変長配列。key_countが記録数、key_allocate_numが確保数。
-// キー入力ログの保持領域として使う。
+// キー入力ログの可変長配列。key_countが記録数、key_allocate_numが確保数。
 typedef struct{
     key_data *key_log;
     size_t key_count;

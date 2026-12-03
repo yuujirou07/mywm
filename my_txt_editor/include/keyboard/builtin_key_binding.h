@@ -6,19 +6,15 @@
 #include <wchar.h>
 #include "editor_types.h"
 
-// 組み込みキーバインドの定義。ここは「キー → 操作ID」のデータだけを持ち、
-// 処理の実体は各画面の入力ハンドラが持つ。
-// 外部(設定プログラム)が登録する割り当てはuser_key_settings側で別管理する。
+// 組み込みキーバインド(キー→操作IDのデータのみ)。処理は各画面のハンドラが持つ。
+// 設定プログラムが登録する割り当てはuser_key_settings側で別管理する。
 
-// Ctrl+文字のキーコード。editor.hのCTRL_と同じ値だが、
-// このヘッダを単体でインクルードできるよう別名で持つ。
+// Ctrl+文字のキーコード。単体でincludeできるようeditor.hのCTRL_とは別名で持つ。
 #ifndef BIND_CTRL_
 #define BIND_CTRL_(x) ((x) & 0x1f)
 #endif
 
-// 表で使うキー。
-// get_wch()の戻り値と比較するため、印刷可能文字はwchar_t、制御キーはその値をそのまま持つ。
-// ncursesのKEY_*は元からマクロなので、ここでは定義せずそのまま使う。
+// 表で使うキー。get_wch()の戻り値と比較する。ncursesのKEY_*はそのまま使う。
 #define BIND_KEY_ESC   (27)  // Esc。editor.hのKEY_ESCと同じ値。
 #define BIND_KEY_ENTER L'\n' // 改行キー。'\r'を受ける端末もあるため表では別途登録する。
 #define BIND_KEY_CR    L'\r' // キャリッジリターン。
@@ -33,7 +29,7 @@
 #define BIND_KEY_LT L'<' // ツリー幅を縮める。
 #define BIND_KEY_GT L'>' // ツリー幅を広げる。
 
-// Ctrl+文字。BIND_CTRL_と上の文字マクロを組み合わせて1つのキーとして扱う。
+// Ctrl+文字。
 #define BIND_KEY_CTRL_H BIND_CTRL_(BIND_KEY_H) // 行ジャンプ/キャンセル。
 #define BIND_KEY_CTRL_F BIND_CTRL_('f')        // ファイルブラウザ。
 #define BIND_KEY_CTRL_N BIND_CTRL_('n')        // ファイルツリー表示/閉じる。
@@ -41,13 +37,10 @@
 #define BIND_KEY_CTRL_U BIND_CTRL_('u')        // コマンドモード。
 #define BIND_KEY_CTRL_SPACE BIND_CTRL_(BIND_KEY_SPACE) // LSP補完要求(デバッグ用)。
 
-// キーへ割り当てる操作ID。画面ごとに独立したenumへ分割している。
-// Cのenum定数は翻訳単位で名前空間を共有するため、画面ごとの接頭辞で衝突を避ける。
-// 値の範囲も画面ごとに分けてあり、どの画面の操作かは数値からも判別できる。
-// 値は保存形式やログにも出るため、並び替え時は番号を変えないこと。
+// 操作ID。画面ごとにenumと値の範囲を分け、接頭辞で名前の衝突を避ける。
+// 値は保存形式やログにも出るため、番号を変えないこと。
 
-// 操作IDを跨いで保持するための型。どのenumの値かを問わず格納できる。
-// 実際の比較は各画面のディスパッチ関数が行う。
+// どの画面のenum値でも格納できる操作IDの型。比較は各画面のディスパッチ関数が行う。
 typedef int key_action_id;
 
 // 全画面共通の操作(0〜)。
@@ -147,9 +140,7 @@ typedef enum{
     MKFILE_ACT_NUM       = 703, // 新規ファイル作成の操作の総数。操作としては使わない。
 }make_file_action;
 
-// 割り当てを有効にする追加条件。
-// 同じ画面・同じキーでも、カーソル表示状態や検索モードの有無で動作が変わるため、
-// 表の列として持つ。
+// 割り当てを有効にする追加条件。カーソル表示状態や検索モードで動作を変えるのに使う。
 typedef enum{
     BIND_ANY          = 0, // 画面が一致すれば常に有効。
     BIND_CURSOR_SHOWN = 1, // カーソル表示中だけ有効。
@@ -166,9 +157,7 @@ typedef struct{
     key_action_id action;  // 一致したときに実行する操作ID(画面ごとのenumのいずれか)。
 }key_binding;
 
-// 組み込みの既定割り当て。画面ごとに表を分けて持つ。
-// 表に無い入力は各ハンドラの既定経路(文字入力など)が処理する。
-// 同じmode・cond・keyが複数ある場合は先頭を優先する。
+// 組み込みの既定割り当て。表に無い入力は各ハンドラの既定経路(文字入力など)が処理する。
 
 // 編集画面(edit_screen_mode)
 static const key_binding BUILTIN_EDIT_SCREEN_BINDINGS[] = {
@@ -282,16 +271,14 @@ static const key_binding BUILTIN_MAKE_FILE_BINDINGS[] = {
     { ask_make_file_mode, BIND_ANY, BIND_KEY_SPACE, MKFILE_ACT_CONFIRM   },
 };
 
-// 画面の表1つ分。画面と件数を1箇所にまとめ、末尾に番兵を置く。
+// 画面1つ分の表と件数。
 typedef struct{
     screen_state mode;          // この表が対象とする画面。
     const key_binding *bindings; // 表の先頭。
     int count;                  // 表の要素数。
 }builtin_binding_table;
 
-// 画面から表を引くための一覧。末尾はmodeが画面数と一致しない番兵。
-// 画面を増やしたらここにも1行足す。表の更新とcountの食い違いを防ぐため、
-// countはsizeofで求める。
+// 画面から表を引く一覧。画面を増やしたら1行足す。countはsizeofで求める。
 #define BINDING_TABLE_ENTRY(screen, table) \
     { (screen), (table), (int)(sizeof(table) / sizeof((table)[0])) }
 
@@ -305,7 +292,7 @@ static const builtin_binding_table BUILTIN_BINDING_TABLES[] = {
     BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
 };
 
-// 上の一覧の要素数。番兵を使わない場合はこちらで走査する。
+// 上の一覧の要素数。
 static const int BUILTIN_BINDING_TABLES_NUM =
     (int)(sizeof(BUILTIN_BINDING_TABLES) / sizeof(BUILTIN_BINDING_TABLES[0]));
 

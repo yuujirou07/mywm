@@ -42,14 +42,12 @@ static const char * const EDIT_COMP_POS_DEF_WORLD[6] =
         "unknown",
     };
 
-// 配置方式に対応する設定文字列を返す。
-// 引数: mode=0以上get_edit_comp_pos_def_world_num()未満の列挙値。範囲外は指定できない。 返り値: ヘッダ内の静的な文字列。呼び出し側は解放しない。
+// 配置方式modeの設定文字列を返す(静的領域なので解放しない)。
 static inline const char *get_edit_comp_pos_def_world(EDIT_COMPLETE_POSITION_MODE mode){
     return EDIT_COMP_POS_DEF_WORLD[mode];
 }
 
-// 配置方式の設定文字列の個数を返す。
-// 返り値: EDIT_COMP_POS_DEF_WORLDの要素数。
+// EDIT_COMP_POS_DEF_WORLDの要素数を返す。
 static inline int get_edit_comp_pos_def_world_num(){
     return (int)(sizeof(EDIT_COMP_POS_DEF_WORLD)/sizeof(EDIT_COMP_POS_DEF_WORLD[0]));
 }
@@ -92,8 +90,7 @@ int init_edit_comt_candidacy_part_data(struct editor_state *state);
 int set_complete_str(struct editor_state *state,wchar_t *wchr,int line_num);
 int reduce_edit_comp_candidacy_part_data(struct editor_state *state);
 
-// 選択中の補完候補を編集画面へ反映する。
-// 引数: syntax=スクロール時にずらす構文情報、state=補完状態と本文を持つエディタ状態。
+// 選択中の補完候補を本文へ反映する。syntaxはスクロール時にずらす構文情報。
 int apply_completion_to_editor(syntax *syntax,struct editor_state *state);
 
 

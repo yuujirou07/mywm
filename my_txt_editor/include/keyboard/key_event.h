@@ -19,15 +19,14 @@ typedef struct{
     int key_event_allocate_num; // 確保済みの要素数。
 }key_event_list_data;
 
-// 設定プログラム(外部)がAPI経由で登録したキー設定をまとめて保持する。
-// 本体の組み込みキー割り当てとは別管理で、こちらは拡張専用。
+// 設定プログラムがAPIで登録したキー設定。組み込みのキー割り当てとは別管理。
 typedef struct{
     key_map_list_data key_maps; // 外部が登録した2キーのショートカット。
     key_event_list_data key_events; // 外部が登録した1キーの入力イベント。
 }user_key_settings;
 
-// chrの入力イベントへmodeの画面でactionを呼ぶ処理を登録する。初回追加時に配列を確保し、満杯なら2倍に拡張する。
-// 返り値: 成功0、引数不正・確保失敗-1(追加しない)。
+// chrの入力時、modeの画面ならactionを呼ぶよう登録する。満杯なら2倍に拡張する。
+// 返り値: 成功0、引数不正・確保失敗-1。
 int key_event_list_add(key_event_list_data *list,wchar_t chr,
                        MY_TXT_EDITOR_SCREEN_MODE mode,EDITOR_ACTION action);
 // 配列を解放して空・未確保の状態へ戻す。listがNULLなら何もしない。

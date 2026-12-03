@@ -11,7 +11,7 @@
 #define FILETREE_DEFAULT_SIZE_W_ 10 // ファイルツリーの既定幅（端末セル数）。
 #define FILETREE_MIN_W_ 5
 
-//ファイルツリーのダブルクリックでのリサイズ設定falseならシングルっクリックでリサイズイベントが発生する
+// trueならダブルクリック、falseならシングルクリックで枠線リサイズする。
 #define FILETREE_ENABLE_OUTLINE_DOUBLE_CLICK_RESIZE_ false
 
 #define FILE_TREE_ICON_CLOSE_ ">"
@@ -42,8 +42,7 @@ typedef struct{
 
 
 
-// ファイルツリーの検索状態。
-// 検索文字列、検索ボックスの領域、検索モード中かどうかを持つ。
+// ファイルツリーの検索状態(検索文字列・検索ボックスの領域・検索モード中か)。
 typedef struct{
     wchar_t serch_str[256];
     struct box ft_search_box;

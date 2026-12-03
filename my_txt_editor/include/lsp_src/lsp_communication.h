@@ -47,8 +47,7 @@ struct txt_update_data{
     int file_update_counter; // 文書変更ごとに増やすLSPのversion値。
 };
 
-// 起動中の言語サーバーの可変長配列。各要素のlsp_processはこの配列が所有する。
-// lsp_proc_numが使用数、lsp_proc_allocate_numが確保数。
+// 起動中の言語サーバーの可変長配列。各lsp_processはこの配列が所有する。
 typedef struct {
     struct lsp_process **lsp_proc_list;
     size_t lsp_proc_num;

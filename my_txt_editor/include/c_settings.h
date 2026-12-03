@@ -26,8 +26,7 @@ int add_dl_handle_ptr(void **dl_handle_ptr,DL_handle_data *handle_data);
 int destroy_key_input_event_handle(struct editor_input_context *ctx);
 
 
-// 公開API用の画面モードを内部のscreen_stateへ変換する。
-// 返り値: 対応するscreen_state。未対応のモードは既定の画面状態を返す。
+// 公開APIの画面モードをscreen_stateへ変換する。未対応は既定の画面状態を返す。
 static inline screen_state comb_my_txt_editor_screen_mode_To_screen_state(MY_TXT_EDITOR_SCREEN_MODE screen_mode){
     switch(screen_mode){
         case EDIT_MODE:
@@ -46,8 +45,7 @@ static inline screen_state comb_my_txt_editor_screen_mode_To_screen_state(MY_TXT
     return screen_state_log_error_mode;
 }
 
-// screen_stateを設定側のMY_TXT_EDITOR_SCREEN_MODEへ変換する(comb_my_txt_editor_screen_mode_To_screen_stateの逆)。
-// 返り値: 対応するMODE。設定側に対応するモードが無いscreen_stateはUNKNOWN_MODE。
+// screen_stateを公開APIの画面モードへ変換する。対応が無ければUNKNOWN_MODE。
 static inline MY_TXT_EDITOR_SCREEN_MODE comb_screen_state_To_my_txt_editor_screen_mode(screen_state state){
     switch(state){
         case edit_screen_mode:
