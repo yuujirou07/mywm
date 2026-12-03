@@ -166,11 +166,13 @@ typedef struct{
     key_action_id action;  // 一致したときに実行する操作ID(画面ごとのenumのいずれか)。
 }key_binding;
 
-// 組み込みの既定割り当て。
+// 組み込みの既定割り当て。画面ごとに表を分けて持つ。
 // 表に無い入力は各ハンドラの既定経路(文字入力など)が処理する。
-static const key_binding BUILTIN_KEY_BINDINGS[] = {
-    // ---- 編集画面 ----
-    { edit_screen_mode,        BIND_ANY, KEY_MOUSE, CMN_ACT_MOUSE },
+// 同じmode・cond・keyが複数ある場合は先頭を優先する。
+
+// 編集画面(edit_screen_mode)
+static const key_binding BUILTIN_EDIT_SCREEN_BINDINGS[] = {
+    { edit_screen_mode, BIND_ANY, KEY_MOUSE, CMN_ACT_MOUSE },
 
     { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_H,     EDIT_ACT_ENTER_LINE_JUMP   },
     { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_F,     EDIT_ACT_ENTER_FILE_BROWSE },
@@ -195,8 +197,11 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_DOWN,  EDIT_ACT_RESTORE_CURSOR },
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_LEFT,  EDIT_ACT_RESTORE_CURSOR },
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_RIGHT, EDIT_ACT_RESTORE_CURSOR },
+};
 
-    // ---- ファイルツリー(通常モード) ----
+// ファイルツリー(filetree_screen_mode)。通常モードと検索モードをcondで分ける。
+static const key_binding BUILTIN_FILETREE_SCREEN_BINDINGS[] = {
+    // 通常モード
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_MOUSE,       CMN_ACT_MOUSE },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_J,      FT_ACT_SELECT_DOWN  },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_K,      FT_ACT_SELECT_UP    },
@@ -211,7 +216,7 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_GT,     FT_ACT_WIDTH_GROW   },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,       FT_ACT_WIDTH_GROW   },
 
-    // ---- ファイルツリー(検索モード) ----
+    // 検索モード
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_MOUSE,       CMN_ACT_MOUSE },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ESC,    FT_ACT_LEAVE_SEARCH     },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_BACKSPACE,   FT_ACT_SEARCH_BACKSPACE },
@@ -219,8 +224,10 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ENTER,  FT_ACT_SEARCH_CONFIRM   },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CR,     FT_ACT_SEARCH_CONFIRM   },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CTRL_N, FT_ACT_CLOSE            },
+};
 
-    // ---- ファイルブラウザ(選択モード) ----
+// ファイルブラウザ(file_browse_screen_mode)
+static const key_binding BUILTIN_FILE_BROWSE_SCREEN_BINDINGS[] = {
     { file_browse_screen_mode, BIND_ANY, BIND_KEY_CTRL_F, FB_ACT_ENTER_EDIT       },
     { file_browse_screen_mode, BIND_ANY, BIND_KEY_I,      FB_ACT_ENTER_PATH_INPUT },
     { file_browse_screen_mode, BIND_ANY, BIND_KEY_TAB,    FB_ACT_LEAVE            },
@@ -234,38 +241,73 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
     { file_browse_screen_mode, BIND_ANY, BIND_KEY_K,      FB_ACT_SELECT_UP        },
     { file_browse_screen_mode, BIND_ANY, KEY_DOWN,        FB_ACT_SELECT_DOWN      },
     { file_browse_screen_mode, BIND_ANY, BIND_KEY_J,      FB_ACT_SELECT_DOWN      },
+};
 
-    // ---- 行ジャンプ ----
+// 行ジャンプ(line_jump_mode)
+static const key_binding BUILTIN_LINE_JUMP_BINDINGS[] = {
     { line_jump_mode, BIND_ANY, KEY_BACKSPACE,   JUMP_ACT_BACKSPACE },
     { line_jump_mode, BIND_ANY, BIND_KEY_CTRL_H, JUMP_ACT_CANCEL    },
     { line_jump_mode, BIND_ANY, KEY_ENTER,       JUMP_ACT_CONFIRM   },
     { line_jump_mode, BIND_ANY, BIND_KEY_ENTER,  JUMP_ACT_CONFIRM   },
     { line_jump_mode, BIND_ANY, BIND_KEY_CR,     JUMP_ACT_CONFIRM   },
     { line_jump_mode, BIND_ANY, BIND_KEY_SPACE,  JUMP_ACT_CONFIRM   },
+};
 
-    // ---- 設定画面(選択モード) ----
-    { setting_screen_mode, BIND_ANY, BIND_KEY_Q,     CMN_ACT_QUIT      },
-    { setting_screen_mode, BIND_ANY, BIND_KEY_TAB,   SET_ACT_BACK      },
-    { setting_screen_mode, BIND_ANY, KEY_UP,         SET_ACT_UP        },
-    { setting_screen_mode, BIND_ANY, BIND_KEY_K,     SET_ACT_UP        },
-    { setting_screen_mode, BIND_ANY, KEY_DOWN,       SET_ACT_DOWN      },
-    { setting_screen_mode, BIND_ANY, BIND_KEY_J,     SET_ACT_DOWN      },
+// 設定画面(setting_screen_mode)
+static const key_binding BUILTIN_SETTINGS_SCREEN_BINDINGS[] = {
+    { setting_screen_mode, BIND_ANY, BIND_KEY_Q,     CMN_ACT_QUIT       },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_TAB,   SET_ACT_BACK       },
+    { setting_screen_mode, BIND_ANY, KEY_UP,         SET_ACT_UP         },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_K,     SET_ACT_UP         },
+    { setting_screen_mode, BIND_ANY, KEY_DOWN,       SET_ACT_DOWN       },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_J,     SET_ACT_DOWN       },
     { setting_screen_mode, BIND_ANY, KEY_ENTER,      SET_ACT_EDIT_VALUE },
     { setting_screen_mode, BIND_ANY, BIND_KEY_ENTER, SET_ACT_EDIT_VALUE },
     { setting_screen_mode, BIND_ANY, BIND_KEY_CR,    SET_ACT_EDIT_VALUE },
+};
 
-    // ---- コマンドモード ----
+// コマンドモード(editor_command_mode)
+static const key_binding BUILTIN_COMMAND_MODE_BINDINGS[] = {
     { editor_command_mode, BIND_ANY, BIND_KEY_Q,    CMN_ACT_QUIT      },
     { editor_command_mode, BIND_ANY, KEY_BACKSPACE, CMD_ACT_BACKSPACE },
     { editor_command_mode, BIND_ANY, KEY_ENTER,     CMD_ACT_EXECUTE   },
+};
 
-    // ---- 新規ファイル作成 ----
+// 新規ファイル作成(ask_make_file_mode)
+static const key_binding BUILTIN_MAKE_FILE_BINDINGS[] = {
     { ask_make_file_mode, BIND_ANY, KEY_BACKSPACE,  MKFILE_ACT_BACKSPACE },
     { ask_make_file_mode, BIND_ANY, KEY_ENTER,      MKFILE_ACT_CONFIRM   },
     { ask_make_file_mode, BIND_ANY, BIND_KEY_ENTER, MKFILE_ACT_CONFIRM   },
     { ask_make_file_mode, BIND_ANY, BIND_KEY_CR,    MKFILE_ACT_CONFIRM   },
     { ask_make_file_mode, BIND_ANY, BIND_KEY_SPACE, MKFILE_ACT_CONFIRM   },
 };
+
+// 画面の表1つ分。画面と件数を1箇所にまとめ、末尾に番兵を置く。
+typedef struct{
+    screen_state mode;          // この表が対象とする画面。
+    const key_binding *bindings; // 表の先頭。
+    int count;                  // 表の要素数。
+}builtin_binding_table;
+
+// 画面から表を引くための一覧。末尾はmodeが画面数と一致しない番兵。
+// 画面を増やしたらここにも1行足す。表の更新とcountの食い違いを防ぐため、
+// countはsizeofで求める。
+#define BINDING_TABLE_ENTRY(screen, table) \
+    { (screen), (table), (int)(sizeof(table) / sizeof((table)[0])) }
+
+static const builtin_binding_table BUILTIN_BINDING_TABLES[] = {
+    BINDING_TABLE_ENTRY(edit_screen_mode,        BUILTIN_EDIT_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(filetree_screen_mode,    BUILTIN_FILETREE_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(file_browse_screen_mode, BUILTIN_FILE_BROWSE_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(line_jump_mode,          BUILTIN_LINE_JUMP_BINDINGS),
+    BINDING_TABLE_ENTRY(setting_screen_mode,     BUILTIN_SETTINGS_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(editor_command_mode,     BUILTIN_COMMAND_MODE_BINDINGS),
+    BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
+};
+
+// 上の一覧の要素数。番兵を使わない場合はこちらで走査する。
+static const int BUILTIN_BINDING_TABLES_NUM =
+    (int)(sizeof(BUILTIN_BINDING_TABLES) / sizeof(BUILTIN_BINDING_TABLES[0]));
 
 // この表で表現できない入力。各ハンドラの既定経路として残す。
 //   - 編集画面の印刷可能文字         → EDIT_ACT_INPUT_CHAR
