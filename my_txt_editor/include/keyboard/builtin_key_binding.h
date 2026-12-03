@@ -16,6 +16,31 @@
 #define BIND_CTRL_(x) ((x) & 0x1f)
 #endif
 
+// 表で使うキー。
+// get_wch()の戻り値と比較するため、印刷可能文字はwchar_t、制御キーはその値をそのまま持つ。
+// ncursesのKEY_*は元からマクロなので、ここでは定義せずそのまま使う。
+#define BIND_KEY_ESC   (27)  // Esc。editor.hのKEY_ESCと同じ値。
+#define BIND_KEY_ENTER L'\n' // 改行キー。'\r'を受ける端末もあるため表では別途登録する。
+#define BIND_KEY_CR    L'\r' // キャリッジリターン。
+#define BIND_KEY_TAB   L'\t' // Tab。インデント挿入・画面復帰に使う。
+#define BIND_KEY_SPACE L' '  // 空白。確定キーとして使う画面がある。
+
+#define BIND_KEY_H L'h' // 上へ/親ディレクトリ。
+#define BIND_KEY_I L'i' // 入力モード・検索モードへ入る。
+#define BIND_KEY_J L'j' // 下へ。
+#define BIND_KEY_K L'k' // 上へ。
+#define BIND_KEY_Q L'q' // 終了。
+#define BIND_KEY_LT L'<' // ツリー幅を縮める。
+#define BIND_KEY_GT L'>' // ツリー幅を広げる。
+
+// Ctrl+文字。BIND_CTRL_と上の文字マクロを組み合わせて1つのキーとして扱う。
+#define BIND_KEY_CTRL_H BIND_CTRL_(BIND_KEY_H) // 行ジャンプ/キャンセル。
+#define BIND_KEY_CTRL_F BIND_CTRL_('f')        // ファイルブラウザ。
+#define BIND_KEY_CTRL_N BIND_CTRL_('n')        // ファイルツリー表示/閉じる。
+#define BIND_KEY_CTRL_S BIND_CTRL_('s')        // 保存。
+#define BIND_KEY_CTRL_U BIND_CTRL_('u')        // コマンドモード。
+#define BIND_KEY_CTRL_SPACE BIND_CTRL_(BIND_KEY_SPACE) // LSP補完要求(デバッグ用)。
+
 // キーへ割り当てる操作ID。
 // 画面ごとに同じキーでも意味が変わるため、画面を跨いで共有しない操作には接頭辞を付ける。
 typedef enum{
@@ -122,19 +147,19 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
     { edit_screen_mode,        BIND_ANY, KEY_MOUSE, ACT_MOUSE },
 
     // ---- 編集画面 ----
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_('h'), ACT_ENTER_LINE_JUMP     },
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_('f'), ACT_ENTER_FILE_BROWSE   },
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_('s'), ACT_SAVE                },
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_('n'), ACT_SHOW_FILETREE       },
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_('u'), ACT_ENTER_COMMAND_MODE  },
-    { edit_screen_mode, BIND_ANY,          BIND_CTRL_(' '), ACT_LSP_COMPLETION      },
-    { edit_screen_mode, BIND_ANY,          L'q',            ACT_QUIT                },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_H,     ACT_ENTER_LINE_JUMP     },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_F,     ACT_ENTER_FILE_BROWSE   },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_S,     ACT_SAVE                },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_N,     ACT_SHOW_FILETREE       },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_U,     ACT_ENTER_COMMAND_MODE  },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_CTRL_SPACE, ACT_LSP_COMPLETION      },
+    { edit_screen_mode, BIND_ANY,          BIND_KEY_Q,          ACT_QUIT                },
 
     { edit_screen_mode, BIND_CURSOR_SHOWN, KEY_BACKSPACE, ACT_BACKSPACE },
     { edit_screen_mode, BIND_CURSOR_SHOWN, KEY_ENTER,     ACT_APPLY_COMPLETION },
-    { edit_screen_mode, BIND_CURSOR_SHOWN, L'\n',         ACT_APPLY_COMPLETION },
-    { edit_screen_mode, BIND_CURSOR_SHOWN, L'\r',         ACT_APPLY_COMPLETION },
-    { edit_screen_mode, BIND_CURSOR_SHOWN, L'\t',         ACT_TAB },
+    { edit_screen_mode, BIND_CURSOR_SHOWN, BIND_KEY_ENTER, ACT_APPLY_COMPLETION },
+    { edit_screen_mode, BIND_CURSOR_SHOWN, BIND_KEY_CR,    ACT_APPLY_COMPLETION },
+    { edit_screen_mode, BIND_CURSOR_SHOWN, BIND_KEY_TAB,   ACT_TAB },
     { edit_screen_mode, BIND_CURSOR_SHOWN, KEY_UP,        ACT_CURSOR_UP },
     { edit_screen_mode, BIND_CURSOR_SHOWN, KEY_DOWN,      ACT_CURSOR_DOWN },
     { edit_screen_mode, BIND_CURSOR_SHOWN, KEY_LEFT,      ACT_CURSOR_LEFT },
@@ -148,73 +173,73 @@ static const key_binding BUILTIN_KEY_BINDINGS[] = {
 
     // ---- ファイルツリー(通常モード) ----
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_MOUSE,       ACT_MOUSE },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'j',            ACT_FT_SELECT_DOWN  },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'k',            ACT_FT_SELECT_UP    },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_J,      ACT_FT_SELECT_DOWN  },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_K,      ACT_FT_SELECT_UP    },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_ENTER,       ACT_FT_OPEN_ITEM    },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'\n',           ACT_FT_OPEN_ITEM    },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'i',            ACT_FT_ENTER_SEARCH },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_CTRL_('n'), ACT_FT_CLOSE        },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_CTRL_('h'), ACT_ENTER_LINE_JUMP },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'q',            ACT_QUIT            },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'<',            ACT_FT_WIDTH_SHRINK },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_ENTER,  ACT_FT_OPEN_ITEM    },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_I,      ACT_FT_ENTER_SEARCH },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_CTRL_N, ACT_FT_CLOSE        },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_CTRL_H, ACT_ENTER_LINE_JUMP },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_Q,      ACT_QUIT            },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_LT,     ACT_FT_WIDTH_SHRINK },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_LEFT,        ACT_FT_WIDTH_SHRINK },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, L'>',            ACT_FT_WIDTH_GROW   },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_GT,     ACT_FT_WIDTH_GROW   },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,       ACT_FT_WIDTH_GROW   },
 
     // ---- ファイルツリー(検索モード) ----
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_MOUSE,       ACT_MOUSE },
-    { filetree_screen_mode, BIND_FT_SEARCH_ON, 27,              ACT_FT_LEAVE_SEARCH     },
+    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ESC,    ACT_FT_LEAVE_SEARCH     },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_BACKSPACE,   ACT_FT_SEARCH_BACKSPACE },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_ENTER,       ACT_FT_SEARCH_CONFIRM   },
-    { filetree_screen_mode, BIND_FT_SEARCH_ON, L'\n',           ACT_FT_SEARCH_CONFIRM   },
-    { filetree_screen_mode, BIND_FT_SEARCH_ON, L'\r',           ACT_FT_SEARCH_CONFIRM   },
-    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_CTRL_('n'), ACT_FT_CLOSE            },
+    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ENTER,  ACT_FT_SEARCH_CONFIRM   },
+    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CR,     ACT_FT_SEARCH_CONFIRM   },
+    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CTRL_N, ACT_FT_CLOSE            },
 
     // ---- ファイルブラウザ(選択モード) ----
-    { file_browse_screen_mode, BIND_ANY, BIND_CTRL_('f'), ACT_FB_ENTER_EDIT       },
-    { file_browse_screen_mode, BIND_ANY, L'i',            ACT_FB_ENTER_PATH_INPUT },
-    { file_browse_screen_mode, BIND_ANY, L'\t',           ACT_FB_LEAVE            },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_CTRL_F, ACT_FB_ENTER_EDIT       },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_I,      ACT_FB_ENTER_PATH_INPUT },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_TAB,    ACT_FB_LEAVE            },
     { file_browse_screen_mode, BIND_ANY, KEY_MOUSE,       ACT_MOUSE               },
-    { file_browse_screen_mode, BIND_ANY, L'h',            ACT_FB_PARENT_DIR       },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_H,      ACT_FB_PARENT_DIR       },
     { file_browse_screen_mode, BIND_ANY, KEY_ENTER,       ACT_FB_OPEN             },
-    { file_browse_screen_mode, BIND_ANY, L'\n',           ACT_FB_OPEN             },
-    { file_browse_screen_mode, BIND_ANY, L'\r',           ACT_FB_OPEN             },
-    { file_browse_screen_mode, BIND_ANY, L' ',            ACT_FB_OPEN             },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_ENTER,  ACT_FB_OPEN             },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_CR,     ACT_FB_OPEN             },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_SPACE,  ACT_FB_OPEN             },
     { file_browse_screen_mode, BIND_ANY, KEY_UP,          ACT_FB_SELECT_UP        },
-    { file_browse_screen_mode, BIND_ANY, L'k',            ACT_FB_SELECT_UP        },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_K,      ACT_FB_SELECT_UP        },
     { file_browse_screen_mode, BIND_ANY, KEY_DOWN,        ACT_FB_SELECT_DOWN      },
-    { file_browse_screen_mode, BIND_ANY, L'j',            ACT_FB_SELECT_DOWN      },
+    { file_browse_screen_mode, BIND_ANY, BIND_KEY_J,      ACT_FB_SELECT_DOWN      },
 
     // ---- 行ジャンプ ----
     { line_jump_mode, BIND_ANY, KEY_BACKSPACE,   ACT_JUMP_BACKSPACE },
-    { line_jump_mode, BIND_ANY, BIND_CTRL_('h'), ACT_JUMP_CANCEL    },
+    { line_jump_mode, BIND_ANY, BIND_KEY_CTRL_H, ACT_JUMP_CANCEL    },
     { line_jump_mode, BIND_ANY, KEY_ENTER,       ACT_JUMP_CONFIRM   },
-    { line_jump_mode, BIND_ANY, L'\n',           ACT_JUMP_CONFIRM   },
-    { line_jump_mode, BIND_ANY, L'\r',           ACT_JUMP_CONFIRM   },
-    { line_jump_mode, BIND_ANY, L' ',            ACT_JUMP_CONFIRM   },
+    { line_jump_mode, BIND_ANY, BIND_KEY_ENTER,  ACT_JUMP_CONFIRM   },
+    { line_jump_mode, BIND_ANY, BIND_KEY_CR,     ACT_JUMP_CONFIRM   },
+    { line_jump_mode, BIND_ANY, BIND_KEY_SPACE,  ACT_JUMP_CONFIRM   },
 
     // ---- 設定画面(選択モード) ----
-    { setting_screen_mode, BIND_ANY, L'q',      ACT_QUIT                },
-    { setting_screen_mode, BIND_ANY, L'\t',     ACT_SETTINGS_BACK       },
-    { setting_screen_mode, BIND_ANY, KEY_UP,    ACT_SETTINGS_UP         },
-    { setting_screen_mode, BIND_ANY, L'k',      ACT_SETTINGS_UP         },
-    { setting_screen_mode, BIND_ANY, KEY_DOWN,  ACT_SETTINGS_DOWN       },
-    { setting_screen_mode, BIND_ANY, L'j',      ACT_SETTINGS_DOWN       },
-    { setting_screen_mode, BIND_ANY, KEY_ENTER, ACT_SETTINGS_EDIT_VALUE },
-    { setting_screen_mode, BIND_ANY, L'\n',     ACT_SETTINGS_EDIT_VALUE },
-    { setting_screen_mode, BIND_ANY, L'\r',     ACT_SETTINGS_EDIT_VALUE },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_Q,     ACT_QUIT                },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_TAB,   ACT_SETTINGS_BACK       },
+    { setting_screen_mode, BIND_ANY, KEY_UP,         ACT_SETTINGS_UP         },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_K,     ACT_SETTINGS_UP         },
+    { setting_screen_mode, BIND_ANY, KEY_DOWN,       ACT_SETTINGS_DOWN       },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_J,     ACT_SETTINGS_DOWN       },
+    { setting_screen_mode, BIND_ANY, KEY_ENTER,      ACT_SETTINGS_EDIT_VALUE },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_ENTER, ACT_SETTINGS_EDIT_VALUE },
+    { setting_screen_mode, BIND_ANY, BIND_KEY_CR,    ACT_SETTINGS_EDIT_VALUE },
 
     // ---- コマンドモード ----
-    { editor_command_mode, BIND_ANY, L'q',          ACT_QUIT          },
-    { editor_command_mode, BIND_ANY, KEY_BACKSPACE, ACT_CMD_BACKSPACE },
-    { editor_command_mode, BIND_ANY, KEY_ENTER,     ACT_CMD_EXECUTE   },
+    { editor_command_mode, BIND_ANY, BIND_KEY_Q,        ACT_QUIT          },
+    { editor_command_mode, BIND_ANY, KEY_BACKSPACE,     ACT_CMD_BACKSPACE },
+    { editor_command_mode, BIND_ANY, KEY_ENTER,         ACT_CMD_EXECUTE   },
 
     // ---- 新規ファイル作成 ----
-    { ask_make_file_mode, BIND_ANY, KEY_BACKSPACE, ACT_MAKE_FILE_BACKSPACE },
-    { ask_make_file_mode, BIND_ANY, KEY_ENTER,     ACT_MAKE_FILE_CONFIRM   },
-    { ask_make_file_mode, BIND_ANY, L'\n',         ACT_MAKE_FILE_CONFIRM   },
-    { ask_make_file_mode, BIND_ANY, L'\r',         ACT_MAKE_FILE_CONFIRM   },
-    { ask_make_file_mode, BIND_ANY, L' ',          ACT_MAKE_FILE_CONFIRM   },
+    { ask_make_file_mode, BIND_ANY, KEY_BACKSPACE,   ACT_MAKE_FILE_BACKSPACE },
+    { ask_make_file_mode, BIND_ANY, KEY_ENTER,       ACT_MAKE_FILE_CONFIRM   },
+    { ask_make_file_mode, BIND_ANY, BIND_KEY_ENTER,  ACT_MAKE_FILE_CONFIRM   },
+    { ask_make_file_mode, BIND_ANY, BIND_KEY_CR,     ACT_MAKE_FILE_CONFIRM   },
+    { ask_make_file_mode, BIND_ANY, BIND_KEY_SPACE,  ACT_MAKE_FILE_CONFIRM   },
 };
 
 // この表で表現できない入力。各ハンドラの既定経路として残す。
