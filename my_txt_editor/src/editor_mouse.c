@@ -161,7 +161,10 @@ int set_cur_pos(struct editor_state *state){
 void my_cur_set(struct editor_state *state,bool set){
     if(state == NULL)return;
     state->cursor.is_cur_show = set;
-    curs_set(set);
+    const int rt = curs_set(set);
+    if(rt == ERR){
+        
+    }
 }
 
 // 2つのtimespecの差(t2-t1)をミリ秒で返す。
