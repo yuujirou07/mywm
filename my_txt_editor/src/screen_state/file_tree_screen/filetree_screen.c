@@ -326,7 +326,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         chr_str[need] = NUL_;
         error_log_write(chr_str);
 
-        if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
+        if(ft_change_root_dir(tmp_file_tree,chr_str) == 0){ 
             state->render_flags |= RENDER_FILETREE; 
         }
     }
