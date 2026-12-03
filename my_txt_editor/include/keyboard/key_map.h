@@ -28,4 +28,5 @@ int key_map_list_add(key_map_list_data *list,wchar_t key1,wchar_t key2,
 // 配列を解放して空・未確保の状態へ戻す。listがNULLなら何もしない。
 void key_map_list_destroy(key_map_list_data *list);
 
+
 #endif
