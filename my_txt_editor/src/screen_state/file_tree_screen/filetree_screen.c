@@ -318,10 +318,13 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             return -1;
         }
 
-        size_t wcs_width = wcswidth(
+        int wcs_width = wcswidth(
             tmp_search_data->serch_str,
             wcs_len
         );
+        if(wcs_width <= 0){
+            return -1;
+        }
     
         char chr_str[wcs_width];
         chr_str[wcs_width - 1] = NUL_;
@@ -333,9 +336,9 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         );
         
         if(wcs_rt == (size_t)-1){
-            return true;
+            return -1;
         }
-        
+
         error_log_write(chr_str);
         if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
             state->render_flags |= RENDER_FILETREE; 
