@@ -318,21 +318,15 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             return -1;
         }
 
-        char *chr_str = malloc((need + 1) * sizeof(char));
-        if(chr_str == NULL){
-            wrp_stderr_puts_("malloc error");
-            return -1;
-        }
-
+        char chr_str[need + 1];
         size_t rt = wcstombs(chr_str,tmp_search_data->serch_str,need);
         if(rt == (size_t)-1){
-            free(chr_str);
             return-1;
         }
-
-        chr_str[need] = NUL_;
         
+        chr_str[need] = NUL_;
         error_log_write(chr_str);
+
         if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
             state->render_flags |= RENDER_FILETREE; 
         }
