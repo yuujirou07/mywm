@@ -402,7 +402,7 @@ int init_terminal(struct editor_state *state){
     nodelay(stdscr,false);
     keypad(win, TRUE);
     my_cur_set(state,false);
-
+    
     init_curses_color(state);
 
     // 固定の色ペアはinit_curses_colorが登録済み。構文色はPAIR_SYNTAX_BASE以降へ登録する。
