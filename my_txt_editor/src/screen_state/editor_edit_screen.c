@@ -104,7 +104,6 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
             set_syntax_data(&ctx->syntax_data,state);
         }
         state->render_flags |= RENDER_LINE_STATUS;
-        
     } 
     else {
         if (input_result == OK && iswprint((wint_t)ch)) {
