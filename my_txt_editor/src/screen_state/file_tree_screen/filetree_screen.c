@@ -323,7 +323,6 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         if(rt == (size_t)-1){
             return-1;
         }
-        
         chr_str[need] = NUL_;
         error_log_write(chr_str);
 
