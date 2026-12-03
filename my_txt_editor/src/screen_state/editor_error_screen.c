@@ -53,7 +53,7 @@ void editor_error_screen(struct editor_state *state,char *error_comment){
     attroff(error_attr);
     mvaddstr(screen_center_y-9,comment_start_pos_x,error_comment);
     mvaddstr(screen_center_y-8,press_enter_comment_start_pos_x,"press enter to back");
-    error_log_(error_comment);//ファイル出力
+    error_log_write(error_comment);//ファイル出力
     refresh();
     flushinp();
 }
