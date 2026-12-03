@@ -341,6 +341,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
 
     if(wchr == L'q'){
         end_search_mode(tmp_file_tree);
+        state->render_flags |= RENDER_FILETREE;
     }
 
     if(wchr == CTRL_('n')){

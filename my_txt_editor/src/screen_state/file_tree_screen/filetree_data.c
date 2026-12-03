@@ -294,7 +294,7 @@ int end_search_mode(file_tree_data *file_tree_data){
     ft_search_data *tmp_search_data = &file_tree_data->ft_search_data;
     tmp_search_data->serch_str[0] = WNUL_;
     tmp_search_data->is_search_mode = false;
-    struct pos cur_pos = tmp_search_data->ft_search_box.pos;
+    curs_set(false);
     return 0;
 }
 
