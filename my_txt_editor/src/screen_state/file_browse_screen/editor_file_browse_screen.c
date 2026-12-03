@@ -12,8 +12,8 @@
 #include "path_util.h"
 #include "lsp_src/lsp_settings.h"
 
-// stateの画面寸法からブラウザの枠・入力欄・内側領域を再計算し、高さ変更時に一覧を再読込する。
-// 返り値: なし。一覧の容量不足は再確保し、失敗時は表示行数を既存容量へ制限する。
+// 画面寸法からブラウザの枠・入力欄・内側領域を作り直し、高さが変わったら一覧を再読込する。
+// 一覧の再確保に失敗したら表示行数を既存容量へ制限する。
 void fb_resize(struct editor_state *state){
     struct file_browse_state *browse = &state->file_browse;
 
@@ -54,8 +54,7 @@ void fb_resize(struct editor_state *state){
         }
     }
 
-    // 幅が変わっても行の内容は有効なままなので、表示件数が変わる高さの変化のときだけ
-    // ディレクトリを走査し直す(ドラッグ中に毎回走らせない)。
+    // 幅の変化では行の内容は変わらないので、高さが変わったときだけ走査し直す。
     if(browse->area.h != old_h){
         fb_load_dir_table(state, &browse->dir_name_table,
             &browse->dir_name_table_rows,
@@ -66,22 +65,19 @@ void fb_resize(struct editor_state *state){
     }
 }
 
-// ファイルブラウザのパス入力モードを設定する。
-// 引数: file_browse=更新対象、flag=設定する有効状態。 返り値: なし。file_browseがNULLなら何もしない。
+// パス入力モードの有効状態を設定する。NULLなら何もしない。
 void fb_set_path_input_mode(struct file_browse_state *file_browse,bool flag){
     if(file_browse == NULL)return;
     file_browse->path_input_mode = flag;
 }
 
-// ファイルブラウザのパス入力モードを取得する。
-// 引数: file_browse=取得元。 返り値: 現在の有効状態。file_browseがNULLならfalse。
+// パス入力モードの有効状態を返す。NULLならfalse。
 bool fb_get_path_input_mode(struct file_browse_state *file_browse){
     if(file_browse == NULL)return 0;
     return file_browse->path_input_mode;
 }
 
-// ファイルブラウザの選択行を上下へ1行動かす。
-// 引数: state=ブラウザ状態を持つエディタ状態、ch=入力キー、allow_kj=k/jも移動キーとして扱うならtrue。 返り値: なし。
+// 選択行を上下へ1行動かす。allow_kjならk/jも移動キーとして扱う。
 static void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj){
     struct file_browse_state *file_browse = &state->file_browse;
 
@@ -119,8 +115,7 @@ static void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj){
     }
 }
 
-// ファイルブラウザ画面の移動・選択・復帰を処理する。
-// 引数: ctx=入力context(state->file_browseにファイル一覧・現在パスが入っている)、input_result=get_wch()の結果、ch=入力文字またはKEY_*。 返り値: 入力ループを続けるならtrue。
+// ファイルブラウザ画面の移動・選択・復帰を処理する。返り値: 続けるならtrue。
 bool fb_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
     struct editor_state *state = ctx->state;
     struct file_browse_state *file_browse = &state->file_browse;
@@ -141,8 +136,7 @@ bool fb_handle_screen_input(struct editor_input_context *ctx, int input_result, 
 
 
 
-// ファイルブラウザの選択モード入力を処理する。
-// 引数: state=ブラウザ状態を持つエディタ状態、input_result=get_wch()の結果、wchr=入力文字またはKEY_*。 返り値: 継続するなら1、終了するなら0。
+// 選択モードの入力を処理する。返り値: 継続1、終了0。
 int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t wchr){
     struct file_browse_state *file_browse = &state->file_browse;
     wint_t ch = wchr;
@@ -278,8 +272,7 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
     return 1;
 }
 
-// ファイルブラウザのパス入力欄を編集中の入力を処理する。
-// 引数: state=ブラウザ状態を持つエディタ状態、input_result=get_wch()の結果、wchr=入力文字またはKEY_*。 返り値: 継続するなら1、終了するなら0。
+// パス入力欄を編集中の入力を処理する。返り値: 継続1、終了0。
 int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
     struct file_browse_state *file_browse = &state->file_browse;
     wint_t ch = wchr;
@@ -454,8 +447,7 @@ void fb_enter_input_mode(struct editor_state *state){
 
 
 
-// ファイルブラウザ上部に現在ディレクトリのパスを表示する。
-// 引数: file_browse_box=表示位置と幅、path_name=表示するパス文字列。 返り値: なし。
+// ブラウザ上部に現在ディレクトリのパスを表示する。
 void fb_draw_now_path_name(struct box file_browse_box,char *path_name){
     int x = file_browse_box.pos.x;
     int y = file_browse_box.pos.y;
@@ -473,8 +465,7 @@ void fb_draw_now_path_name(struct box file_browse_box,char *path_name){
     int inner_w = w - 2;
     int len = (int)strlen(path_name);
     if (len > inner_w && inner_w > 3) {
-        // 長いパスは先頭を"..."に置き換え、末尾側を残す(ファイル名側のほうが重要なため)。
-        // 残す先頭はなるべく'/'で区切り、ディレクトリ名が途中で切れないようにする。
+        // 長いパスは先頭を"..."にしてファイル名側を残す。なるべく'/'の位置で切り詰める。
         addstr("...");
         int diff = len - inner_w+strlen("...");
         char *path_start_ptr = strchr(&path_name[diff],'/');
@@ -493,8 +484,7 @@ void fb_draw_now_path_name(struct box file_browse_box,char *path_name){
     mvaddch(y, x + w - 1, ACS_RTEE);
 }
 
-// fb_load_dir_table()が作ったディレクトリエントリ一覧をファイルブラウザの内側へ描画する。
-// 引数: state=ファイルブラウザ領域、table=名前と種別を持つディレクトリエントリ一覧。 返り値: なし。
+// fb_load_dir_table()が作った一覧をブラウザの内側へ描く。
 void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
     
     if(table == NULL || state->file_browse.area.w <= 0 || state->file_browse.area.h <= 0){return;}
@@ -502,11 +492,10 @@ void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
     memset(clear,' ',state->file_browse.area.w * sizeof(char));
     clear[state->file_browse.area.w] = NUL_;
 
-    // エントリ名は幅に関係なく丸ごと保持しているため、はみ出す分はここで詰める。
-    // 描き始めがpos.x+1なので、使える幅は内側幅から1引いた分。
+    // 名前は丸ごと保持しているので、はみ出す分はここで詰める(使える幅は内側幅-1)。
     int max_len = state->file_browse.area.w - 3;
 
-    // パス入力中のテーブルはfb_check_dir_mem()が入力パスの親から作るので、同じディレクトリを前に付ける。
+    // パス入力中の一覧は入力パスの親から作るので、同じディレクトリを前に付ける。
     const char *base_path = state->file_browse.path_name;
     char input_dir[PATH_MAX];
     if(fb_get_path_input_mode(&state->file_browse)){
@@ -560,8 +549,8 @@ void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
     }
 }
 
-// stateのブラウザ選択行へ色ペアnumを適用し、前の選択行を通常色へ戻す。dir_numは表示項目数。
-// 返り値: なし。強調無効・幅不足・件数0以下・選択範囲外なら描かず、描画後は端末カーソルを復元する。
+// 選択行へ色ペアnumを適用し、前の選択行を通常色へ戻す。dir_numは表示項目数。
+// 強調無効・範囲外などなら描かない。描画後は端末カーソルを復元する。
 void fb_draw_select_scene_color(struct editor_state *state,int dir_num,int num){
     int cur_x;
     int cur_y;
@@ -585,13 +574,12 @@ void fb_draw_select_scene_color(struct editor_state *state,int dir_num,int num){
 }
 
 // ファイルブラウザ全体の再描画を要求する。
-// 引数: state=描画要求の保存先。枠やパスはstate->file_browseから参照する。 返り値: なし。
 void fb_show(struct editor_state *state){
     state->render_flags |= RENDER_FILE_BROWSE;
 }
 
-// stateのブラウザ選択行をlineへ更新し、dir_num件の範囲へ丸めて強調表示を再描画要求する。
-// 返り値: なし。dir_numが0以下、または強調表示が無効なら変更しない。
+// 選択行をlineへ更新(dir_num件の範囲へ丸める)し、強調表示の再描画を要求する。
+// dir_numが0以下か強調表示が無効なら変更しない。
 void fb_set_select_line(struct editor_state *state,int dir_num,int line){
     if(dir_num <= 0 || state->settings_data.file_select_scene_lighting == false){
         return;
@@ -607,8 +595,7 @@ void fb_set_select_line(struct editor_state *state,int dir_num,int line){
     state->render_flags |= RENDER_SELECT_DIR_SCENE_COLOR;
 }
 
-// ファイルブラウザのパス入力枠を描画する。
-// 引数: search_box=枠線を含む描画領域、win=描画先ウィンドウ。 返り値: なし。winがNULLなら何もしない。
+// パス入力枠を描く。winがNULLなら何もしない。
 static void fb_draw_search_box(struct box search_box,WINDOW *win){
     if(win == NULL)return;
     draw_box(search_box);
@@ -616,8 +603,7 @@ static void fb_draw_search_box(struct box search_box,WINDOW *win){
     mvaddch(search_box.pos.y,search_box.pos.x + search_box.w -1,ACS_RTEE);
 }
 
-// ファイルブラウザの枠・パス・一覧・選択行と、パス入力中はサーチボックスを描画する。
-// 引数: ctx=状態と描画先を持つ入力context。 返り値: なし。
+// ブラウザの枠・パス・一覧・選択行と、パス入力中はサーチボックスを描く。
 void fb_draw(struct editor_input_context *ctx){
     struct editor_state *state = ctx->state;
     //ブラウザ画面を後ろのコードが見えないように消す
@@ -642,8 +628,7 @@ void fb_draw(struct editor_input_context *ctx){
         const wchar_t *path = fb_now_open_path_name(NULL,get);
         //マウスカーソル分を確保するため両サイド合わせて-3する
         int show_path_size = search_box.w - 3;
-        // 入力欄に収まらない長いパスは、入力中の末尾が見えるよう後ろから表示幅分だけ残す。
-        // 全角はセル幅2なので文字数ではなくwcwidthの合計で数える。
+        // 長いパスは入力中の末尾が見えるよう後ろから残す。全角は幅2なのでwcwidthで数える。
         size_t path_start = wcslen(path);
         int path_width = 0;
         while(path_start > 0){
@@ -662,8 +647,7 @@ void fb_draw(struct editor_input_context *ctx){
     }
 }
 
-// ホイール入力でファイルブラウザの選択行を循環移動する。
-// 引数: win=描画先。現在は未使用、event=マウスイベント、state=選択状態、dir_num=表示項目数。 返り値: なし。選択行の強調表示が無効なら何もしない。
+// ホイール入力で選択行を循環移動する。winは未使用。強調表示が無効なら何もしない。
 void fb_mouse_event(WINDOW *win, MEVENT *event, struct editor_state *state,int dir_num){
     //ホイールで選択行を動かすだけなので描画先ウィンドウは使わない
     (void)win;
@@ -686,7 +670,6 @@ void fb_mouse_event(WINDOW *win, MEVENT *event, struct editor_state *state,int d
             
         }  
         if(event->bstate & BUTTON5_PRESSED){
-            // next_lineはハイライトを移す先。端では上下に循環させる。
             int next_line = (state->file_browse.select_line.now_line  >= dir_num - 1)
                 ?0:state->file_browse.select_line.now_line + 1;
             fb_set_select_line(state, dir_num, next_line);

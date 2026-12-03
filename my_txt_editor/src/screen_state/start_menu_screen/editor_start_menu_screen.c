@@ -6,8 +6,8 @@
 #include"editor_log.h"
 #include"editor.h"
 #include<dlfcn.h>
-// start menu pluginを実行し、選択結果に対応する画面へ遷移する。
-// 引数: ctx=pluginと各遷移先の状態を持つcontext、ch=dispatcherとの共通形式用で未使用。 返り値: 入力ループを続けるならtrue、pluginが終了を要求したらfalse。
+// start menu pluginを実行し、選択結果に対応する画面へ遷移する。chは未使用。
+// 返り値: 続けるならtrue、pluginが終了を要求したらfalse。
 bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
     (void)ch;
     struct editor_state *state = ctx->state;
@@ -72,8 +72,7 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
         //項目数と項目名の長さに合わせて枠を決め、画面の中央へ置く。
         set_settings_screen_box(state);
         struct box settings_box = state->settings_screen_data.box;
-        // 枠はdraw_settings_screen()が描く。ここで要求するとRENDER_SETTINGSより
-        // 後に枠が描き直され、枠上辺のタイトルが消える。
+        // 枠はdraw_settings_screen()が描く。ここで要求すると後から枠が描き直されてタイトルが消える。
         request_clear_box(state,settings_box);
         state->render_flags |= RENDER_SETTINGS;
         return true;
@@ -86,9 +85,8 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
 
 
 
-// スタートメニュープラグインの.soを読み込み、draw_start_menuを取り出す。
-// 引数: state=エラー表示先、out_plugin=取り出した関数ポインタの格納先。
-// 返り値: 読み込んだdlopenハンドル(main.cが終了時にdlcloseする)。失敗時NULLで、*out_pluginはNULL。
+// スタートメニュープラグインの.soを読み込み、draw_start_menuを*out_pluginへ取り出す。
+// 返り値: dlopenハンドル(main.cが終了時にdlclose)、失敗NULL。
 void *start_menu_plugin(struct editor_state *state, Start_Menu *out_plugin){
     if(state == NULL || out_plugin == NULL){
         return NULL;

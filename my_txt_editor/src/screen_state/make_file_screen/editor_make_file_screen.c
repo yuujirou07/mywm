@@ -2,8 +2,7 @@
 #include "editor_screen.h"
 #include "editor_types.h"
 
-// 未保存ファイル作成確認と新規ファイル名入力を処理する。
-// 引数: state=確認ダイアログと編集画面復帰に必要なエディタ状態、input_result=get_wch()の結果、ch=入力文字またはKEY_*。 返り値: 入力ループを続けるならtrue。
+// 未保存ファイルの作成確認と新規ファイル名入力を処理する。返り値: 続けるならtrue。
 bool handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch){
     //入力画面時処理
     if(state->make_file_mode_status.is_input_scene){
@@ -80,8 +79,7 @@ bool handle_ask_make_file_mode_input(struct editor_state *state, int input_resul
     return true;
 }
 
-// stateと画面中央の基準screen_center_y/screen_center_posから作成確認枠を計算し、*file_boxへ保存する。
-// 返り値: なし。描画は予約し、カーソル表示フラグを下げる。winは未使用で、file_boxは非NULLとする。
+// 画面中央を基準に作成確認枠を計算して*file_boxへ保存し、描画を予約する。winは未使用。
 void show_make_file_prompt(WINDOW *win, struct editor_state *state, struct box *file_box,
                                   int screen_center_y, struct pos screen_center_pos){
     (void)win;
@@ -122,8 +120,7 @@ int file_save_motion(struct editor_input_context *ctx){
     return 0;
 }
 
-// 新規作成の確認画面またはファイル名入力画面を描画する。
-// 引数: ctx=画面状態・配置基準・描画先を持つ入力context。 返り値: なし。入力画面ではカーソル反映位置と入力欄の矩形も更新する。
+// 新規作成の確認画面かファイル名入力画面を描く。入力画面ではカーソル位置と入力欄も更新する。
 void draw_make_file_dialog(struct editor_input_context *ctx){
     struct editor_state *state = ctx->state;
 

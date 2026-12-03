@@ -17,8 +17,8 @@ static int file_tree_outline_first_click_process(struct editor_state *state);
 static bool editor_click_move_cursor(struct editor_state *state, const MEVENT *ev);
 static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVENT mev);
 
-// ctxのマウスイベントでツリーの開閉・ファイル読込・境界のドラッグ開始・編集画面への移行を処理する。
-// 返り値: 常に0。イベントはgetmouseで取得済みとし、必要な再描画と構文情報更新を要求する。
+// マウスイベントでツリーの開閉・ファイル読込・境界ドラッグ開始・編集画面への移行を処理する。
+// 返り値: 常に0。
 int ft_mouse_event(struct editor_input_context *ctx){
     MEVENT *ev = &ctx->mouse_event;
     struct editor_state *state = ctx->state;
@@ -26,31 +26,26 @@ int ft_mouse_event(struct editor_input_context *ctx){
     //ファイルツリーの枠線をダブルクリックした場合にリサイズ処理に移る
     if(state->file_tree_data.is_show == true){
         file_tree_data *tmp_ft_data = &state->file_tree_data;
-        //枠線のダブルクリック判定
-        //ダブルクリックかつボタンを離しているか
+        // 枠線のダブルクリック判定
         if((ev->bstate & (BUTTON1_PRESSED|BUTTON1_DOUBLE_CLICKED)) &&
                                             tmp_ft_data->is_grabed == false){
 
             ft_outline_click_data *tmp_outline_click_data =
                         &state->file_tree_data.outline_click_data;
-            //枠線判定
             if(file_tree_is_on_outline(state,ev) == true){
                 tmp_outline_click_data->outline_click_count++;   
                 //クリックが1っ回目かの判定
                 if(tmp_outline_click_data->outline_click_count == 1){
                     file_tree_outline_first_click_process(state);
                 }
-                //二回目のクリックで決めたダブルクリックの
-                // 間隔内で2回クリックされているかの判定をし、
-                //間隔内であればリサイズシグナルをtrueにする
+                // 2回目のクリックが間隔内ならリサイズを開始する。
                 else if(tmp_outline_click_data->outline_click_count == 2){
                     struct timespec st_time = tmp_outline_click_data->first_click_time;
                     tmp_ft_data->is_grabed = is_within_double_click(st_time);
                     tmp_outline_click_data->outline_click_count = 0;                     
                 }  
             }
-            //ファイルツリーの枠線外をクリックしていれば
-            // 枠線クリックカウントを0に初期化する
+            // 枠線外をクリックしたらクリック回数を0に戻す。
             else if(tmp_outline_click_data->outline_click_count > 0){
                 tmp_outline_click_data->outline_click_count = 0;
             }
@@ -98,8 +93,7 @@ int ft_mouse_event(struct editor_input_context *ctx){
     //左クリック
     if(ev->bstate & (BUTTON1_PRESSED | BUTTON1_CLICKED)){
         struct box ft_box = ctx->state->file_tree_data.ft_box;
-        //ファイルツリーボックスは枠線も含むサイズのため、枠線のクリックで
-        //ファイルなどが開かないよう横幅を−1する
+        // 枠線のクリックでファイルが開かないよう、枠線分の幅を除く。
         ft_box.w--;
         // ファイルツリー内クリック時の処理
         if(box_contains_point(ft_box,(struct pos){ev->x,ev->y})){
@@ -149,7 +143,7 @@ int ft_mouse_event(struct editor_input_context *ctx){
                 //手前へのスクロールイベント
                 if(msev.bstate & (BUTTON5_CLICKED | BUTTON5_PRESSED)){
                     
-                    //表示するアイテム数がファイルツリー内に収まらず、かつ末尾まで表示しきっていない場合にのみスクロールする
+                    // 項目が枠に収まらず、末尾まで表示しきっていないときだけスクロールする。
                     if(tmp_file_tree->item_view_count_num > tmp_file_tree->ft_item_box.h && 
                         tmp_file_tree->item_view_count_num > 
                             tmp_file_tree->scroll_y + tmp_file_tree->ft_item_box.h){
@@ -198,15 +192,13 @@ int ft_mouse_event(struct editor_input_context *ctx){
     return 0;
 }
 
-// 1回目のクリック時刻stからの経過時間がダブルクリック判定間隔未満かを返す。
-// 返り値: 間隔未満ならtrue。
+// 1回目のクリック時刻stからダブルクリック判定間隔内ならtrueを返す。
 static bool is_within_double_click(struct timespec st){
-    //st_timeから関数実行時までの時間差取得
     return (trunc(get_time_elapsed_MS(st)) < MOUSE_DOUBLE_CLICK_INTERVAL_);
 }
 
-// 編集領域内のクリックなら、その位置へ論理カーソルを移して編集画面に切り替える。
-// 返り値: 移動したらtrue、編集領域外ならfalse。行・列の範囲への丸めはeditor_set_cursorが行う。
+// 編集領域内のクリックならその位置へカーソルを移して編集画面にする。
+// 返り値: 移動したらtrue、領域外ならfalse。
 static bool editor_click_move_cursor(struct editor_state *state, const MEVENT *ev){
     struct pos mouse_pos = {ev->x,ev->y};
     //editor_mouse_to_buffer_posは領域外でエラーログを出すため先に範囲判定する
@@ -231,25 +223,22 @@ static bool file_tree_is_on_outline(struct editor_state *state,MEVENT *ev){
     return (out_line_pos_x == ev->x || out_line_pos_x - 1 == ev->x);
 }
 
-// ファイルツリー外枠の1回目のクリックを処理する。
-// ダブルクリックリサイズが無効なら即リサイズ開始、有効なら2回目判定用に時刻を記録する。常に0を返す。
+// 枠線の1回目のクリックを処理する。ダブルクリックリサイズが無効なら即リサイズ開始、
+// 有効なら2回目の判定用に時刻を記録する。
 static int file_tree_outline_first_click_process(struct editor_state *state){
-    //ダブルクリックリサイズが無効だった場合シングルクリックでリサイズを開始する
     if(FILETREE_ENABLE_OUTLINE_DOUBLE_CLICK_RESIZE_ == false){
         state->file_tree_data.is_grabed = true;
     }
     else{
         struct timespec *tmp_click_time = 
             &state->file_tree_data.outline_click_data.first_click_time;
-        //ダブルクリック判定一回目のクリックの時間取得
-        // (2回目のクリックとの時間差でダブルクリックか判定する)
+        // 2回目のクリックとの時間差で判定するため、1回目の時刻を記録する。
         clock_gettime(CLOCK_MONOTONIC,tmp_click_time);
     } 
     return 0;
 }
 
-// 時刻timeから現在までの経過時間をミリ秒で返す。
-// 返り値: 経過ミリ秒(CLOCK_MONOTONIC基準)。
+// timeから現在までの経過ミリ秒(CLOCK_MONOTONIC基準)を返す。
 static double get_time_elapsed_MS(struct timespec time){
     struct timespec last_click_time;
     clock_gettime(CLOCK_MONOTONIC,&last_click_time);
@@ -259,8 +248,7 @@ static double get_time_elapsed_MS(struct timespec time){
 
 
 
-// ファイルツリー内のマウスクリックを処理する。クリック行の項目を探して選択・操作する。
-// 返り値: なし。
+// ツリー内のクリック行の項目を探して選択・操作する。
 static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVENT mev){
  
     const int item_num = state->file_tree_data.item_view_count_num;

@@ -3,8 +3,7 @@
 #include "editor_screen.h"
 #include "editor_types.h"
 
-// 行ジャンプ入力中の数字入力・確定・キャンセルを処理する。
-// 引数: syntax=ジャンプ後に再構築する構文情報、state=エディタ状態、ch=入力文字またはKEY_*。 返り値: 入力ループを続けるならtrue。
+// 行ジャンプ入力の数字入力・確定・キャンセルを処理する。返り値: 続けるならtrue。
 bool handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint_t ch){
 
     if(ch >= '0' && ch <= '9' &&
@@ -51,14 +50,12 @@ bool handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint
 }
 
 // 行ジャンプ番号と入力文字数を初期状態へ戻す。
-// 引数: state=行ジャンプ入力状態を持つエディタ状態。 返り値: なし。
 void reset_jump_mode(struct editor_state *state){
     memset(state->jump_mode_data.jump_line_num, 0, sizeof(state->jump_mode_data.jump_line_num));
     state->jump_mode_data.jump_line_num_counter = 0;
 }
 
-// 行ジャンプの入力欄と入力済み行番号を描画する。
-// 引数: state=入力値・ステータスバー配置・カーソル反映待ち位置を持つ状態。 返り値: なし。
+// 行ジャンプの入力欄と入力済み行番号を描く。
 void draw_line_jump(struct editor_state *state){
     struct pos prompt_pos = {state->write_area.x_start - 1,
                              state->write_area.y_start};

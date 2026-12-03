@@ -12,8 +12,7 @@
 #include "editor_types.h"
 
 
-// コマンドモードのデータを初期化する。コマンド文字列を空にし、
-// コマンドリストを初期容量(32件)で確保する。成功時は0を返す。
+// コマンド文字列を空にし、コマンドリストを初期容量(32件)で確保する。成功なら0。
 int init_command_mode(struct editor_state *state){
     state->command_mode_data.command_str_data.command_str[0] = WNUL_;
     state->command_mode_data.command_str_data.command_str_len = 0;
@@ -32,8 +31,7 @@ int init_command_mode(struct editor_state *state){
     return 0;
 }
 
-// init_command_mode()で確保したコマンドリストのメモリを解放する。
-// stateがNULLの場合は-1、成功時は0を返す。
+// init_command_mode()で確保したメモリを解放する。返り値: 成功0、NULLなら-1。
 int destory_command_mode(struct editor_state *state){
     if(state == NULL){
         return -1;
@@ -47,8 +45,8 @@ int destory_command_mode(struct editor_state *state){
     return 0;
 }
 
-// コマンドモード中の1文字入力を処理する。'q'で終了し、それ以外は入力文字列へ反映する。
-// 返り値: コマンドモードを続けるならtrue、'q'押下などで終了するならfalse(入力エラー時・stateがNULLはtrue)。
+// コマンドモードの1文字入力を処理する。'q'で終了し、それ以外は入力文字列へ反映する。
+// 返り値: 続けるならtrue、終了するならfalse。
 bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result){
     if(state == NULL){
         return true;
@@ -94,8 +92,7 @@ bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result
 }
 
 
-// 入力中のコマンド文字列の末尾1文字をカーソル位置へ描画する。
-// 返り値: 成功時0、入力文字列が空なら-1。
+// 入力中のコマンド文字列の末尾1文字をカーソル位置へ描く。返り値: 成功0、空なら-1。
 int draw_command_str(struct editor_state *state){
     if(state->command_mode_data.command_str_data.command_str_len < 1){
         return -1;
@@ -122,8 +119,7 @@ int draw_command_str(struct editor_state *state){
 
 
 
-// コマンド文字列の末尾1文字を削除し、画面上の表示とカーソル位置も1文字分戻す。
-// 返り値: 常に0。文字列が空なら何もしない。
+// 末尾1文字を削除し、表示とカーソル位置も1文字分戻す。返り値: 常に0。
 int backspace_command_str(struct editor_state *state){
 
     command_str_data *command_str_data = 
@@ -151,8 +147,7 @@ int backspace_command_str(struct editor_state *state){
     return 0;
 }
 
-// コマンド文字列を全消去し、画面上の表示を消してカーソルを開始位置へ戻す。
-// 返り値: 常に0。
+// コマンド文字列と表示を全消去し、カーソルを開始位置へ戻す。返り値: 常に0。
 int clear_command_str(struct editor_state *state){
     command_str_data *command_str_data = &state->command_mode_data.command_str_data;
 
@@ -175,8 +170,8 @@ int clear_command_str(struct editor_state *state){
 
 
 
-// カーソルをステータスバー直上のコマンド入力位置へ移動し、入力用カーソルにする。
-// 返り値: 成功時0、ステータスバー非表示なら-1。
+// カーソルをステータスバー直上の入力位置へ移し、入力用カーソルにする。
+// 返り値: 成功0、ステータスバー非表示なら-1。
 int cursor_set_command_mode_position(struct editor_state *state){
     if(state->settings_data.show_status_bar == false){
         return -1;

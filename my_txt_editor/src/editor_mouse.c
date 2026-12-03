@@ -9,8 +9,7 @@
 
 
 
-// getmouseで取得したイベントをctxの現在画面へ振り分ける。dir_numはブラウザの表示項目数。
-// 返り値: なし。イベント取得失敗や未対応画面では何もしない。
+// getmouseのイベントを現在の画面へ振り分ける。dir_numはブラウザの表示項目数。
 void handle_mouse(struct editor_input_context *ctx,int dir_num) {
     WINDOW *win = ctx->win;
     MEVENT *event = &ctx->mouse_event;
@@ -49,8 +48,7 @@ void handle_mouse(struct editor_input_context *ctx,int dir_num) {
 }
 
 
-// 指定座標がボックスの範囲内か判定する。
-// 引数: b=画面座標と幅・高さを持つボックス、p=判定する画面座標。 返り値: pが左上から右下の境界を含む範囲内ならtrue、それ以外はfalse。
+// pがbの範囲内(右下の境界を含む)ならtrueを返す。
 bool box_contains_point(struct box b,struct pos p){
     // 右端・下端も含める(<=)。枠線を含む箱でクリック判定をするための仕様。
     return(
@@ -61,8 +59,8 @@ bool box_contains_point(struct box b,struct pos p){
     );
 }
 
-// マウスの画面座標を編集領域の左上基準の座標へ変換する。
-// 引数: state=編集領域の画面上の位置と大きさ、mouse_pos=変換する画面座標。 返り値: 編集領域内なら領域左上を(0,0)とする座標、範囲外なら(-1,-1)。 スクロール開始行は加算しない。
+// マウスの画面座標を編集領域左上基準の座標へ変換する。範囲外なら(-1,-1)。
+// スクロール開始行は加算しない。
 struct pos editor_mouse_to_buffer_pos(struct editor_state *state,
                                     struct pos mouse_pos){
 
@@ -83,24 +81,22 @@ struct pos editor_mouse_to_buffer_pos(struct editor_state *state,
 }
 
 
-// 画面座標p1をb1左上からの相対座標へ変換して非NULLのrp1へ格納する。右下境界も範囲に含む。
-// 返り値: 成功false、範囲外true。失敗時は*rp1を変更しない。
+// p1をb1左上からの相対座標にして*rp1へ書く(右下境界を含む)。
+// 返り値: 成功false、範囲外true(*rp1は変更しない)。
 bool screen_pos_to_box_pos(struct box b1,struct pos p1,struct pos *rp1){
     if(!box_contains_point(b1,p1)){return 1;}
     *rp1 = (struct pos){p1.x - b1.pos.x,p1.y - b1.pos.y};
     return 0;
 }
 
-// stateの表示開始行をeditor_pos.yへ加え、編集領域の相対位置から論理位置を返す。
-// 返り値: xが列、yが論理行のpos。範囲検査は行わない。
+// 編集領域の相対位置に表示開始行を加えて論理位置を返す。範囲検査はしない。
 struct pos editor_pos_to_buffer_pos(
                 struct editor_state *state,
                 struct pos editor_pos){
     return(struct pos){editor_pos.x,state->scr.scr_start_num + editor_pos.y};
 }
 
-// 画面状態に合わせてカーソルの形状と色を設定する。
-// 編集画面では入力用カーソル(白)、それ以外は端末既定にする。常に0を返す。
+// 画面に合わせてカーソル形状と色を設定する(編集画面は入力用、それ以外は既定)。
 int SetCursorModeScreen(struct editor_state *state,screen_state screen_state){
     switch(screen_state){
         case edit_screen_mode:
@@ -116,9 +112,8 @@ int SetCursorModeScreen(struct editor_state *state,screen_state screen_state){
 }
 
 
-// カーソル形状を設定して端末へ出力し、stateへ保存する。
-// terminfoのSsがあればtparmで形状番号を渡し、無い端末では直接エスケープを書く。
-// 返り値: 常に0。
+// カーソル形状を端末へ出力してstateへ保存する。
+// terminfoのSsがあればtparmを使い、無ければ直接エスケープを書く。
 int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode){
     state->cursor.CurMode = CurMode;
 
@@ -133,8 +128,7 @@ int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode){
     return 0;
 }
 
-// カーソル色を設定して端末へ出力し、stateへ保存する。
-// 返り値: 成功時0、colorが範囲外なら-1。
+// カーソル色を端末へ出力してstateへ保存する。返り値: 成功0、範囲外なら-1。
 int SetCursorColor(struct editor_state *state,CURSOR_COLOR color){
 
     if((sizeof(CURSOR_COLOR_ESC)/sizeof(CURSOR_COLOR_ESC[0])) <= color){
@@ -148,24 +142,21 @@ int SetCursorColor(struct editor_state *state,CURSOR_COLOR color){
     return 0;
 }
 
-// 次回ncursesへ反映する画面カーソル座標をstateへ保存する。
-// 引数: pos=保存する画面座標、state=保存先のエディタ状態。posは値コピーされる。 返り値: 常に0。stateがNULLの場合の動作は未定義。
+// 次回ncursesへ反映するカーソル座標をstateへ保存する。返り値: 常に0。
 int cur_pos_push(struct pos pos, struct editor_state *state){
     // 描画中にカーソルを動かすと表示がちらつくため、座標は貯めておき最後にset_cur_posで反映する。
     state->cursor.show_cur_pos_queue = pos;
     return 0;
 }
 
-// stateに保存された画面カーソル座標をncursesへ反映する。
-// 引数: state=反映する座標を持つエディタ状態。 返り値: 常に0。move()の失敗は呼び出し元へ通知しない。
+// 保存されたカーソル座標をncursesへ反映する。返り値: 常に0。
 int set_cur_pos(struct editor_state *state){
     move(state->cursor.show_cur_pos_queue.y,state->cursor.show_cur_pos_queue.x);
     state->cursor.screen_pos = state->cursor.show_cur_pos_queue;
     return 0;
 }
 
-// エディタ状態とncursesのカーソル表示状態を同時に更新する。
-// 引数: state=更新対象、set=trueで表示、falseで非表示。 返り値: なし。stateがNULLなら何もしない。curs_set()の失敗は通知しない。
+// stateとncursesのカーソル表示状態を同時に切り替える。NULLなら何もしない。
 void my_cur_set(struct editor_state *state,bool set){
     if(state == NULL)return;
     state->cursor.is_cur_show = set;
@@ -176,11 +167,8 @@ void my_cur_set(struct editor_state *state,bool set){
     return;
 }
 
-// 2つのtimespecの差(t2-t1)をミリ秒で返す。
-// 返り値: 経過ミリ秒。t2がt1より前なら負の値になる。
-// ここから下はeditor.hでインライン定義していた関数の実体。
+// t2-t1をミリ秒で返す(t2が前なら負)。
 
-// 論理カーソル位置から表示座標を計算して反映待ちへ積む。
 void editor_sync_cursor(struct editor_state *state){
     state->cursor.file_pos.x =
         editor_cursor_col_boundary(

@@ -17,12 +17,11 @@
 static void end_process(struct editor_state *state);
 static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]);
 
-// parse_argument()が解決した起動時間ログのパス。借用されるだけなので寿命のある静的領域に置く。
+// parse_argument()が解決した起動時間ログのパス(借用されるので静的領域に置く)。
 static char startuptime_log_file_path_name[PATH_MAX];
 
 
-// argc/argvの起動指定を読み、ncursesと編集状態を初期化して入力・描画ループを実行する。
-// 返り値: 正常終了0、初期化・確保失敗1。終了時に保持資源を解放する。
+// 初期化して入力・描画ループを実行する。返り値: 正常終了0、初期化失敗1。
 int main(int argc, char *argv[])
 {
 
@@ -33,8 +32,7 @@ int main(int argc, char *argv[])
     clock_gettime(CLOCK_MONOTONIC, &startup_start_time);
 
 
-    //エラーログ履歴ファイルのパス設定(my_txt_editor/直下からの相対パス)
-    //エラーログが作れない場合終了する
+    // エラーログのパスを設定する。作れなければ終了する。
     int rt = 0;
     if((rt = open_log_file()) != 0){
         return rt;
@@ -156,7 +154,6 @@ int main(int argc, char *argv[])
         
     while (running) {
         
-        //もしlspを使用する設定だったら
         if(is_lsp_enabled(&state) && is_lsp_running(&input_context)){
             lsp_poll_all(&input_context.lsp_server_data,state.settings_data.lsp.lsp_epoll_timeout_ms);
         }
@@ -169,13 +166,11 @@ int main(int argc, char *argv[])
             continue;
         }
         
-        //補完候補があるか確認し、あれば補完ウィンドウを有効にする
-        //補完機能が有効か
+        // 補完機能が有効なら、候補の有無で補完ウィンドウを切り替える。
         if(state.settings_data.auto_complete_settings_data.auto_complete_enabled){
-            //補完ウィンドウの表示フラグがたっているか
             if(state.edit_input_complete_data.show &&
                 editor_get_screen_state(&state) == edit_screen_mode){
-                //補完ウィンドウ表示フラグがたっているのに補完候補が0ならバグとして認識し、補完ウィンドウ表示フラグをfalseに戻す
+                // 表示フラグがあるのに候補が0ならバグとみなしてフラグを戻す。
                 if(state.edit_input_complete_data.
                     comp_world_candidacy_part_data.
                         comp_w_cand_part_d_count <= 0){
@@ -248,7 +243,7 @@ int main(int argc, char *argv[])
         running = editor_handle_screen_input(&input_context, input_result, ch);
         continue;
     }
-    // 終了処理。確保した順の逆に解放し、最後にend_processでncursesを終了する。
+    // 終了処理。確保と逆順に解放し、最後にend_processでncursesを終了する。
     // fb_resize()がreallocした場合、最新のポインタはstate側にある。
     free(state.file_browse.dir_name_table);
     free(input_context.syntax_data.syntax_list_data.syntax_data);
@@ -297,8 +292,7 @@ fail:
     return 1;
 }
 
-// stateの行・本文・設定項目・アイコン用メモリとログを解放し、端末表示を終了する。
-// 返り値: なし。stateとその参照先は初期化済みであること。
+// stateが持つメモリとログを解放し、端末表示を終了する。
 static void end_process(struct editor_state *state){
     free(state->file_data.file_str_data);
     free(state->file_data.file_line_start_num);
@@ -326,8 +320,8 @@ static void end_process(struct editor_state *state){
 }
 
 
-// argc/argvの起動指定をctxへ反映する。返り値: 起動時間ログを記録するなら1、それ以外0。
-// 副作用: mylspでctx->state->mylsp_useをtrueに、sttimeでstart_menu_screen.startup_log_pathを設定する。
+// 起動引数をctxへ反映する。返り値: 起動時間ログを記録するなら1、それ以外0。
+// mylspでLSPを有効にし、sttimeで起動時間ログのパスを設定する。
 static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]){
     if(ctx == NULL || ctx->state == NULL || argv == NULL ||
        argc <= startuptime_log_file_argument_num_){
@@ -361,8 +355,7 @@ static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]
 
 
 
-// 指定した画面座標へNUL終端文字列を描画する。
-// 引数: pos=描画開始座標、str=描画する文字列。 返り値: なし。ncursesの描画失敗は呼び出し元へ通知しない。
+// posへ文字列strを描く。
 void my_mvaddstr(struct pos pos,char * str){
     mvaddstr(pos.y,pos.x,str);
 }

@@ -4,7 +4,7 @@
 #include"editor.h"
 #include "editor_types.h"
 
-// スタートメニューの1項目。表示名、ショートカットキー、画面上の位置(x,y)と幅wを持つ。
+// スタートメニューの1項目(表示名・ショートカットキー・位置と幅)。
 struct option_data{
     char *option_name;
     char short_cut_key;
@@ -20,8 +20,8 @@ void draw_version(struct pos screen_mid_pos,struct ascii_data ascii_data);
 static void write_startup_time_log(const struct timespec *start_time, const char *log_path);
 
 
-// screen_max_w/hの画面でメニュー入力を待つ。ascii_data_ptrはロゴ情報の出力先、startup_*は所要時間記録用(ともにNULL可)。
-// 返り値: 選択した処理番号またはresize_request。normal_color_pairは選択肢の強調に使う本文色の色ペア番号。
+// メニューを描いて入力を待つ。ascii_data_ptrとstartup_*はNULL可。
+// 返り値: 選択した処理番号またはresize_request。
 int draw_start_menu(int screen_max_w,int screen_max_h,struct ascii_data *ascii_data_ptr,
     const struct timespec *startup_start_time,
         const char *startup_log_path,
@@ -68,8 +68,7 @@ int draw_start_menu(int screen_max_w,int screen_max_h,struct ascii_data *ascii_d
         }
 
         int return_num = 0;
-        // 危険: 初期化済みなのはoption_count件だけで、残りのoption_dataは未初期化。
-        // option_list_maxまで読むと未初期化値をキーとして比較する未定義動作になる。
+        // 危険: 初期化済みはoption_count件だけなので、option_list_maxまで読むと未定義動作になる。
         for(int i = 0;i < option_count;i++){
             if(ch != (wint_t)option_data[i].short_cut_key)continue;
             option_fn(&option_data[i].short_cut_key,&return_num);
@@ -82,8 +81,7 @@ int draw_start_menu(int screen_max_w,int screen_max_h,struct ascii_data *ascii_d
     return 0;
 }
 
-// 開始時刻から現在までの経過ミリ秒をログへ上書き保存する。
-// 引数: start_time=CLOCK_MONOTONICの開始時刻、log_path=保存先パス。 返り値: なし。引数不正またはファイルを開けない場合は保存しない。
+// 開始時刻からの経過ミリ秒をlog_pathへ上書き保存する。開けなければ保存しない。
 static void write_startup_time_log(const struct timespec *start_time, const char *log_path){
     if(start_time == NULL || log_path == NULL)return;
         
@@ -102,8 +100,7 @@ static void write_startup_time_log(const struct timespec *start_time, const char
     fclose(startup_timer_log_file);
 }
 
-// 設定ファイルからASCIIロゴを読み込み、画面上部の中央へ描画する。
-// 引数: screen_mid_pos=画面中央座標、ascii_data=読み込んだロゴ情報の保存先。 返り値: なし。ファイルを開けない場合はログを残して描画しない。
+// 設定ファイルからASCIIロゴを読み、画面上部の中央へ描く。
 void draw_ascii_logo(struct pos screen_mid_pos,struct ascii_data *ascii_data){
 
     FILE *ascii_file = NULL;
@@ -128,8 +125,7 @@ void draw_ascii_logo(struct pos screen_mid_pos,struct ascii_data *ascii_data){
 }
 
 
-// スタートメニュー項目とショートカットキーを配置して描画する。
-// 引数: screen_max_pos=画面サイズ、option_start_pos=先頭項目位置の返却先、 ascii_data=ロゴ寸法、option_data=項目情報の書き込み先、size=配列要素数。 返り値: 描画した項目数。画面に収まらない場合は0。
+// メニュー項目とショートカットキーを配置して描く。返り値: 描いた項目数、収まらなければ0。
 int draw_option(struct pos screen_max_pos,struct pos *option_start_pos,
     struct ascii_data ascii_data,struct option_data *option_data,int size){
 
@@ -195,8 +191,7 @@ int draw_option(struct pos screen_max_pos,struct pos *option_start_pos,
     return option_list_counter;
 }
 
-// ロゴ最終行の中央へエディタのバージョンを描画する。
-// 引数: screen_mid_pos=画面中央座標、ascii_data=ロゴの高さ。 返り値: なし。
+// ロゴ最終行の中央へバージョンを描く。
 void draw_version(struct pos screen_mid_pos,struct ascii_data ascii_data){
     char var[16];
     snprintf(var,16,"Var%.1f",my_txt_editor_var_);
@@ -204,8 +199,7 @@ void draw_version(struct pos screen_mid_pos,struct ascii_data ascii_data){
     mvaddstr(ascii_data.h-1,screen_mid_pos.x - (len/2),var);
 }
 
-// ショートカットキーをスタートメニューの処理番号へ変換する。
-// 引数: key=判定する1文字、return_num=処理番号の書き込み先。 返り値: なし。未対応キーではreturn_numへnoneを書き込む。
+// keyをメニューの処理番号へ変換して*return_numへ書く。未対応ならnone。
 void option_fn(char *key,int *return_num){
     switch(*key){
         case 'q':{

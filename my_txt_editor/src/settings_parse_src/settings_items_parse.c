@@ -14,8 +14,7 @@ static const char *value_type_str_list[] =
     "int",
     };
 
-// JSON文字列の設定値型をsettinge_value_typeへ変換する。
-// 引数: value_type_item=型名を保持するcJSON文字列項目。 返り値: 一致する型。未対応文字列ならVALUE_TYPE_UNKNOWN。 所有権: cJSON内の文字列を借用し、解放しない。
+// 型名の文字列をsettinge_value_typeへ変換する。未対応ならVALUE_TYPE_UNKNOWN。
 static settinge_value_type cmb_value_str_to_enum(cJSON *value_type_item){
     char *value_type_str = cJSON_GetStringValue(value_type_item);
     for(size_t i = 0;i < sizeof(value_type_str_list)/sizeof(value_type_str_list[0]);i++){
@@ -24,8 +23,8 @@ static settinge_value_type cmb_value_str_to_enum(cJSON *value_type_item){
     return VALUE_TYPE_UNKNOWN;
 }
 
-// editor_settings/settings_items.jsonを読み込み、設定画面の項目配列へ追加する。
-// 引数: settings_screen_data=項目配列と件数を保持する設定画面データ。 返り値: 成功時0、ファイル・JSON・必須項目・メモリ確保の失敗時-1。 所有権: nameとexplanationを複製し、追加成功後はsettings_screen_dataが所有する。
+// settings_items.jsonを読み込み、設定画面の項目配列へ追加する(name・explanationは複製)。
+// 返り値: 成功0、失敗-1。
 int load_settings_screen_items(settings_screen_data *settings_screen_data){
     char path[PATH_MAX];
     if(editor_path_from_config_home(path,sizeof(path),SETTINGS_ITEMS_PATH_) != 0)return -1;

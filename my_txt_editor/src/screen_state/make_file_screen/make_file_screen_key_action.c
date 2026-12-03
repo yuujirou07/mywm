@@ -1,6 +1,5 @@
-// 新規ファイル作成(ask_make_file_mode)でキーが押されたときに実行する関数を置く。
-// キーと操作IDの対応は include/keyboard/builtin_key_binding.h の表が持ち、
-// このファイルは操作IDごとの処理の実体を持つ。
+// 新規ファイル作成(ask_make_file_mode)でキーが押されたときの処理を置く。
+// キーと操作IDの対応は builtin_key_binding.h の表が持つ。
 
 #include "editor_types.h"
 #include "editor_screen.h"

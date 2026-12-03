@@ -7,15 +7,13 @@
 #include "path_util.h"
 #include "editor.h"
 
-// itemがmin以上max以下で、小数部分のないJSON数値ならtrueを返す。
-// 返り値: NULL・数値以外・範囲外・小数ならfalse。itemは変更しない。
+// itemがmin以上max以下の整数のJSON数値ならtrueを返す。
 static bool json_int_in_range(const cJSON *item, int min, int max){
     return cJSON_IsNumber(item) && item->valuedouble >= min &&
         item->valuedouble <= max && item->valuedouble == item->valueint;
 }
 
-// settings_dataを設定JSONの有効な値で上書きする。読込元はmy_txt_editor/直下のeditor_settings。
-// 返り値: なし。ファイル読込・JSON解析失敗は元の設定を保持し、個別に不正な値は読み飛ばす。
+// settings_dataを設定JSONの有効な値で上書きする。読込失敗なら元の設定を保つ。
 void load_custom_editor_settings(struct editor_settings *settings_data){
     char path[PATH_MAX];
     if(editor_path_from_config_home(path, sizeof(path), EDITOR_SETTINGS_PATH_) != 0){
@@ -221,8 +219,7 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
     cJSON_Delete(json_data);
 }
 
-//文字列が規定の言語名と一致しているかstrcmp()で比較し、
-// 一致していたらその列挙型の値、すべて一致していなかったらunknownを返す
+// strに一致する言語の列挙値を返す。一致しなければunknown。
 settings_lang comb_str_to_lang(char *str){
     if(str == NULL){
         error_log_("argument error");

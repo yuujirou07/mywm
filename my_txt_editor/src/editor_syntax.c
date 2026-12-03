@@ -29,8 +29,8 @@ static int collection_count = 0;
 static void color_text_cells(struct editor_state *state,int y,int x,int width,short color);
 
 
-// ncursesとstart_color初期化後に、構文色のペアをPAIR_SYNTAX_BASE以降の番号へ登録する。
-// 引数・返り値: なし。256色以上なら256色の色番号、未満なら基本色を使う。色非対応なら何もせず、登録の失敗は通知しない。
+// 構文色のペアをPAIR_SYNTAX_BASE以降へ登録する(start_color後に呼ぶ)。
+// 256色未満なら基本色を使い、色非対応なら何もしない。
 void init_syntax_colors(void){
     if(!has_colors())return;
     for(size_t i = 0;i < sizeof(syntax_colors) / sizeof(syntax_colors[0]);i++){
@@ -41,11 +41,9 @@ void init_syntax_colors(void){
     }
 }
 
-// word_typeに対応する構文色ペア番号を返す。事前にinit_syntax_colorsを呼ぶ。
-// 返り値: 色非対応は0、分類不正・ペア不足は本文色、それ以外はPAIR_SYNTAX_BASE+word_type。
+// word_typeの構文色ペア番号を返す。色非対応は0、分類不正・ペア不足は本文色。
 short syntax_color_pair(syntax_type word_type){
     if(!has_colors())return 0;
-    //suntax_typeが要素数より上の値かの条件分岐
     if((unsigned int)word_type >= sizeof(syntax_colors) / sizeof(syntax_colors[0])){
         return PAIR_TEXT_;
     }
@@ -98,14 +96,12 @@ const wchar_t *comment_ev_str = L"//";
 
 
 
-// chが現在のロケールで英数字、またはアンダースコアならtrueを返す。
-// 引数: 判定するワイド文字。入力は変更せず、それ以外はfalse。
+// chが英数字かアンダースコアならtrueを返す。
 static bool is_word_char(wint_t ch){
     return iswalnum(ch) || ch == L'_';
 }
 
-// line_lenセルのlineのposから、NUL終端のkeywordが前後の単語境界を含め一致するか調べる。
-// 返り値: 一致ならtrue、空語・行末超過・不一致はfalse。非NULL入力と範囲内のposが必要。
+// line[pos]からkeywordが単語境界付きで一致するか調べる。
 static bool keyword_at(const wint_t *line,int line_len,int pos,const wchar_t *keyword){
     int keyword_len = (int)wcslen(keyword);
     if(keyword_len == 0 || keyword_len > line_len - pos)return false;
@@ -118,8 +114,7 @@ static bool keyword_at(const wint_t *line,int line_len,int pos,const wchar_t *ke
     return true;
 }
 
-// lineのposからwordsのword_count語を照合し、最初に単語境界まで一致した語の長さを返す。
-// line_lenはセル数。NULLの辞書要素を飛ばし、入力不正・不一致は0。入力の変更・解放はしない。
+// line[pos]からwordsを照合し、最初に単語境界まで一致した語の長さを返す。不一致は0。
 int find_syntax_word(const wint_t *line,int line_len,int pos,
                      const wchar_t *const words[],size_t word_count){
     if(line == NULL || words == NULL || pos < 0 || pos >= line_len)return 0;
@@ -132,8 +127,8 @@ int find_syntax_word(const wint_t *line,int line_len,int pos,
     return 0;
 }
 
-// 初期化済みsyntaxへ画面相対セル(x,y)からword_lenセルをword_typeで登録し、同じ始点は上書きする。
-// 返り値: 成功0、再確保失敗-1。再確保で既存要素へのポインタは無効になり得る。
+// (x,y)からword_lenセルをword_typeで登録する。同じ始点は上書きする。
+// 返り値: 成功0、再確保失敗-1(既存要素へのポインタは無効になり得る)。
 static int add_syntax_data(syntax *syntax,int x,int y,int word_len,syntax_type word_type){
     syntax_list_data *list = &syntax->syntax_list_data;
     int count = list->syntax_list_num;
@@ -165,8 +160,8 @@ static int add_syntax_data(syntax *syntax,int x,int y,int word_len,syntax_type w
 
 
 
-// line_lenセルのlineからwordsのword_count語を探し、表示幅view_cols内を分類word_typeでsyntaxへ追加する。
-// yは画面相対行。返り値: 成功0、追加失敗-1。失敗前に追加した情報は残る。
+// lineからwordsを探し、表示幅view_cols内をword_typeで登録する。
+// 返り値: 成功0、追加失敗-1。
 static int scan_syntax_words(syntax *syntax,const wint_t *line,int line_len,int view_cols,
                             int y,const wchar_t *const words[],size_t word_count,
                                 syntax_type word_type){
@@ -184,8 +179,8 @@ static int scan_syntax_words(syntax *syntax,const wint_t *line,int line_len,int 
     return 0;
 }
 
-// ncurses初期化後、未確保のsyntaxに画面セル数分の配列を確保し、件数を0にする。langは保持する。
-// 返り値: 成功0、NULL・画面寸法不正・確保失敗-1。配列は呼び出し側でfreeし、確保済み状態では再実行しない。
+// 画面セル数分の配列を確保して件数を0にする(langは保持)。ncurses初期化後に呼ぶ。
+// 返り値: 成功0、失敗-1。配列は呼び出し側でfreeする。
 int init_syntax(syntax *syntax){
     if(syntax == NULL)return -1;
     int x;
@@ -200,8 +195,8 @@ int init_syntax(syntax *syntax){
     return 0;
 }
 
-// syntaxへlangを保存し、行コメント記号をC/CPP/TSでは//、PYでは#にする。UNKNOWNは記号を保持する。
-// 返り値: 成功0、syntaxがNULLまたは言語不正なら-1。既存の解析結果は更新しない。
+// langを保存し、行コメント記号をC/CPP/TSでは//、PYでは#にする。
+// 返り値: 成功0、NULLか言語不正なら-1。
 int set_syntax_language(language lang,syntax *syntax){
     if(syntax == NULL)return -1;
     switch(lang){
@@ -224,16 +219,16 @@ int set_syntax_language(language lang,syntax *syntax){
 
 
 
-// stateの表示範囲を解析し、初期化済みsyntaxの着色情報を再構築する。複数行コメントの状態は追跡しない。
-// 返り値: 登録件数、不正な状態・追加失敗は-1。途中失敗では部分結果が残り、再確保で要素ポインタが無効になり得る。
+// 表示範囲を解析して着色情報を作り直す(複数行コメントは追跡しない)。
+// 返り値: 登録件数、失敗-1(途中までの結果は残る)。
 int set_syntax_data(syntax *syntax,struct editor_state *state){
     if(syntax == NULL || state == NULL)return -1;
 
     syntax->syntax_list_data.syntax_list_num = 0;
     if(syntax->syntax_list_data.syntax_data == NULL)return -1;
 
-    // 色は画面に見えている行だけ計算する(hは画面相対、ファイル行はscr_start_numからのオフセット)。
-    // 同じ始点は後のscanが上書きするため、literal・コメント等の優先したい種別を後ろに置く。
+    // 見えている行だけ計算する。同じ始点は後のscanが上書きするので、
+    // 優先したい種別(literal・コメント等)を後ろに置く。
     for(int h = 0;h < state->write_area.h;h++){
         int now_file_line_num = state->scr.scr_start_num + h;
         if(now_file_line_num < 0 || now_file_line_num >= editor_line_limit(state))break;
@@ -265,13 +260,13 @@ int set_syntax_data(syntax *syntax,struct editor_state *state){
     return syntax->syntax_list_data.syntax_list_num;
 }
 
-// syntaxの確保済み構文情報から画面相対行lineの旧情報を削除し、その行だけ再解析する。
-// 返り値: 全登録件数、状態・対象行不正や追加失敗は-1。他行の情報は保持し、途中失敗は巻き戻さない。
+// 画面相対行lineの旧情報を削除し、その行だけ再解析する。
+// 返り値: 全登録件数、失敗-1。
 int update_line_syntax_data(syntax *syntax,struct editor_state *state,int line){
     if(syntax == NULL || state == NULL)return -1;
     if(syntax->syntax_list_data.syntax_data == NULL)return -1;
 
-    // 1行編集のたびに全画面を再解析しないよう、対象行の旧データだけを詰め直して再計算する。
+    // 編集のたびに全画面を再解析しないよう、対象行だけ詰め直して再計算する。
     int h = line;
     int now_file_line_num = state->scr.scr_start_num + h;
     if(now_file_line_num < 0 || now_file_line_num >= editor_line_limit(state))return -1;
@@ -305,8 +300,7 @@ int update_line_syntax_data(syntax *syntax,struct editor_state *state,int line){
 
 
 
-// 行lineからsize行分の範囲に入る構文色の領域を、画面上の表示範囲に収めて描画する。
-// 表示領域外や幅0以下の領域は読み飛ばす。
+// line行からsize行分の構文色を、表示範囲に収めて描く。
 void set_syntax_color_line(syntax *syntax,struct editor_state *state,uint16_t line,uint16_t size){
 
     for(int i = 0;i < syntax->syntax_list_data.syntax_list_num;i++){
@@ -345,14 +339,13 @@ void set_syntax_color_line(syntax *syntax,struct editor_state *state,uint16_t li
 
 }
 
-// 画面座標(x,y)からwidthセルへ色ペアcolorを適用し、ACS罫線の属性は保持する。
-// 返り値: なし。ncurses初期化済みで有効な画面範囲を渡す。描画失敗は通知しない。
+// (x,y)からwidthセルへ色ペアcolorを適用する。ACS罫線の属性は保つ。
 static void color_text_cells(struct editor_state *state,int y,int x,int width,short color){
     int start = -1;
     for(int i = 0;i < width;i++){
 
-        // 補完ウィンドウ上のセルは補完側の色を使うため、本文の構文色で上書きしない。
-        // start--は、ここで打ち切る時点でstartが未設定(-1)でも末尾の着色が走らないようにするため。
+        // 補完ウィンドウ上のセルは補完側の色を使うので上書きしない。
+        // start--は、startが未設定(-1)のとき末尾の着色を走らせないため。
         if(state->settings_data.auto_complete_settings_data.auto_complete_enabled &&
             state->edit_input_complete_data.show){
             struct box complete_box = complete_box_screen(state);
@@ -378,8 +371,8 @@ static void color_text_cells(struct editor_state *state,int y,int x,int width,sh
     }
 }
 
-// stateの本文領域を通常色に戻し、借用したsyntaxの可視範囲へ構文色を適用する。
-// 返り値: stateがNULLなら-1、それ以外0。stateは必須で、配列の所有権は移動せず描画失敗は通知しない。
+// 本文領域を通常色に戻し、syntaxの可視範囲へ構文色を適用する。
+// 返り値: stateがNULLなら-1、それ以外0。
 int apply_syntax_color(struct editor_state *state,syntax syntax){
     if(state == NULL)return -1;
 
@@ -411,8 +404,8 @@ int apply_syntax_color(struct editor_state *state,syntax syntax){
 }
 
 
-// line_st_ptrのline_lenセルを調べ、括弧が続く識別子をsyntaxへ追加する。view_colsは表示幅、hは画面相対行。
-// mthodは通常関数の分類、メンバーはmember_method。返り値: 成功0、追加失敗-1（追加済み情報は残る）。
+// 括弧が続く識別子をメソッド(.や->の後はmember_method)として登録する。
+// 返り値: 成功0、追加失敗-1。
 int scan_syntax_method(syntax *syntax,wint_t *line_st_ptr,
     int line_len,int view_cols,int h,syntax_type mthod){
 
@@ -450,8 +443,8 @@ int scan_syntax_method(syntax *syntax,wint_t *line_st_ptr,
     return 0;
 }
 
-// line_st_ptrのline_lenセルから行コメント記号を探し、h行の開始位置からview_colsまでを分類commentでsyntaxへ登録する。
-// 返り値: 対象なし・成功0、追加失敗-1。syntaxは初期化済みとし、文字列内の記号も検出する。
+// 行コメント記号からview_colsまでをcommentとして登録する(文字列内の記号も検出する)。
+// 返り値: 成功0、追加失敗-1。
 int scan_syntax_comment(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type comment){
 
@@ -478,8 +471,7 @@ int scan_syntax_comment(syntax *syntax,wint_t *line_st_ptr,
 }
 
 
-// line_st_ptrの型名に続く識別子をsyntaxへ分類commentで追加する。line_len/view_colsはセル数、hは画面相対行。
-// 関数形式は除外する。返り値: 成功0、追加失敗-1（追加済み情報は残る）。syntaxは初期化済みとする。
+// 型名に続く識別子を登録する(関数形式は除く)。返り値: 成功0、追加失敗-1。
 int scan_syntax_variable(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type comment){
     int limit = line_len < view_cols ? line_len : view_cols;
@@ -511,8 +503,8 @@ int scan_syntax_variable(syntax *syntax,wint_t *line_st_ptr,
     return 0;
 }
 
-// syntaxの全着色範囲の行座標へyを加算する。正で下、負で上へ動かす。
-// 返り値: 成功0、syntaxがNULLなら-1。画面外へ出た要素も保持する。
+// 全着色範囲の行座標にyを加える(正で下)。画面外へ出た要素も残す。
+// 返り値: 成功0、NULLなら-1。
 int move_syntax_pos_data(syntax *syntax,int y){
     if(syntax == NULL)return -1;
     syntax_list_data *syntax_list = &syntax->syntax_list_data;
@@ -522,8 +514,8 @@ int move_syntax_pos_data(syntax *syntax,int y){
     return 0;
 }
 
-// syntax_data_ptrの借用ポインタを内部一覧へ登録する。登録中は呼び出し側で参照先を有効に保つ。
-// 返り値: 成功0、NULL・一覧の確保失敗-1。現実装には登録解除や一覧の解放処理がない。
+// syntax_data_ptrを内部一覧へ借用で登録する。登録解除・解放の処理は無い。
+// 返り値: 成功0、失敗-1。
 int add_garbage_collection(syntax_data *syntax_data_ptr){
     if(syntax_data_ptr == NULL)return -1;
     if(syntax_data_collection == NULL){
@@ -544,8 +536,8 @@ int add_garbage_collection(syntax_data *syntax_data_ptr){
     return 0;
 }
 
-// syntax_ptrの全着色範囲へy行を加算し、表示行数view_rowsの外へ出た情報を削除する。
-// 返り値: 成功0、syntax_ptrがNULLまたはview_rowsが0以下なら-1。配列の容量は保持する。
+// 全着色範囲にy行を加え、view_rowsの外へ出た情報を削除する。
+// 返り値: 成功0、NULLかview_rowsが0以下なら-1。
 int scroll_syntax_pos_data(syntax *syntax_ptr,int y,int view_rows){
     if(syntax_ptr == NULL || view_rows <= 0)return -1;
     if(move_syntax_pos_data(syntax_ptr,y) < 0)return -1;
@@ -563,8 +555,7 @@ int scroll_syntax_pos_data(syntax *syntax_ptr,int y,int view_rows){
     return 0;
 }
 
-// line_st_ptrの行頭#includeに続くヘッダー名を囲み文字ごとsyntaxへ分類str_typeで追加する。
-// line_len/view_colsはセル数、hは画面相対行。返り値: 対象なし・成功0、追加失敗-1。syntaxは初期化済み。
+// 行頭#includeのヘッダー名を囲み文字ごと登録する。返り値: 成功0、追加失敗-1。
 int scan_syntax_header_name(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type str_type){
     const wchar_t *const words[] = {
@@ -597,8 +588,8 @@ int scan_syntax_header_name(syntax *syntax,wint_t *line_st_ptr,
     return add_syntax_data(syntax,start_x,h,end_x - start_x + 1,str_type);
 }
 
-// line_st_ptrの引用符で閉じたリテラルをsyntaxへ追加する。line_len/view_colsはセル数、hは画面相対行。
-// 文字列はliteral_type、文字はcharacter_literal。返り値: 成功0、追加失敗-1。未閉鎖は登録せず、syntaxは初期化済み。
+// 閉じたリテラルを登録する(文字列はliteral_type、文字はcharacter_literal)。
+// 返り値: 成功0、追加失敗-1。
 int scan_syntax_literal(syntax *syntax,wint_t *line_st_ptr,
         int line_len,int view_cols,int h,syntax_type literal_type){
     int limit = line_len < view_cols ? line_len : view_cols;

@@ -11,8 +11,8 @@
 static void draw_explanation_str(const char *str,struct box box);
 settings_items_data *get_now_select_settings_item(settings_screen_data *screen_data);
 
-// stateの設定画面でchとget_wch結果input_resultを処理し、選択移動・値入力・Tabでの復帰を行う。
-// 返り値: 入力モード外のqはfalse、それ以外true。入力値の確定は入力モードを閉じるだけで、設定本体へは反映しない。
+// 設定画面の入力(選択移動・値入力・Tabでの復帰)を処理する。確定値は設定本体へ反映しない。
+// 返り値: 入力モード外のqはfalse、それ以外true。
 bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_result){
     settings_screen_data *screen_data = &state->settings_screen_data;
 
@@ -75,8 +75,7 @@ bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input
     return true;
 }
 
-// 設定画面の選択行をdelta分だけ動かす。項目の範囲外へは出さず、端ではそのまま止める。
-// 引数: settings_screen_data=選択行と項目数を持つ設定画面データ、delta=移動量。 返り値: なし。
+// 選択行をdeltaだけ動かす。端ではそのまま止める。
 void move_settings_select_line(settings_screen_data *settings_screen_data,int delta){
     if(settings_screen_data == NULL)return;
 
@@ -90,8 +89,8 @@ void move_settings_select_line(settings_screen_data *settings_screen_data,int de
 }
 
 
-// 設定項目配列を必要に応じて拡張し、末尾へ1項目追加する。
-// 引数: settings_screen_data=追加先、item_data=値コピーする項目。 返り値: 成功時0、malloc()またはrealloc()失敗時-1。 所有権: item_data内の文字列ポインタは複製せず、成功後はsettings_screen_dataが保持する。
+// 項目配列の末尾へitem_dataを値コピーで追加する(文字列は複製せず所有権を移す)。
+// 返り値: 成功0、確保失敗-1。
 int add_settings_screen_item(settings_screen_data *settings_screen_data,settings_items_data item_data){
     if(settings_screen_data->item_data == NULL){
         settings_screen_data->settings_item_data_allocate_num = 16; 
@@ -117,14 +116,12 @@ int add_settings_screen_item(settings_screen_data *settings_screen_data,settings
     return 0;
 }
 
-// 現在選択中の設定項目を返す。
-// 引数: screen_data=項目配列と選択位置を持つ設定画面データ。 返り値: 選択項目への借用ポインタ。引数や選択位置が不正な場合の動作は未定義。
+// 選択中の設定項目への借用ポインタを返す。選択位置が不正なときの動作は未定義。
 settings_items_data *get_now_select_settings_item(settings_screen_data *screen_data){
     return &screen_data->item_data[screen_data->select_line];
 }
 
-// NUL終端の項目名nameを最大255ワイド文字へ変換し、その部分の表示セル数を返す。
-// 返り値: 表示幅、NULL・変換失敗・幅を求められない場合は-1。文字変換は現在のロケールに従う。
+// 項目名nameの表示セル数を返す(最大255文字まで)。失敗なら-1。
 static int settings_item_name_width(const char *name){
     if(name == NULL)return -1;
 
@@ -137,8 +134,7 @@ static int settings_item_name_width(const char *name){
     return (width < 0) ? -1 : width;
 }
 
-// 設定画面のbox上辺中央へタイトルを重ねる。draw_boxの後に呼ぶ。
-// 返り値: なし。タイトルと左右余白が枠幅に収まらなければ描画しない。
+// 枠の上辺中央へタイトルを重ねる(draw_boxの後に呼ぶ)。収まらなければ描かない。
 static void draw_settings_title(struct box box){
     const char *title = " Settings ";
     int title_len = (int)strlen(title);
@@ -151,8 +147,8 @@ static void draw_settings_title(struct box box){
     attroff(accent_attr);
 }
 
-// stateの項目名の表示幅・項目数・画面寸法から、中央寄せした設定画面の枠を決める。
-// 返り値: なし。高さに収まらない項目は複数列に配置する幅を確保し、実際の描画は行わない。
+// 項目名の幅・項目数・画面寸法から、中央寄せした設定画面の枠を決める(描画はしない)。
+// 高さに収まらない項目は複数列に配置する。
 void set_settings_screen_box(struct editor_state *state){
     if(state == NULL)return;
     settings_screen_data *st_scr_data = &state->settings_screen_data;
@@ -196,8 +192,7 @@ void set_settings_screen_box(struct editor_state *state){
     st_scr_data->box.h = box_h;
 }
 
-// stateの設定項目を枠内に複数列で描き、項目名とキーを左右へ揃えて選択項目を強調する。
-// 返り値: なし。stateには設定画面の枠・項目配列・描画先が必要で、枠とタイトルも描画する。
+// 設定項目を枠内に複数列で描き、項目名とキーを左右に揃えて選択項目を強調する。
 void draw_settings_screen(struct editor_state *state){
     settings_screen_data st_scr_data = state->settings_screen_data;
 
@@ -275,8 +270,7 @@ void draw_settings_screen(struct editor_state *state){
     }
 }
 
-// 選択項目の型名と入力中の値を設定画面上部へ描画する。
-// 引数: state=設定画面状態と描画先を持つエディタ状態。 返り値: 成功時0、入力枠を配置できない場合は-1。
+// 選択項目の型名と入力中の値を設定画面上部へ描く。返り値: 成功0、配置できなければ-1。
 int draw_settings_search_box(struct editor_state *state){
 
     settings_screen_data st_scr_data = state->settings_screen_data;
@@ -328,8 +322,7 @@ int draw_settings_search_box(struct editor_state *state){
     return 0;
 }
 
-// 選択中設定項目の説明枠を設定画面の右側へ描画する。
-// 引数: ctx=設定項目・画面寸法・描画先を持つ入力context。 返り値: なし。必要な幅または説明文が無い場合は描画しない。
+// 選択中の項目の説明枠を設定画面の右側へ描く。幅か説明文が無ければ描かない。
 void draw_settings_explanation_box(struct editor_input_context *ctx){
     struct editor_state *state = ctx->state;
     settings_screen_data st_scr_data = state->settings_screen_data;
@@ -357,8 +350,7 @@ void draw_settings_explanation_box(struct editor_input_context *ctx){
     if(explanation_str_len <= 0)return;
     //説明ウィンドウの座標から画面下までのセル数
     int explanation_box_max_h = (y - st_scr_data.box.pos.y);
-    // 説明枠の最小幅で説明文を折り返した場合の必要行数。これを満たす最小の枠サイズを下で探す。
-    //説明ウィンドウの横幅に説明文を入れきれるかの計算
+    // 最小幅で説明文を折り返したときの必要行数。これを満たす最小の枠を下で探す。
     int explanation_str_h = (explanation_str_len/(SETTINGS_EXPLATAION_BOX_MIN_W_ - 2)) + 1;
     
     int area_w = 0;
@@ -384,8 +376,7 @@ void draw_settings_explanation_box(struct editor_input_context *ctx){
     if(is_cur_showed)my_cur_set(state,true);
 }
 
-// 説明文をboxの内側幅で分割し、上から順に描画する。空文字列なら何も描画しない。
-// 引数: str=描画するNUL終端文字列、box=枠線を含む描画領域。返り値: なし。
+// 説明文をboxの内側幅で分割し、上から順に描く。
 static void draw_explanation_str(const char *str,struct box box){
     if(str == NULL || box.w <= 2 || box.h <= 0){
         return;

@@ -7,8 +7,7 @@
 FILE *key_log_file = NULL;
 
 
-// stateのキー履歴へ文字ch・get_wch結果result・入力時のscreen_stateを追加する。履歴は設定上限で打ち止めにする。
-// 返り値: 追加0。上限(key_log_buffer_size)到達、または確保・再確保の失敗は-1。
+// キー履歴へch・get_wchの結果・画面状態を追加する。返り値: 成功0、上限到達か確保失敗なら-1。
 int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_state){
     if(state->key_board_data.key_log_data.key_count >= 
             state->settings_data.key_log_settings.key_log_buffer_size){
@@ -59,8 +58,8 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
 }
 
 
-// 記録済みのキー履歴を全画面分まとめて返す。nへ件数を書き、空ならNULLで*nは0。
-// 履歴配列はstateが所有する。KL_add()の再確保で無効になるため、取得後すぐに使う。
+// 記録済みのキー履歴を返し、*nへ件数を書く(空ならNULL)。
+// 配列はstateが所有し、KL_add()の再確保で無効になる。
 const key_data *KL_GetLog(struct editor_state *state,size_t *n){
     *n = state->key_board_data.key_log_data.key_count;
     if(*n == 0){
@@ -71,8 +70,7 @@ const key_data *KL_GetLog(struct editor_state *state,size_t *n){
 
 
 
-// キー履歴の出力先ファイルを追記モードで開く。relative_pathはmy_txt_editor/直下からの相対パス。既に開いていれば何もしない。
-// 返り値: 成功0、開けなかった場合-1(error_logへ記録する)。
+// キー履歴の出力先ファイルを追記モードで開く(開いていれば何もしない)。返り値: 成功0、失敗-1。
 int KL_open_key_log_file(const char *relative_path){
     if(key_log_file == NULL){
         char path[PATH_MAX];
@@ -89,8 +87,7 @@ int KL_open_key_log_file(const char *relative_path){
     return 0;
 }
 
-// stateが持つキー入力ログの先頭ポインタと件数を取得する。
-// 返り値: 成功時0、引数がNULLなら-1。取得したログの所有権はstateにあり、解放しない。
+// キー入力ログの先頭と件数を返す(stateが所有)。返り値: 成功0、NULLなら-1。
 int KL_get_key_data_log(struct editor_state *state,key_data **key,size_t *n){
     if(state == NULL || key == NULL || n == NULL){
         return -1;

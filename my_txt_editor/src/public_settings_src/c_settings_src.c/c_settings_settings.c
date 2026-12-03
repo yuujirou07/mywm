@@ -29,8 +29,7 @@ static MY_TXT_EDITOR_RESULT load_settings_src_file(const MY_TXT_EDITOR_API *api,
 
 static int is_user_event_key(wchar_t chr);
 
-// apiへ借用したctxと、保存・キーマップ登録用の関数ポインタを接続する。
-// 返り値: なし。apiとctxは非NULLで、API利用中はctxを有効に保つ。
+// apiへctxと各API関数ポインタを接続する。API利用中はctxを有効に保つこと。
 void connect_api_mem_data(MY_TXT_EDITOR_API *const api,struct editor_input_context *ctx){
     api->userdata  = ctx; 
     api->save_file = api_save_file;
@@ -46,8 +45,8 @@ void connect_api_mem_data(MY_TXT_EDITOR_API *const api,struct editor_input_conte
     return;
 }
 
-// userdataをeditor_input_contextとして扱い、そのstateの本文を保存する。
-// 返り値: 成功API_OK、userdata NULLはAPI_ERR_NULL、編集画面以外はAPI_ERR_WRONG_MODE。保存結果の画面遷移はsave_fileに従う。
+// userdata(ctx)のstateの本文を保存する。
+// 返り値: 成功API_OK、NULLはAPI_ERR_NULL、編集画面以外はAPI_ERR_WRONG_MODE。
 static MY_TXT_EDITOR_RESULT api_save_file(void *userdata){
     struct editor_input_context *tmp_ctx = userdata;
     if(tmp_ctx == NULL){
@@ -63,8 +62,8 @@ static MY_TXT_EDITOR_RESULT api_save_file(void *userdata){
 
 
 
-// userdataのctxへkey1・key2の組とmode(有効にする画面)・actionを登録する。キーマップ配列は事前に確保しておく。
-// 返り値: 成功API_OK、userdata・action NULLはAPI_ERR_NULL、上限到達・再確保失敗はログを残してAPI_ERR_NO_MEMORY(追加しない)。
+// key1→key2の組とmode・actionをuserdataのctxへ登録する。
+// 返り値: 成功API_OK、NULLはAPI_ERR_NULL、上限到達・確保失敗はAPI_ERR_NO_MEMORY。
 static MY_TXT_EDITOR_RESULT api_key_mapping(void *userdata,wchar_t key1,wchar_t key2,MY_TXT_EDITOR_SCREEN_MODE mode,EDITOR_ACTION action){
     struct editor_input_context *ctx = (struct editor_input_context *)userdata;
     if(ctx == NULL || action == NULL){
@@ -84,8 +83,8 @@ static MY_TXT_EDITOR_RESULT api_key_mapping(void *userdata,wchar_t key1,wchar_t 
 }
 
 
-// apiへctxを接続し、editor_settings/so_file/settings_.soからST_INITを呼んで設定を登録する。
-// 返り値: なし。読込失敗は登録せず戻り、成功したハンドルはctxが保持して終了時にdlcloseする。
+// apiへctxを接続し、settings_.soのST_INITを呼んで設定を登録する。
+// 成功したハンドルはctxが保持し、終了時にdlcloseする。
 void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context *ctx){
     connect_api_mem_data(api,ctx);
    
@@ -168,8 +167,7 @@ void init_settings_src(MY_TXT_EDITOR_API *const api,struct editor_input_context 
     return;
 }
 
-// ctxの登録一覧でchrの2文字と一致する全項目を探し、それぞれの処理へapiを渡して実行する。
-// 返り値: なし。chrは2要素以上で、登録関数・ctx・apiは有効であること。不一致は何もしない。
+// chrの2文字と一致する登録項目をすべて探し、それぞれの処理へapiを渡して実行する。
 void check_key_maps_entry(struct editor_input_context *ctx,wchar_t chr[2],MY_TXT_EDITOR_API *api){
     if(api == NULL || ctx == NULL)return;
 
@@ -194,8 +192,8 @@ void check_key_maps_entry(struct editor_input_context *ctx,wchar_t chr[2],MY_TXT
     return;
 }
 
-// userdataのctxへ、入力文字chrとmode(有効にする画面)・actionの入力イベントを登録する。
-// 返り値: 成功API_OK、userdata・action NULLはAPI_ERR_NULL、再確保失敗はAPI_ERR_NO_MEMORY。
+// 入力文字chrとmode・actionの入力イベントをuserdataのctxへ登録する。
+// 返り値: 成功API_OK、NULLはAPI_ERR_NULL、確保失敗はAPI_ERR_NO_MEMORY。
 
 static MY_TXT_EDITOR_RESULT add_key_input_event_handle(void *userdata,wchar_t chr,MY_TXT_EDITOR_SCREEN_MODE mode,EDITOR_ACTION action){
     if(userdata== NULL || action == NULL){
@@ -211,8 +209,7 @@ static MY_TXT_EDITOR_RESULT add_key_input_event_handle(void *userdata,wchar_t ch
     return API_OK;
 }
 
-// ctxが持つキー入力イベント登録用の配列を解放する。
-// 返り値: 成功時0、ctxがNULLなら-1。
+// キー入力イベント登録用の配列を解放する。返り値: 成功0、NULLなら-1。
 int destroy_key_input_event_handle(struct editor_input_context *ctx){
     if(ctx == NULL){
         return -1;
@@ -223,8 +220,8 @@ int destroy_key_input_event_handle(struct editor_input_context *ctx){
 }
 
 
-// add_dl_pathで登録したパスのうち、まだハンドルを持たない次の添字をdlopenし、計算したパスをcurrent_pathへ書き戻す。
-// 返り値: 読込ハンドル、未登録・パス不正・読込失敗はNULL。*current_pathの所有権は呼び出し側にある。
+// 登録パスのうち未読込の次の1つをdlopenし、使ったパスを*current_pathへ返す。
+// 返り値: ハンドル、失敗NULL。*current_pathは呼び出し側が所有する。
 static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,char **current_path){
     if(ctx == NULL || current_path == NULL){
         error_log_("argument error");
@@ -290,8 +287,8 @@ static void *load_current_settings_obj_c_file(struct editor_input_context *ctx,c
 
 
 
-// ctxのキーマップ件数を参照するが、現実装ではイベント処理を行わない。
-// 返り値: 常に0。ctxは非NULLとする。
+// キーログの直近入力から、ユーザー設定のショートカットと入力イベントを確認する。
+// 返り値: 成功0、ctxがNULLなら-1。
 int check_user_settings_event(struct editor_input_context *ctx){
     if(ctx == NULL){
         wrp_stderr_puts_("argument error");
@@ -328,16 +325,15 @@ int check_user_settings_event(struct editor_input_context *ctx){
 }
 
 
-// key_map_ptrの先頭キーを0へ書き換える。現実装では登録アクションを呼ばない。
-// 返り値: 常に0。key_map_ptrは非NULLとする。
+// key_map_ptrの先頭キーを0にする(登録アクションは呼ばない)。返り値: 常に0。
 int call_user_key_mapping_event(key_map_data *key_map_ptr){
     *key_map_ptr->ch = 0;
     return 0;
 }
 
 
-// dl_pathをeditor_settings/直下からの相対パスとして絶対パス化し、ctxの読込パス配列へ追加する(満杯なら2倍に広げる)。
-// 返り値: 成功0、引数不正・確保失敗・基準パス取得失敗は-1。追加した文字列はctxが所有し、destroy_dl_path()が解放する。
+// dl_pathを絶対パス化して読込パス配列へ追加する(満杯なら2倍に広げる)。
+// 返り値: 成功0、失敗-1。追加した文字列はdestroy_dl_path()が解放する。
 int add_dl_path(struct editor_input_context *ctx,char *dl_path){
     if(ctx == NULL || dl_path == NULL){
         wrp_stderr_puts_("argument error");
@@ -366,8 +362,7 @@ int add_dl_path(struct editor_input_context *ctx,char *dl_path){
     }
 
 
-    //絶対パス判定
-    //先頭が'/'なら絶対パスとして扱う
+    // 先頭が'/'なら絶対パスとして扱う
     if(dl_path[0] == '/'){
         if(access(dl_path,F_OK | R_OK) != 0){
             return -1;
@@ -430,8 +425,7 @@ int add_dl_path(struct editor_input_context *ctx,char *dl_path){
     return 0;
 }
 
-// add_dl_pathで保持したパス文字列と、それを指す配列を開放し、空の状態へ戻す。
-// 返り値: 成功0、ctxがNULLなら-1。
+// add_dl_pathで保持したパスと配列を解放して空に戻す。返り値: 成功0、NULLなら-1。
 int destroy_dl_path(struct editor_input_context *ctx){
     if(ctx == NULL){
         wrp_stderr_puts_("argument error");
@@ -457,8 +451,7 @@ int destroy_dl_path(struct editor_input_context *ctx){
     return 0;
 }
 
-// 入力文字chrと現在の画面に一致する登録済みキーイベントのコールバックを実行する。
-// 返り値: 成功時0、ctxがNULLなら-1。
+// chrと現在の画面に一致する登録済みキーイベントを実行する。返り値: 成功0、NULLなら-1。
 static int check_input_handle(struct editor_input_context *ctx,wchar_t chr){
     if(ctx == NULL){
         error_log_("argument error");
@@ -477,7 +470,7 @@ static int check_input_handle(struct editor_input_context *ctx,wchar_t chr){
     return 0;
 }
 
-// 現在の画面モードを*modeへ書く。返り値: 成功API_OK、NULL引数はAPI_ERR_NULL(modeが有効なら*modeはUNKNOWN_MODE)。
+// 現在の画面モードを*modeへ書く。返り値: 成功API_OK、NULLならAPI_ERR_NULL。
 MY_TXT_EDITOR_RESULT get_editor_screen_mode(const MY_TXT_EDITOR_API *api,MY_TXT_EDITOR_SCREEN_MODE *mode){
     if(mode == NULL){
         return API_ERR_NULL;
@@ -495,8 +488,8 @@ MY_TXT_EDITOR_RESULT get_editor_screen_mode(const MY_TXT_EDITOR_API *api,MY_TXT_
 }
 
 
-// 公開API: 編集画面でテキストカーソルを指定行へ移動する。
-// 返り値: 成功時API_OK、引数不正はAPI_ERR_INVALID_ARG、編集画面以外はAPI_ERR_WRONG_MODE。
+// 公開API: 編集画面でテキストカーソルを指定行へ移す。
+// 返り値: 成功API_OK、引数不正API_ERR_INVALID_ARG、編集画面以外API_ERR_WRONG_MODE。
 static MY_TXT_EDITOR_RESULT set_text_cursor_row(const MY_TXT_EDITOR_API *api,int row){
     if(api == NULL || row < 0){
         return API_ERR_INVALID_ARG;
@@ -523,8 +516,7 @@ static MY_TXT_EDITOR_RESULT set_text_cursor_row(const MY_TXT_EDITOR_API *api,int
 }
 
 
-// chrがユーザーがショートカット/入力イベントに指定できるキーかを判定する。現状は英数字(iswalnum)のみ許可する。
-// 引数: chr=判定するキー文字。 返り値: 指定できる(英数字)なら0、できないなら-1。
+// chrがユーザー設定で指定できるキー(英数字)なら0、それ以外は-1を返す。
 static int is_user_event_key(wchar_t chr){
     if(iswalnum(chr)){
         return 0;
@@ -533,8 +525,8 @@ static int is_user_event_key(wchar_t chr){
 }
 
 
-// ユーザー設定用API。編集画面のカーソル位置へ文字chrを1文字入力する(キー判定やショートカットは通さない)。
-// 返り値: 成功API_OK、api・ctx・state NULLまたは編集画面以外はAPI_ERR_INVALID_ARG。
+// 公開API: 編集画面のカーソル位置へchrを1文字入力する(ショートカットは通さない)。
+// 返り値: 成功API_OK、失敗API_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT input_char(const MY_TXT_EDITOR_API *api,wchar_t chr){
     if(api == NULL){
         return API_ERR_INVALID_ARG;
@@ -555,8 +547,8 @@ static MY_TXT_EDITOR_RESULT input_char(const MY_TXT_EDITOR_API *api,wchar_t chr)
     return API_OK;
 }
 
-// ユーザー設定用API。現在のカーソル行の桁位置をcolへ移動する。行のセル数を超える場合は行末に丸める。
-// 返り値: 成功API_OK、api NULL・colが負・ctx/state NULL・現在行が空(セル数0以下)はAPI_ERR_INVALID_ARG。
+// 公開API: カーソル行の桁をcolへ移す(行のセル数を超えたら行末に丸める)。
+// 返り値: 成功API_OK、失敗API_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT set_text_cursor_col(const MY_TXT_EDITOR_API *api,int col){
     if(api == NULL || col < 0){
         return API_ERR_INVALID_ARG;
@@ -584,8 +576,7 @@ static MY_TXT_EDITOR_RESULT set_text_cursor_col(const MY_TXT_EDITOR_API *api,int
 }
 
 
-// 公開API: 直近n件の入力を取り消す予定の関数。現在は引数検査のみで取り消しは行わない。
-// 返り値: 成功時API_OK、引数不正はAPI_ERR_INVALID_ARG。
+// 公開API: 直近n件の入力を取り消す予定(現在は引数検査のみ)。
 static MY_TXT_EDITOR_RESULT undo_text_input(const MY_TXT_EDITOR_API *api,size_t n){
     if(api == NULL || n == 0){
         return API_ERR_INVALID_ARG;
@@ -602,8 +593,8 @@ static MY_TXT_EDITOR_RESULT undo_text_input(const MY_TXT_EDITOR_API *api,size_t 
 
 
 
-// 公開API: 指定した画面モードへの切り替えを要求し、画面状態の履歴へ追加する。
-// 返り値: 成功時API_OK、引数不正やUNKNOWN_MODEはAPI_ERR_INVALID_ARG。
+// 公開API: 指定した画面モードへの切り替えを要求する。
+// 返り値: 成功API_OK、引数不正やUNKNOWN_MODEはAPI_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT request_change_edior_screen_mode(
         const MY_TXT_EDITOR_API *api,MY_TXT_EDITOR_SCREEN_MODE mode){
     if(api == NULL || mode == UNKNOWN_MODE){
@@ -625,7 +616,7 @@ static MY_TXT_EDITOR_RESULT request_change_edior_screen_mode(
 
 
 // 公開API: ワイド文字列のパスを変換し、設定プログラムの読込パスとして登録する。
-// 返り値: 成功時API_OK、変換に失敗したらAPI_ERR_INVALID_ARG。
+// 返り値: 成功API_OK、変換失敗API_ERR_INVALID_ARG。
 static MY_TXT_EDITOR_RESULT load_settings_src_file(const MY_TXT_EDITOR_API *api,const wchar_t *src_path){
 
     struct editor_input_context *ctx = api->userdata;
@@ -664,8 +655,7 @@ static MY_TXT_EDITOR_RESULT load_settings_src_file(const MY_TXT_EDITOR_API *api,
 
 
 
-// dlopenで得たハンドルをhandle_dataの配列へ追加する。配列が満杯なら拡張する。
-// 返り値: 成功時0、引数がNULLなら-1。
+// ハンドルを配列へ追加する(満杯なら拡張する)。返り値: 成功0、NULLなら-1。
 int add_dl_handle_ptr(void **dl_handle_ptr,DL_handle_data *handle_data){
     if(*dl_handle_ptr == NULL || handle_data == NULL){
         return -1;
@@ -700,8 +690,8 @@ int add_dl_handle_ptr(void **dl_handle_ptr,DL_handle_data *handle_data){
 }
 
 
-// src_pathの設定プログラムを読込パスへ登録し、成功したら設定APIを初期化する。
-// 返り値: 引数不正なら-1、それ以外は0(登録に失敗しても0を返す)。
+// src_pathを読込パスへ登録し、成功したら設定APIを初期化する。
+// 返り値: 引数不正なら-1、それ以外0(登録失敗でも0)。
 int load_first_settings_program_file(struct editor_input_context *restrict ctx){
     if(ctx == NULL){
         return -1;

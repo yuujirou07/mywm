@@ -13,8 +13,7 @@
 
 static int resolve_dir(const char **buf, size_t *buf_size);
 
-// resolve_dir()のディレクトリを基準にrelativeを連結する(DEV_MODEはプロジェクト直下、通常は設定ディレクトリ)。
-// 返り値: 成功0、buf_size不足は必要バイト数、引数不正・基準取得失敗は-1。bufは呼び出し側所有。
+// resolve_dir()の基準ディレクトリにrelativeを連結する(DEV_MODEはプロジェクト直下)。
 int editor_path_from_config_home(char *buf, size_t buf_size, const char *relative){
     if(buf == NULL || relative == NULL){
         return -1;
@@ -44,8 +43,7 @@ int editor_path_from_config_home(char *buf, size_t buf_size, const char *relativ
 
 
 
-// pathへ自分の実行ファイルのパスを書く。
-// 返り値: 成功0、s不足なら必要バイト数(終端含む・正)、失敗-1。
+// pathへ実行ファイルのパスを書く。返り値: 成功0、s不足なら必要バイト数、失敗-1。
 int get_self_path(char *path,size_t s){
     if(path == NULL || s == 0){
         return -1;
@@ -72,8 +70,7 @@ int get_self_path(char *path,size_t s){
 }
 
 
-// pathの最後の'/'の直後で文字列を切る(末尾の'/'は残す)。pathは終端済みで書き換え可能なこと。
-// 返り値: '/'があればpath、なければNULL(pathは変更しない)。
+// pathを最後の'/'の直後で切る。返り値: '/'があればpath、なければNULL。
 char *get_path_dirname(char *path){
     if(path == NULL){
         return NULL;
@@ -89,8 +86,8 @@ char *get_path_dirname(char *path){
 }
 
 
-// pathの種別を判定する。シンボリックリンクはリンク先を辿らず、PATH_TYPE_LNKとして返す。
-// 返り値: 対応する種別。pathがNULL・存在しない・lstat失敗はPATH_TYPE_ERROR、判定できない種別はPATH_TYPE_UNKOWN。
+// pathの種別を返す(シンボリックリンクは辿らずPATH_TYPE_LNK)。
+// 失敗はPATH_TYPE_ERROR、判定できない種別はPATH_TYPE_UNKOWN。
 enum path_type get_path_type(const char *path){
     if(path == NULL){
         return PATH_TYPE_ERROR;
@@ -128,8 +125,8 @@ enum path_type get_path_type(const char *path){
 
 
 #ifdef EDITOR_DEV_MODE
-// 開発用: 実行ファイル(build/main)の1つ上=プロジェクト直下のパスを返す(末尾に/は付けない)。
-// 返り値: 成功時0(*bufはstrdupした文字列で呼び出し側がfree)、取得失敗・確保失敗は-1。
+// 開発用: プロジェクト直下(build/mainの1つ上)のパスを*bufへ返す(呼び出し側がfree)。
+// 返り値: 成功0、失敗-1。
 static int resolve_dir(const char **buf, size_t *buf_size){
     char exe_path[PATH_MAX];
     ssize_t len = readlink(SELF_SIM_LINK_, exe_path, sizeof(exe_path) - 1);

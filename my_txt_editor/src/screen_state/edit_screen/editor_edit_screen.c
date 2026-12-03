@@ -9,8 +9,7 @@ static void send_lsp_did_change(struct editor_input_context *ctx);
 
 static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev);
 
-// 通常編集画面のキー入力を処理する。
-// 引数: ctx=編集画面の描画・状態更新に必要なcontext、input_result=get_wch()の結果、ch=入力文字またはKEY_*。 返り値: 入力ループを続けるならtrue、qで終了するならfalse。
+// 編集画面のキー入力を処理する。返り値: 続けるならtrue、qで終了するならfalse。
 bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
@@ -147,7 +146,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
 }
 
 // 編集バッファ全体をUTF-8化してLSPへ変更通知を送る。
-// 引数: ctx=編集状態とLSP通信状態を持つ入力context。 返り値: なし。LSP未使用・未初期化・送信準備失敗時は通知しない。 所有権: 送信成功時のUTF-8文字列はstateが保持し、失敗時はこの関数が解放する。
+// 送信成功時の文字列はstateが保持し、失敗時はここで解放する。
 static void send_lsp_did_change(struct editor_input_context *ctx){
 
 
@@ -165,8 +164,7 @@ static void send_lsp_did_change(struct editor_input_context *ctx){
         return;
     }
 
-    // 危険: 文字入力ごとに全文を確保・UTF-8化し、blockingなpipeへ同期送信する。
-    // ファイルやLSP応答が重いと入力処理そのものが長時間停止する。
+    // 危険: 入力ごとに全文をUTF-8化して同期送信するため、重いと入力が長時間止まる。
     text = editor_buffer_to_utf8(state);
     if(text == NULL){
         return;
@@ -184,16 +182,14 @@ static void send_lsp_did_change(struct editor_input_context *ctx){
 }
 
 
-// state->status_barへ画面上の矩形boxを値コピーする。
-// 返り値: 常に0。各ポインタは有効であること。範囲検査や再描画要求は行わない。
+// state->status_barへboxを値コピーする。範囲検査・再描画要求はしない。返り値: 常に0。
 int set_status_bar_size(struct editor_state *state,struct box box){
     *state->status_bar = box;
     return 0;
 }
 
 
-// NUL終端のワイド文字列strをstateのカーソル位置から1文字ずつ入力する。
-// 返り値: 空文字列なら-1、それ以外0。各文字の挿入失敗は返り値へ反映しない。
+// ワイド文字列strをカーソル位置から1文字ずつ入力する。返り値: 空文字列なら-1、それ以外0。
 int editor_input_str(struct editor_state *state,wchar_t *str){
     int str_len = wcslen(str);
     if(str_len <= 0)return -1;
@@ -203,24 +199,21 @@ int editor_input_str(struct editor_state *state,wchar_t *str){
     return 0;
 }
 
-// stateの行番号と、有効な区切り線・ステータスバーを描画する。
-// start_pos/end_posは画面座標の区切り線端点、winは下位描画関数へ渡す。返り値: なし。
+// 行番号と、有効な区切り線・ステータスバーを描く。start_pos/end_posは区切り線の端点。
 void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos start_pos,struct pos end_pos){
     draw_line_numbers(state);
     if(state->settings_data.draw_split_line){
         draw_line(start_pos,end_pos, all_draw_mode);
     }
     if(state->settings_data.show_status_bar){
-        // draw_status_bar_path()はステータスバー行を丸ごと塗り直すため、
-        // 行ステータスより先に描かないと"N/M"が消える。
+        // draw_status_bar_path()は行を丸ごと塗り直すため、行ステータスより先に描く。
         draw_status_bar_line(state,*state->status_bar);
         draw_status_bar_path(state);
         draw_line_status(state,win);
     }
 }
 
-// 読み込んだファイル内容のうち、現在画面に見える範囲を描画する。
-// 引数: state=表示開始行・書き込み領域・読み込み済み文字バッファ。 返り値: なし。
+// 読み込んだファイル内容のうち、画面に見える範囲を描く。
 void draw_file_data(struct editor_state *state){
     for(int i = 0; i < state->write_area.h; i++){
         int line = state->scr.scr_start_num + i;
@@ -228,8 +221,7 @@ void draw_file_data(struct editor_state *state){
     }
 }
 
-// 表示開始行がmoved行(正で下方向)動いた分だけ構文情報をずらし、新しく見える行を解析し直す。
-// 引数: syntax=ずらす構文情報、state=画面状態、moved=実際に動いた行数(0なら何もしない)。 返り値: なし。組み込み構文が無効なら何もしない。
+// 表示開始行がmoved行(正で下)動いた分だけ構文情報をずらし、新しく見える行を解析し直す。
 static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,int moved){
     if(!state->settings_data.built_in_syntax || moved == 0)return;
 
@@ -246,8 +238,8 @@ static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,i
     }
 }
 
-// マウスホイール1回分と、溜まっている同方向のホイール入力をまとめてスクロールする。
-// 引数: syntax/state/scroll_up(trueで上)。返り値: なし。別種の入力は押し戻して抜け、nodelayは必ず元へ戻す。
+// ホイール1回分と、溜まった同方向のホイール入力をまとめてスクロールする。
+// 別種の入力は押し戻して抜け、nodelayは必ず元へ戻す。
 static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,bool scroll_up){
     const mmask_t same_dir_ev = scroll_up
         ? (BUTTON4_PRESSED | BUTTON4_CLICKED)
@@ -256,7 +248,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     wint_t chr;
     MEVENT tmp_msev;
 
-    //スクロール入力は溜まりやすいため、一時的にノンブロッキングにして溜まった分をループで消化する
+    // 溜まったスクロール入力を、一時的にノンブロッキングにして消化する。
     nodelay(stdscr,true);
     do{
         const int before_scr_start_num = state->scr.scr_start_num;
@@ -281,8 +273,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     nodelay(stdscr,false);
 }
 
-// 編集画面でのマウスクリックを処理する。クリック位置に応じてカーソル移動などを行う。
-// 返り値: なし。
+// 編集画面でのマウスクリックを処理する(クリック位置へのカーソル移動など)。
 static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev){
     
 
@@ -311,15 +302,12 @@ static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev){
 }
 
 
-// ctxの取得済みマウスイベントでスクロール・本文クリック・ツリーへの移行を処理する。
-// 返り値: なし。ホイールは表示開始行だけ、本文クリックは論理カーソルを動かし、最後にカーソル表示可否を更新する。
+// 取得済みマウスイベントでスクロール・本文クリック・ツリーへの移行を処理する。
 void editor_screen_mouse_event(struct editor_input_context *ctx){
     MEVENT *event = &ctx->mouse_event;
     struct editor_state *state = ctx->state;
 
-    //ファイルツリー領域でのマウスイベント判定
-    //ファイルツリー内でマウスがスクロールや
-    // クリックを行えばファイルツリーにフォーカスを移す
+    // ファイルツリー内でスクロールやクリックをしたら、ツリーにフォーカスを移す。
     if(state->file_tree_data.is_show){
         if(box_contains_point(
             state->file_tree_data.ft_box,
@@ -339,7 +327,6 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
         scroll_editor_by_wheel(&ctx->syntax_data, state,(event->bstate & button4_ev) != 0);
     }
 
-    //マウスクリック処理
     if(event->bstate &
        (BUTTON1_PRESSED |
         BUTTON1_CLICKED  | 
@@ -354,8 +341,7 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
     my_cur_set(state,editor_cursor_is_visible(state));
 }
 
-// stateのカーソル左の1文字をセル幅ごと削除する。行頭では前行へ結合して結合位置へ移動する。
-// 返り値: なし。不正な行・セルや結合失敗では打ち切り、変更時は本文の再描画を要求する。
+// カーソル左の1文字をセル幅ごと削除する。行頭なら前行へ結合して結合位置へ移る。
 void handle_backspace(syntax *syntax,struct editor_state *state) {
     int line = state->cursor.file_pos.y;
     if(line < 0 || line >= editor_line_limit(state)){
@@ -400,9 +386,7 @@ void handle_backspace(syntax *syntax,struct editor_state *state) {
 
 
     } else if (line > 0) {
-        // 結合位置(=上の行の元の長さ)を結合前に控えておく。
-        // 結合後はここがカーソル位置になる。上の行が5文字・下の行が3文字なら、
-        // 8文字になった行の6文字目(桁5)へ置く。
+        // 結合後のカーソル位置として、上の行の元の長さを結合前に控える。
         int join_col = editor_line_len(state, line - 1);
 
         if(remove_line_join_str_data(state,line) < 0){
@@ -427,17 +411,15 @@ void handle_backspace(syntax *syntax,struct editor_state *state) {
     state->render_flags |= RENDER_FILE_DATA;
 }
 
-// カーソル位置で現在行を分割し、右側の文字列を下の新しい行へ移す。その後、カーソルを次の行の行頭(col=0)へ進める。
-// 引数: syntax=スクロール時にずらす構文情報、state=カーソル行と書き込み領域を持つエディタ状態。 返り値: なし。
+// カーソル位置で行を分割して右側を新しい行へ移し、カーソルを次の行頭へ進める。
 void handle_newline(syntax *syntax,struct editor_state *state) {
     int line = state->cursor.file_pos.y;
     if(line < 0 || line >= editor_line_limit(state)){
         return;
     }
 
-    // カーソルから右側を新しい行へ切り出す。行スロットの伸長もこの中で行うため、
-    // editor_line_limit()が広がる可能性がある。カーソルを動かす前に呼ぶ必要がある
-    // (分割位置は現在のカーソル桁から決まるため)。
+    // 分割位置は現在のカーソル桁で決まるため、カーソルを動かす前に呼ぶ。
+    // 行スロットの伸長も行うので、editor_line_limit()が広がる可能性がある。
     if(make_new_line_space(state, line) < 0){
         return;
     }
@@ -462,8 +444,7 @@ void handle_newline(syntax *syntax,struct editor_state *state) {
     state->render_flags |= RENDER_FILE_DATA;
 }
 
-// stateのカーソル位置へindent_range個の空白を、handle_char_inputを通して順に挿入する。
-// 引数: win=文字入力関数へ渡すウィンドウ、state=編集状態。返り値: なし。挿入できない文字があっても通知しない。
+// カーソル位置へindent_range個の空白をhandle_char_input経由で挿入する。
 void handle_tab(WINDOW *win, struct editor_state *state) {
     int line = state->cursor.file_pos.y;
     if(line < 0 || line >= editor_line_limit(state)){
@@ -475,8 +456,8 @@ void handle_tab(WINDOW *win, struct editor_state *state) {
     }
 }
 
-// stateのカーソル位置へワイド文字chを挿入し、後続セル・行長・カーソル・補完状態を更新する。winは未使用。
-// 返り値: なし。行が無効、表示幅不足、容量確保失敗なら挿入しない。全角の継続セルは0を格納する。
+// カーソル位置へchを挿入し、後続セル・行長・カーソル・補完状態を更新する。winは未使用。
+// 行が無効・表示幅不足・確保失敗なら挿入しない。全角の継続セルは0にする。
 void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     (void)win;
 
@@ -516,14 +497,9 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
         return;
     }
 
-    // 挿入後に必要となる桁数を先に確保する。行末追記なら書き込み位置+文字幅、
-    // 途中挿入なら既存の行長+文字幅まで伸びる。
+    // 挿入後に必要な桁数を先に確保する(行末なら書き込み位置+文字幅、途中なら行長+文字幅)。
     int line_len = editor_line_len(state, line);
 
-    //入力後そのセルが何セル必要かの処理。
-    //(writing_area < line_len)入力途中
-    //だと右にline_len(行の保存セル数) + char_width(今回の入力の必要なセル数)
-    //になり、その行のセル数を延長するときに使う
     int need = (writing_area < line_len) ? 
         line_len + char_width : writing_area + char_width;
         
@@ -560,8 +536,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
         state->str.line[line] += char_width;
     }
 
-    // 保存対象はdescription_line_endまでなので、それより後ろの行へ書き込んだら伸ばす。
-    // これが無いと、矢印キーで下へ移動して打った内容が丸ごと保存されない。
+    // 保存対象はdescription_line_endまでなので、それより後ろへ書いたら伸ばす。
     if(line >= state->file_data.description_line_end){
         //行カウントは0から始まるので1足す
         state->file_data.description_line_end = line + 1;
@@ -591,15 +566,13 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     state->render_flags |= RENDER_FILE_DATA;
 }
 
-// 矢印キー入力を処理し、行長を超えない位置へカーソルを移動する。画面端ではスクロールしながら表示内容を補う。
-// 引数: syntax=スクロール時にずらす構文情報、state=カーソルと表示位置を持つエディタ状態、ch=KEY_UP/DOWN/LEFT/RIGHT。 返り値: なし。
+// 矢印キーでカーソルを動かす(行長を超えない)。画面端ではスクロールする。
 void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch){
     int line_limit = state->settings_data.default_load_line_size;
     if(line_limit <= 0)return;
     
 
-    // 画面内に留まったまま動けるかどうかの判定。画面座標ではなく
-    // 「カーソル行が表示範囲のどこにいるか」で決める。
+    // 画面内で動けるかは、カーソル行が表示範囲のどこにいるかで判定する。
     int line = state->cursor.file_pos.y;
     bool can_move_up_in_view   = (line > state->scr.scr_start_num);
     bool can_move_down_in_view = (line - state->scr.scr_start_num + 1 < state->write_area.h);

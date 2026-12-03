@@ -37,8 +37,8 @@ static int lsp_write_all(int fd, const char *data, size_t len)
     return 0;
 }
 
-// fdからlenバイトをdataへ読む。短い読込みは続行し、EINTRは再試行する。
-// 返り値: 完了0、読込失敗・途中EOFは-1。成功時はdata[len]にNULを書くため、len+1バイトの領域が必要。
+// fdからlenバイトを読む(EINTRは再試行)。data[len]にNULを書くのでlen+1バイト必要。
+// 返り値: 完了0、失敗・途中EOFは-1。
 static int lsp_read_all(int fd, char *data, size_t len)
 {
     size_t read_size = 0;
@@ -60,8 +60,8 @@ static int lsp_read_all(int fd, char *data, size_t len)
     return 0;
 }
 
-// NUL終端のheaderからContent-Lengthを探し、上限32MiB以内の本文バイト数を返す。
-// 返り値: 未検出・数値変換失敗・負数・上限超過はSIZE_MAX。現実装では数値後の余分な文字を検査しない。
+// headerからContent-Length(上限32MiB)を探して返す。
+// 返り値: 未検出・変換失敗・上限超過はSIZE_MAX。
 static size_t lsp_parse_content_length(const char *header)
 {
     const char *line = header;
@@ -96,15 +96,13 @@ static size_t lsp_parse_content_length(const char *header)
     return SIZE_MAX;
 }
 
-// 1バイトのchが英数字または/・-・.・_・~なら、URIへ直接コピー可能と判定する。
-// 返り値: 直接使用可能なら非0、パーセントエンコードが必要なら0。英数字判定はロケールに従う。
+// chが英数字か/-._~ならURIへそのままコピーできるので非0を返す。
 static int lsp_is_uri_safe(unsigned char ch)
 {
     return isalnum(ch) || ch == '/' || ch == '-' || ch == '.' || ch == '_' || ch == '~';
 }
 
-// lspのpid・通信fd・初期化状態・文書情報を未接続の値にする。既存の接続は閉じない。
-// 返り値: なし。NULLは何もしない。接続済みの構造体は事前に終了処理を行う。
+// lspを未接続の値で初期化する(既存の接続は閉じない)。NULLなら何もしない。
 void lsp_process_init(struct lsp_process *lsp)
 {
     if(lsp == NULL){
@@ -123,8 +121,8 @@ void lsp_process_init(struct lsp_process *lsp)
     lsp->lsp_language_id[0] = NUL_;
 }
 
-// commandをargv（NULLならcommandだけ）でfork/execし、pidと標準入出力のパイプを未接続のlspへ保存する。
-// 返り値: 親側の接続成功0、引数・pipe・fork失敗-1。0でも子のexec成功は保証せず、終了時はlsp_close_serverを呼ぶ。
+// commandをfork/execし、pidと標準入出力のパイプをlspへ保存する。
+// 返り値: 成功0、失敗-1(子のexec成功は保証しない)。終了時はlsp_close_serverを呼ぶ。
 int lsp_start_server(struct lsp_process *lsp, const char *command, char *const argv[])
 {
     int to_server[2] = {LSP_INVALID_FD_, LSP_INVALID_FD_};
@@ -195,8 +193,7 @@ int lsp_start_server(struct lsp_process *lsp, const char *command, char *const a
     return 0;
 }
 
-// lspの通信fdを閉じ、waitpid(WNOHANG)で子を一度だけ回収確認してpidを-1にする。
-// 返り値: なし。NULLは何もしない。終了待ち・強制終了はせず、未終了の子でもpidを破棄する。
+// 通信fdを閉じ、子をWNOHANGで一度だけ回収確認してpidを-1にする。NULLなら何もしない。
 void lsp_close_server(struct lsp_process *lsp)
 {
     if(lsp == NULL){
@@ -216,15 +213,14 @@ void lsp_close_server(struct lsp_process *lsp)
         lsp->from_server_fd = LSP_INVALID_FD_;
     }
     if(lsp->pid > 0){
-        // 危険: WNOHANGで未終了だった場合も直後にpidを捨てる。
-        // 後からwait/killできず、子プロセスやゾンビを回収できなくなる可能性がある。
+        // 危険: 未終了でもpidを捨てるので、子プロセスやゾンビを回収できなくなる可能性がある。
         waitpid(lsp->pid, NULL, WNOHANG);
         lsp->pid = -1;
     }
 }
 
-// NUL終端のpathにfile://を付けてエンコードし、uri_sizeバイトのuriへ格納する。絶対パス化はしない。
-// 返り値: 成功0、引数不正・容量不足-1。容量不足ではuriを空にし、引数不正時は書き換えない。
+// pathにfile://を付けてエンコードし、uriへ書く(絶対パス化はしない)。
+// 返り値: 成功0、引数不正・容量不足-1。
 int lsp_path_to_file_uri(char *uri, size_t uri_size, const char *path)
 {
     static const char prefix[] = "file://";
@@ -268,8 +264,7 @@ int lsp_path_to_file_uri(char *uri, size_t uri_size, const char *path)
     return 0;
 }
 
-// NUL終端のjsonにContent-Lengthヘッダーを付けて、LSPの書込fdへ全バイト送信する。
-// 返り値: 成功0、NULL・ヘッダー作成・送信失敗-1。jsonの所有権は移動しない。
+// jsonにContent-Lengthヘッダーを付けてfdへ全バイト送信する。返り値: 成功0、失敗-1。
 int lsp_send(int fd, const char *json)
 {
     char header[128];
@@ -292,8 +287,8 @@ int lsp_send(int fd, const char *json)
     return lsp_write_all(fd, json, json_len);
 }
 
-// fdへ要求ID=id、エディタPID=process_id、ルートURI=root_uriのinitialize要求を送る。
-// 返り値: 成功0、引数・JSON生成・送信失敗-1。root_uriはJSON内へそのまま埋め込めるエンコード済みURIとする。
+// fdへinitialize要求を送る。root_uriはエンコード済みであること。
+// 返り値: 成功0、失敗-1。
 int lsp_send_initialize(int fd, int id, pid_t process_id, const char *root_uri)
 {
     const char *json_format =
@@ -330,8 +325,7 @@ int lsp_send_initialize(int fd, int id, pid_t process_id, const char *root_uri)
     return result;
 }
 
-// fdからContent-Length付きメッセージを1件読み、NUL終端のJSON本文を確保する。
-// 返り値: 呼び出し側がfreeする本文、受信・解析・確保失敗はNULL。blocking fdでは全本文を受け取るまで待つ。
+// fdからメッセージを1件読み、NUL終端のJSON本文を返す(呼び出し側がfree)。失敗NULL。
 char *lsp_read_message(int fd){
 
     char header[LSP_HEADER_MAX_ + 1];
@@ -339,8 +333,7 @@ char *lsp_read_message(int fd){
     size_t content_length;
     char *json;
 
-    // 危険: epollが保証するのは「1バイト以上読める」ことだけで、完全なメッセージではない。
-    // blocking fdでヘッダや本文の残りを待つため、分割受信するとUI全体が停止する。
+    // 危険: epollは完全なメッセージを保証しないため、分割受信するとUI全体が止まる。
     while(header_len < LSP_HEADER_MAX_){
         if(lsp_read_all(fd, &header[header_len], 1) == -1){
             return NULL;
@@ -374,8 +367,8 @@ char *lsp_read_message(int fd){
     return json;
 }
 
-// 受信済みのLSPメッセージ1件を種類別に振り分ける。initialize応答にはinitialized通知を返し、診断通知はエラーログへ書き出す。
-// 引数: lsp=送信先fdとinitialized状態を持つLSPプロセス、msg=NUL終端のJSON文字列。 返り値: なし。
+// 受信メッセージを種類別に処理する。initialize応答にはinitialized通知を返し、
+// 診断通知はエラーログへ書く。
 void lsp_handle_message(struct lsp_process *lsp, char *msg){
     cJSON *root;
     cJSON *jsonrpc;
@@ -427,8 +420,7 @@ void lsp_handle_message(struct lsp_process *lsp, char *msg){
     cJSON_Delete(root);
 }
 
-// LSP要求ID履歴を1始まりの連番で初期化する。
-// 引数: id_data=ID配列と現在位置を持つ送受信状態。 返り値: なし。id_dataがNULLの場合の動作は未定義。
+// 要求ID履歴を1始まりの連番で初期化する。
 void initialize_id(struct lsp_send_receve_id_data *id_data){
     int size = sizeof(id_data->used_id_history);
     int arry_size = size/sizeof(int);
@@ -438,8 +430,7 @@ void initialize_id(struct lsp_send_receve_id_data *id_data){
     id_data->id_storage_counter = 0;
 }
 
-// LSPへ通知する言語IDをプロセス状態へコピーする。
-// 引数: lsp=設定先、language=NUL終端された言語ID。 返り値: なし。languageがNULLまたは格納先より長い場合は変更しない。
+// LSPへ通知する言語IDをlspへコピーする。NULLか長すぎるなら変更しない。
 void set_lsp_use_language(struct lsp_process *lsp,char *language){
     if(language == NULL)return;
     
@@ -460,8 +451,7 @@ void set_lsp_use_language(struct lsp_process *lsp,char *language){
     return;
 }
 
-// 文書を開いたことと全文をLSPサーバへ通知する。
-// 引数: fd=書き込みfd、uri=文書URI、language_id=言語ID、text=UTF-8の全文。 返り値: 送信成功時0、引数不正・JSON生成・送信失敗時-1。
+// didOpen通知(文書URI・言語ID・全文)を送る。返り値: 成功0、失敗-1。
 int lsp_send_did_open(int fd, const char *uri,
                       const char *language_id, const char *text)
 {
@@ -498,8 +488,7 @@ int lsp_send_did_open(int fd, const char *uri,
 }
 
 
-// 文書の新しい版と全文をLSPサーバへ通知する。
-// 引数: fd=書き込みfd、uri=文書URI、version=1以上の版番号、text=UTF-8の全文。 返り値: 送信成功時0、引数不正・JSON生成・送信失敗時-1。
+// didChange通知(新しい版と全文)を送る。返り値: 成功0、失敗-1。
 int lsp_send_did_change(int fd, const char *uri, int version, const char *text)
 {
     int result = -1;
@@ -566,8 +555,8 @@ int lsp_send_did_change(int fd, const char *uri, int version, const char *text)
     return result;
 }
 
-// 要求データからLSP用JSON文字列を生成する。
-// 引数: msg_data=要求ID・method・URI・位置、msg=生成文字列の返却先。 返り値: 成功時0、引数不正またはJSON生成失敗時-1。失敗時の*msgはNULL。 所有権: 成功時の*msgは呼び出し側がfree()する。
+// 要求データからLSP用JSON文字列を*msgへ生成する(呼び出し側がfree)。
+// 返り値: 成功0、失敗-1(*msgはNULL)。
 int lsp_make_msg(lsp_send_msg_data msg_data, char **msg){
     cJSON *root;
     cJSON *params;
@@ -640,8 +629,7 @@ int lsp_make_msg(lsp_send_msg_data msg_data, char **msg){
     return 0;
 }
 
-// 現在のファイルパスとカーソル位置で補完要求を生成して送信する。
-// 引数: lsp_fd=LSPサーバへの書き込みfd、state=ファイルパスとカーソル位置。 返り値: 送信成功時0、JSON生成または送信失敗時-1。 所有権: 生成したJSON文字列は送信後にこの関数が解放する。
+// 現在のファイルとカーソル位置で補完要求を送る。返り値: 成功0、失敗-1。
 int lsp_send_completion(int lsp_fd,struct editor_state *state){
     lsp_send_msg_data msg_data = {0};
     msg_data.id = 3;

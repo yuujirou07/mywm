@@ -7,8 +7,8 @@
 #include "editor_types.h"
 
 
-// stateの設定値で補完状態を初期化し、候補ポインタ配列と各文字列領域をstateへ確保する。
-// 返り値: 成功0、確保失敗-1。途中失敗でも確保済み領域は残り、成功後の領域はstate側で解放する。
+// 設定値で補完状態を初期化し、候補ポインタ配列と文字列領域を確保する。
+// 返り値: 成功0、失敗-1(確保済み領域は残る)。
 int init_edit_complete_data(struct editor_state *state){
     edit_input_complete_data *tmp_comp_data =
         &state->edit_input_complete_data;
@@ -49,15 +49,13 @@ int init_edit_complete_data(struct editor_state *state){
     return 0;
 }
 
-// 補完対象言語を更新し、入力途中の候補文字列を空にする。
-// 引数: state=補完状態を持つエディタ状態、lang=新しい補完対象言語。 返り値: 候補文字列の初期化結果。現実装では0。
+// 補完対象言語を更新し、入力途中の候補文字列を空にする。返り値: 0。
 int change_edit_complete_lang(struct editor_state *state,language lang){
     state->edit_input_complete_data.lang = lang;
     return init_edit_comt_candidacy_part_data(state);
 }
 
-// stateの補完入力文字列へワイド文字chを追加し、文字数とNUL終端を更新する。
-// 返り値: 追加0、既存文字列長が上限以上なら-1。文字数と実長を一致させ、文字と終端の2要素分の空きが必要。
+// 補完入力文字列へchを追加する。返り値: 成功0、上限以上なら-1。
 int set_edit_comp_candidacy_part_data(struct editor_state *state,wint_t ch){
     if(COMPLETE_WORLD_CANDIDACY_PART_DATA_MAX_LEN_ <=
         (int)wcslen(state->edit_input_complete_data.
@@ -82,8 +80,7 @@ int set_edit_comp_candidacy_part_data(struct editor_state *state,wint_t ch){
             comp_w_cand_part_d_count++;
     return 0;
 }
-// stateの補完入力文字列の末尾1文字を削除し、文字数を減らす。
-// 返り値: 削除0、既に空なら変更せず1。文字数と文字列は整合していること。
+// 補完入力文字列の末尾1文字を削除する。返り値: 成功0、空なら1。
 int reduce_edit_comp_candidacy_part_data(struct editor_state *state){
     if(state->edit_input_complete_data.
         comp_world_candidacy_part_data.
@@ -102,8 +99,7 @@ int reduce_edit_comp_candidacy_part_data(struct editor_state *state){
     return 0;
 }
 
-// stateの補完入力文字列と文字数を空にし、候補ウィンドウを非表示にする。
-// 返り値: 常に0。候補配列そのものは解放・初期化しない。
+// 補完入力文字列を空にし、候補ウィンドウを非表示にする(候補配列はそのまま)。
 int init_edit_comt_candidacy_part_data(struct editor_state *state){
     state->edit_input_complete_data.
         comp_world_candidacy_part_data.
@@ -119,8 +115,7 @@ int init_edit_comt_candidacy_part_data(struct editor_state *state){
 
 
 
-// stateの確保済み候補配列のline_numへNUL終端のwchrをコピーし、候補数を1増やす。
-// 返り値: 常に0。添字範囲外・空文字・長さ上限以上なら何もしない。上書きでも候補数は増える。
+// 候補配列のline_num番目へwchrをコピーし、候補数を1増やす。範囲外・空文字なら何もしない。
 int set_complete_str(struct editor_state *state,wchar_t *wchr,int line_num){
     if(state->edit_input_complete_data.word_data.world_allocate_num <= line_num || line_num < 0)return 0;
     wchar_t *tmp_comp_world = state->edit_input_complete_data.word_data.world[line_num];    

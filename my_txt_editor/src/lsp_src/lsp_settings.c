@@ -8,14 +8,10 @@
 #include "editor.h"
 #include "editor_log.h"
 
-// 設定でLSPを使う指定になっているかを返す。
-// 返り値: 有効ならtrue、stateがNULLまたは無効ならfalse。
 bool is_lsp_enabled(struct editor_state *state){
     return state != NULL && state->settings_data.lsp.lsp_use;
 }
 
-// root_pathをルートとして言語サーバー(clangd)を起動し、initialize送信とepoll登録まで行う。languageはdidOpenで送る言語IDになる。
-// 返り値: 成功時は新規確保したlsp_process(呼び出し側がlsp_server_data_addで渡して所有権を移す)、失敗時NULL。epoll登録だけ失敗した場合もサーバーは返し、epfdは-1になる。
 struct lsp_process *lsp_run(const char *root_path,const char *language){
     if(root_path == NULL || language == NULL){
         return NULL;
@@ -83,8 +79,7 @@ struct lsp_process *lsp_run(const char *root_path,const char *language){
     return tmp_lsp_process;
 }
 
-// dataを空(要素0・確保0)の状態にする。既存の要素は解放しないので、初期化済みのdataには使わない。
-// 返り値: なし。dataがNULLなら何もしない。
+// dataを空にする。既存の要素は解放しないので、初期化済みのdataには使わない。
 void lsp_server_data_init(lsp_server_data *data){
     if(data == NULL){
         return;
@@ -94,8 +89,6 @@ void lsp_server_data_init(lsp_server_data *data){
     data->lsp_proc_allocate_num = 0;
 }
 
-// procをdataの末尾へ追加し、procの所有権をdataへ移す。配列が満杯なら2倍に拡張する。
-// 返り値: 成功0、引数がNULLまたは拡張時の確保失敗-1(失敗時procの所有権は呼び出し側に残る)。
 int lsp_server_data_add(lsp_server_data *data,struct lsp_process *proc){
     if(data == NULL || proc == NULL){
         return -1;
@@ -116,8 +109,6 @@ int lsp_server_data_add(lsp_server_data *data,struct lsp_process *proc){
     return 0;
 }
 
-// dataが持つ全サーバーを閉じ、lsp_processとlsp_root_uriを解放して、dataを空の状態へ戻す。
-// 返り値: なし。dataがNULLなら何もしない。
 void lsp_server_data_destroy(lsp_server_data *data){
     if(data == NULL){
         return;
@@ -136,8 +127,6 @@ void lsp_server_data_destroy(lsp_server_data *data){
     lsp_server_data_init(data);
 }
 
-// ctxで現在使う言語サーバーを返す。今は言語を選別せず、起動順で先頭の1つを返す。
-// 返り値: 先頭のlsp_process。未起動・ctxがNULLならNULL。返り値は借用で解放しない。
 struct lsp_process *lsp_get_active(struct editor_input_context *ctx){
     if(ctx == NULL || ctx->lsp_server_data.lsp_proc_num == 0){
         return NULL;
@@ -145,8 +134,6 @@ struct lsp_process *lsp_get_active(struct editor_input_context *ctx){
     return ctx->lsp_server_data.lsp_proc_list[0];
 }
 
-// epollで監視できる(epfdが有効な)言語サーバーが1つでもあるかを返す。
-// 返り値: あればtrue、ctxがNULLまたは1つも無ければfalse。
 bool is_lsp_running(struct editor_input_context *ctx){
     if(ctx == NULL){
         return false;
@@ -161,8 +148,7 @@ bool is_lsp_running(struct editor_input_context *ctx){
     return false;
 }
 
-// lsp->epfdでtimeout_msミリ秒待機し、受信メッセージを処理・解放する。
-// epoll_wait失敗時はfdを閉じてlsp->epfdを-1にする。
+// lsp->epfdでtimeout_ms待ち、受信メッセージを処理する。失敗時はepfdを閉じて-1にする。
 static void lsp_poll_events(struct lsp_process *lsp,int timeout_ms){
     struct epoll_event events[FDS_N_];
 
@@ -189,8 +175,7 @@ static void lsp_poll_events(struct lsp_process *lsp,int timeout_ms){
     }
 }
 
-// dataの各サーバーのうちepfdが有効なものを、順にtimeout_msずつ待って受信メッセージを処理する。
-// 返り値: なし。サーバーがN個だと最大でN×timeout_msブロックする。dataがNULLなら何もしない。
+// サーバーごとにtimeout_msずつ待つので、N個なら最大N×timeout_msブロックする。
 void lsp_poll_all(lsp_server_data *data,int timeout_ms){
     if(data == NULL){
         return;

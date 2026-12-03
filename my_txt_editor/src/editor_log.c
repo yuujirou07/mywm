@@ -29,8 +29,7 @@ int open_log_file(void)
 
 
 
-// エラーログの出力先を初回だけ開く。relative_pathはmy_txt_editor/直下からの相対パス。
-// 返り値: 成功0、失敗-1。開いたFILEはこのモジュールが保持し、close_error_log_file()が閉じる。
+// エラーログの出力先を初回だけ開く(close_error_log_file()で閉じる)。返り値: 成功0、失敗-1。
 int set_error_log_file(const char *relative_path){
     if(relative_path == NULL){
         wrp_stderr_puts_("argument error");
@@ -43,7 +42,6 @@ int set_error_log_file(const char *relative_path){
         return -1;
     }
 
-    //error_fileがNULLじゃないとfcloseする
     if(error_file != NULL){
         int rt = fclose(error_file);
         error_file = NULL;  // 失敗してもFILEは無効なので必ずNULLへ戻す
@@ -63,8 +61,7 @@ int set_error_log_file(const char *relative_path){
     return 0;
 }
 
-// ログファイルをexeのあるディレクトリからの相対パスで開く。すでに開いていれば開き直す。
-// 返り値: 成功時0、引数不正・パス解決失敗・オープン失敗は-1。
+// ログファイルを実行ファイル基準の相対パスで開く(開いていれば開き直す)。返り値: 成功0、失敗-1。
 int set_log_file(const char *relative_path){
     if(relative_path == NULL){
         error_log_("argument error pal: NULL");
@@ -100,8 +97,7 @@ int set_log_file(const char *relative_path){
     return 0;
 }
 
-// モジュールが保持するログFILEを閉じる。未設定なら何もしない。
-// 返り値: 成功0、未設定またはfclose()失敗は-1。
+// 保持しているログFILEを閉じる。返り値: 成功0、未設定か失敗なら-1。
 int close_error_log_file(){
     if(error_file == NULL){
         wrp_stderr_puts_("error_file is NULL so can not close error_file");
@@ -117,8 +113,7 @@ int close_error_log_file(){
     return 0;   
 }
 
-// 設定済みログへ最大ERROR_MSG_SIZE_MAXバイトを書き込む。
-// 引数: error_comment=NUL終端された出力文字列。 返り値: なし。ログファイルが未設定なら何もしない。
+// ログへ最大ERROR_MSG_SIZE_MAXバイトを書く。未設定なら何もしない。
 void error_log_write(const char *error_comment){
     if(error_file == NULL){
         wrp_stderr_puts_("sorry can not open error_log_write ");
@@ -132,8 +127,7 @@ void error_log_write(const char *error_comment){
 
 
 
-// メッセージと日時・出力元(ファイル名・行番号)を1行としてログファイルへ書き込む。
-// NULLの引数は"unknown"として扱う。ログファイル未オープン時は何も書かずに戻る。
+// メッセージと日時・出力元を1行としてログへ書く。NULLの引数は"unknown"にする。
 void editor_log(const char msg[],const char date[],const char time[],const char file[],int line){
     if(log_file == NULL){
         error_log_("can not open editor log file");
@@ -166,8 +160,7 @@ void editor_log(const char msg[],const char date[],const char time[],const char 
 
 
 
-// 開いているログファイルを閉じる。
-// 返り値: 成功時0、未オープンまたはfclose失敗時は負の値。
+// 開いているログファイルを閉じる。返り値: 成功0、未オープンか失敗なら負。
 int close_editor_log(){
     if(log_file == NULL){
         wrp_stderr_puts_("log_file is NULL so can not close log_file");

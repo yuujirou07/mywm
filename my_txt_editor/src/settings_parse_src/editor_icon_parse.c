@@ -12,7 +12,6 @@
 
 
 // 対応表を解放し、未読み込み状態へ戻す。
-// 引数: icon_data_ptr=対象の対応表。 返り値: なし。
 static void clear_icon_lib(icon_data *icon_data_ptr){
     free(icon_data_ptr->icon_lib);
     icon_data_ptr->icon_lib = NULL;
@@ -20,8 +19,8 @@ static void clear_icon_lib(icon_data *icon_data_ptr){
     icon_data_ptr->icon_lib_allocate_num = 0;
 }
 
-// relative_pathのJSON配列からfile_ext/ext_codeを読み、icon_data_ptr所有の対応表を作る。格納先は初期化済みとする。
-// 返り値: 成功0、読込・形式・確保失敗-1。配列確認前の失敗は旧表を保持し、作り直し開始後の失敗は空にする。
+// relative_pathのJSON配列からfile_ext/ext_codeを読み、対応表を作る。
+// 返り値: 成功0、失敗-1。作り直し開始後の失敗では空になる。
 int load_icon_data(const char *relative_path,icon_data *icon_data_ptr){
     if(relative_path == NULL)return -1;
 
@@ -41,8 +40,7 @@ int load_icon_data(const char *relative_path,icon_data *icon_data_ptr){
         return -1;
     }
 
-    // 拡張子はパス末尾のドット以降だけを見る。
-    // strstrで探すとディレクトリ名の途中の".json"を拾ってしまう。
+    // ディレクトリ名中の"."を拾わないよう、パス末尾のドット以降だけを見る。
     const char *ext_ptr = strrchr(path,'.');
     if(ext_ptr == NULL || strcmp(ext_ptr,SETTINGS_FILE_EXT_) != 0){
         error_log_("this file extension is not support");
@@ -128,8 +126,8 @@ int load_icon_data(const char *relative_path,icon_data *icon_data_ptr){
 }
 
 
-// file_extの実在パスを調べ、ディレクトリまたはシンボリックリンクならフォルダ用、それ以外はicon_data_ptrの拡張子対応・既定の順でアイコンを返す。
-// 返値は借用文字列で解放不可。対応表内の返値は表の解放で無効になる。stat失敗時は拡張子対応・既定へ進む。
+// ディレクトリ・リンクならフォルダ用、それ以外は拡張子対応か既定のアイコンを返す。
+// 返り値は借用文字列(解放不可、対応表の解放で無効になる)。
 const char *get_file_ext_code(const char *file_ext,icon_data *icon_data_ptr){
 
     struct stat state;
@@ -158,8 +156,7 @@ const char *get_file_ext_code(const char *file_ext,icon_data *icon_data_ptr){
     return return_code;
 }
 
-// icon_data_ptrの対応表を解放する。ポインタと件数は初期化し直さないため、続けて再使用・再解放しない。
-// 返り値: 解放時0、NULLまたは確保数が0以下なら-1。
+// 対応表を解放する(ポインタと件数は戻さないので再使用しない)。返り値: 成功0、失敗-1。
 int destroy_icon_data(icon_data *icon_data_ptr){
     if(icon_data_ptr == NULL || icon_data_ptr->icon_lib_allocate_num <= 0)return -1;
     free(icon_data_ptr->icon_lib);   

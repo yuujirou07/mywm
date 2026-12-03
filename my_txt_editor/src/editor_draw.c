@@ -8,8 +8,8 @@
 #include "editor_types.h"
 
 
-// 線の向きから描画範囲・移動量・罫線文字を決める。
-// 引数: start_pos/end_pos=線の端点、range/step_x/step_y/line_ch=計算結果の書き込み先。 返り値: 縦線または横線ならtrue、斜め線ならfalse。
+// 線の向きから描画範囲・移動量・罫線文字を求める。
+// 返り値: 縦線か横線ならtrue、斜め線ならfalse。
 static bool line_draw_info(struct pos start_pos, struct pos end_pos,
                 int *range, int *step_x, int *step_y, chtype *line_ch){
     if(start_pos.x == end_pos.x){
@@ -29,8 +29,7 @@ static bool line_draw_info(struct pos start_pos, struct pos end_pos,
     return false;
 }
 
-// 指定方向へrangeセル分の罫線を描画する。
-// 引数: start_pos=開始座標、range=描画セル数、step_x/step_y=1セルごとの移動量、line_ch=描画文字。 返り値: なし。
+// start_posからstep方向へrangeセル分の罫線を描く。
 static void draw_full_line(struct pos start_pos, int range, int step_x, int step_y, chtype line_ch){
     for(int i = 0; i < range; i++){
         move(start_pos.y + i * step_y, start_pos.x + i * step_x);
@@ -38,8 +37,7 @@ static void draw_full_line(struct pos start_pos, int range, int step_x, int step
     }
 }
 
-// 指定セルの罫線が壊れていれば描き直す。
-// 引数: y/x=確認する座標、line_ch=期待する罫線文字。 返り値: 既に正しい罫線だったら1、描き直したら0。
+// セルの罫線が壊れていれば描き直す。返り値: 正しかったら1、描き直したら0。
 static int fix_line_cell(int y, int x, chtype line_ch){
     if(mvinch(y, x) == line_ch){
         return 1;
@@ -49,8 +47,7 @@ static int fix_line_cell(int y, int x, chtype line_ch){
     return 0;
 }
 
-// 両端から罫線を確認し、壊れたセルだけ補修する。
-// 引数: start_pos=開始座標、range=確認セル数、step_x/step_y=1セルごとの移動量、line_ch=期待する罫線文字。 返り値: なし。
+// 両端から罫線を確かめ、壊れたセルだけ補修する。
 static void fix_line_damage(struct pos start_pos, int range, int step_x, int step_y, chtype line_ch){
     int is_fixed_all = 0;
 
@@ -67,16 +64,14 @@ static void fix_line_damage(struct pos start_pos, int range, int step_x, int ste
             line_ch
         );
 
-        // fix_line_cellは「既に正しい」で1を返す。両端から1セルずつ見て正常なセルが
-        // 2つ続いたら、それ以上内側は無事とみなして走査を打ち切る(毎回全セルを確認しない)。
+        // 両端から見て正常なセルが2つ続いたら、内側は無事とみなして打ち切る。
         if(is_fixed_all >= 2){
             break;
         }
     }
 }
 
-// 指定した論理行を画面上の1行へ描画する。
-// 引数: state=文字バッファと書き込み領域、line=描画する論理行、write_y=描画先の編集領域内y座標(write_area上端が0)。 返り値: なし。
+// 論理行lineを編集領域内のwrite_y行目(write_area上端が0)へ描く。
 void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
     int screen_y = state->write_area.y_start + write_y;
     //描画に使うのは可視幅だけ。バッファ側の容量とは無関係。
@@ -90,9 +85,7 @@ void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
     if(line < 0 || line >= editor_line_limit(state)) return;
     if(state->str.line[line] <= 0) return;
 
-    // wint_line_str_dataは画面セル位置に合わせて格納している。
-    // addwstrで詰めて描くと2桁幅文字の後ろでズレるため、
-    // セルごとのx座標へ1文字ずつ描く。
+    // セルは画面位置に合わせて格納しているので、全角文字でずれないよう1セルずつ描く。
     wint_t *cells = editor_line_cells(state, line);
     if(cells == NULL){
         return;
@@ -112,8 +105,7 @@ void draw_editor_buffer_line(struct editor_state *state, int line, int write_y){
     }
 }
 
-// stateの表示開始行に対応する行番号を描き、描画後の端末カーソル位置は復元しない。
-// 返り値: なし。stateは画面寸法・編集領域を設定済みとし、全描画後にカーソルを同期する。
+// 表示開始行に対応する行番号を描く。端末カーソル位置は復元しない。
 void draw_line_numbers(struct editor_state *state) {
     struct scr_data *scr_data = &state->scr;
     struct write_possible_area *area = &state->write_area;
@@ -132,8 +124,8 @@ void draw_line_numbers(struct editor_state *state) {
     }
 }
 
-// 画面のstart_posからend_pos方向の水平・垂直罫線を、modeに応じて全描画または補修する。
-// 返り値: なし。全描画は終点を除き、座標の増加方向に描くため始点は左または上に置く。斜線は描かない。
+// start_posからend_posへの水平・垂直罫線を、modeに応じて全描画または補修する。
+// 終点は描かず、始点は左か上に置く。斜線は描かない。
 void draw_line(struct pos start_pos,struct pos end_pos,enum line_mode mode){
 
     int range;
@@ -161,14 +153,12 @@ void draw_line(struct pos start_pos,struct pos end_pos,enum line_mode mode){
     }
 }
 
-// 指定セルに既に描かれている文字だけを取り出す。mvinch()は色やA_ALTCHARSETも一緒に返すため、文字の部分だけを残す。
-// 引数: y/x=確認する座標。 返り値: その位置の文字。何も無ければ空白。
+// セルの文字部分だけを返す(mvinch()の色・属性は除く)。何も無ければ空白。
 static chtype box_existing_chr(int y, int x){
     return (chtype)(mvinch(y, x) & A_CHARTEXT);
 }
 
-// cornerに重なる既存罫線existingに合わせ、接続用のT字または元の角文字を返す。
-// 引数はncursesの罫線文字。状態や画面は変更しない。
+// cornerに重なる既存罫線に合わせ、接続用のT字か元の角文字を返す。
 static chtype box_joint_chr(chtype corner, chtype existing){
     if(existing == ACS_HLINE){
         //上側の角なら下へ、下側の角なら上へ伸びる
@@ -185,8 +175,8 @@ static chtype box_joint_chr(chtype corner, chtype existing){
     return corner;
 }
 
-// 画面上のboxの枠と四隅を描き、既存罫線に重なる角は接続用文字へ置き換える。
-// 返り値: なし。幅・高さが0以下なら描かず、winにかかわらず標準画面へ描く。
+// boxの枠を描き、既存罫線に重なる角は接続用文字に置き換える。
+// 幅・高さが0以下なら描かない。
 void draw_box(struct box box){
 
     int x = box.pos.x;
@@ -220,8 +210,7 @@ void draw_box(struct box box){
 
 }
 
-// queueの矩形全体を消去してから枠を順に描き、件数を0へ戻す。
-// 引数: ctx=色表を持つcontext、queue=有効な枠キュー、win=枠描画関数へ渡すウィンドウ。返り値: なし。
+// キューの矩形を消去してから枠を順に描き、件数を0へ戻す。
 static void flush_box_queue(struct box_queue *queue){
 
     for(int i = 0; i < queue->count; i++){
@@ -231,8 +220,7 @@ static void flush_box_queue(struct box_queue *queue){
     queue->count = 0;
 }
 
-// 次回更新で描く枠を描画要求キューの末尾へ追加する。
-// 引数: state=描画要求の保存先、box=枠線を含む描画領域。 返り値: なし。キューが満杯なら追加しない。
+// 次回更新で描く枠をキューへ追加する。満杯なら追加しない。
 void request_draw_box(struct editor_state *state,struct box box){
     struct box_queue *queue = &state->draw_box_queue;
 
@@ -247,8 +235,8 @@ void request_draw_box(struct editor_state *state,struct box box){
 
 
 
-// stateの表示開始行とカーソル行をnum行だけ動かし、syntaxの着色位置もずらして再描画を要求する。
-// 引数: syntax/state/num(正で下)。返り値: なし。移動先が有効なときだけ更新し、桁は移動先行へ丸める。
+// 表示開始行とカーソル行をnum行(正で下)動かし、着色位置もずらして再描画を要求する。
+// 移動先が有効なときだけ更新し、桁は移動先の行へ丸める。
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
     int line_limit = state->settings_data.default_load_line_size;
     int next_cursor_line = state->cursor.file_pos.y + num;
@@ -277,8 +265,7 @@ void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
 
 
 
-// ステータスバーの横線と区切り接続部を描画する。
-// 引数: state=書き込み領域、status_bar=描画するバー領域、win=描画先ウィンドウ。 返り値: なし。
+// ステータスバーの横線と区切りの接続部を描く。
 void draw_status_bar_line(struct editor_state *state,struct box status_bar){
     struct pos end_pos = (struct pos){status_bar.pos.x + status_bar.w - 1,status_bar.pos.y};
     clear_status_bar_outline(state);
@@ -286,8 +273,7 @@ void draw_status_bar_line(struct editor_state *state,struct box status_bar){
     mvaddch(status_bar.pos.y,state->write_area.x_start-1,ACS_TTEE);
 }
 
-// ステータスバー中央に現在開いているファイル名を描画する。
-// 引数: state=ファイルパスとステータスバー設定。 返り値: なし。
+// ステータスバー中央に開いているファイル名を描く。
 void draw_status_bar_path(struct editor_state *state){
     if(!state->settings_data.show_status_bar){
         return;
@@ -330,8 +316,7 @@ void draw_status_bar_path(struct editor_state *state){
     mvaddnstr(status_y, draw_x, draw_path, draw_len);
 }
 
-// 登録済み矩形を空白で消し、消去要求件数を0へ戻す。
-// 引数: clear_box=消去対象の矩形配列と件数。 返り値: なし。ncursesの描画失敗は通知しない。
+// 登録済みの矩形を空白で消し、件数を0へ戻す。
 void clear_box(struct clear_box_data *clear_box){
     for(int f = 0;f < clear_box->clear_box_counter;f++){
         struct box box = clear_box->clear_box[f];
@@ -342,8 +327,7 @@ void clear_box(struct clear_box_data *clear_box){
     clear_box->clear_box_counter = 0;
 }
 
-// ステータスバー右端へ現在行と総行数を描画する。
-// 引数: state=カーソル・行数・ステータスバー設定、win=描画先。現在は標準画面へ描くため未使用。 返り値: なし。ステータスバー非表示時は何もしない。
+// ステータスバー右端に現在行と総行数を描く。winは現在未使用。非表示なら何もしない。
 void draw_line_status(struct editor_state *state,WINDOW *win){
     if(!state->settings_data.show_status_bar){
         return;
@@ -372,8 +356,8 @@ void draw_line_status(struct editor_state *state,WINDOW *win){
 
 
 
-// ctxのrender_flagsにある描画要求を順に処理し、予約済みカーソルを反映してフラグをRENDER_NONEに戻す。
-// 返り値: なし。ctxの状態・描画先は必須。現実装のRENDER_ALLは空処理で、個別描画も行わない。
+// render_flagsの描画要求を順に処理し、予約済みカーソルを反映してフラグを戻す。
+// RENDER_ALLは現在空処理。
 void update_screen(struct editor_input_context *ctx){
     unsigned int flags = ctx->state->render_flags;
     struct editor_state *state = ctx->state;
@@ -421,8 +405,8 @@ void update_screen(struct editor_input_context *ctx){
             draw_edit_screen_base(state, win, ctx->edit_screen.line_start_pos,
                                   ctx->edit_screen.line_end_pos);
         }
-        // 行番号の消去は画面左端から始まりツリーの枠まで及ぶため、
-        // RENDER_EDIT_SCREEN_BASEを要求するときはRENDER_FILETREEも同時に要求し、必ずこの後で描き直す。
+        // 行番号の消去はツリーの枠まで及ぶため、RENDER_EDIT_SCREEN_BASEを要求するときは
+        // RENDER_FILETREEも要求し、必ずこの後で描き直す。
         if(flags & RENDER_FILETREE){
             if(state->file_tree_data.is_show){
                 draw_filetree(state,&state->file_tree_data);
@@ -447,7 +431,6 @@ void update_screen(struct editor_input_context *ctx){
 
         }
         if(flags & RENDER_COMMAND_MODE){
-            //入力されている文字が0以上なら文字を描画する
             if(state->command_mode_data.command_str_data.command_str_len > 0){
                draw_command_str(state);
                
@@ -458,8 +441,7 @@ void update_screen(struct editor_input_context *ctx){
     ctx->state->render_flags = RENDER_NONE;
 }
 
-// 次回更新で消す矩形を消去要求配列へ追加する。
-// 引数: state=消去要求の保存先、box=消去対象領域。 返り値: なし。要求配列が満杯ならエラー画面へ遷移する。
+// 次回更新で消す矩形を要求配列へ追加する。満杯ならエラー画面へ遷移する。
 void request_clear_box(struct editor_state *state, struct box box){
     if(state->clear_box_data.clear_box_counter >= box_retention_max_){
         editor_error_screen(state,"clear box over flow ");
@@ -472,8 +454,7 @@ void request_clear_box(struct editor_state *state, struct box box){
 
 
 
-// 消去対象の矩形をclear_box_dataの末尾へ追加する。
-// 引数: clear_box_data=追加先、box=消去対象領域。 返り値: 成功時0、引数がNULLまたは配列が満杯なら-1。
+// 消去対象の矩形を末尾へ追加する。返り値: 成功0、NULLか満杯なら-1。
 int set_clear_box(struct clear_box_data *clear_box_data,struct box box){
     if(clear_box_data == NULL){
         return -1;
@@ -490,8 +471,7 @@ int set_clear_box(struct clear_box_data *clear_box_data,struct box box){
 
 
 
-// stateのステータスバー領域の上辺と左右端を空白で消す。幅は非負であること。
-// 返り値: 常に0。現実装は下辺を横一列に消す処理を行わず、描画失敗も通知しない。
+// ステータスバーの上辺と左右端を空白で消す(下辺は消さない)。返り値: 常に0。
 int clear_status_bar_outline(struct editor_state *state){
     struct box tmp_status_bar_box = *state->status_bar;
     char outline_str[tmp_status_bar_box.w + 1];
@@ -518,8 +498,7 @@ int clear_status_bar_outline(struct editor_state *state){
 }
 
 
-// 補完候補枠(編集領域内座標)を画面座標へ変換して返す。
-// 引数: state=編集領域と補完枠を持つ状態。 返り値: write_areaの開始位置を足した枠のコピー(stateは変更しない)。
+// 補完候補枠(編集領域内座標)を画面座標へ変換したコピーを返す。
 struct box complete_box_screen(struct editor_state *state){
     struct box b = state->edit_input_complete_data.box;
     b.pos.x += state->write_area.x_start;
@@ -527,16 +506,15 @@ struct box complete_box_screen(struct editor_state *state){
     return b;
 }
 
-// stateの補完表示設定とカーソル位置から候補枠を配置・保存し、内部消去と枠描画を行う。枠は領域内座標で保存する。
-// 返り値: 常に0。縦の配置余地が足りない場合はエラー画面へ遷移する。
+// 補完設定とカーソル位置から候補枠を配置して描く(枠は領域内座標で保存)。
+// 返り値: 常に0。縦の余地が足りなければエラー画面へ遷移する。
 int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
 
     struct pos tmp_mouse_pos;
     state->edit_input_complete_data.show = true;
     struct pos tmp_pos = editor_cursor_write_area_pos(state);
 
-    // 枠は入力のたびに位置が変わるため、動く前に旧枠を消し、下に隠れていた本文は後で描き直す。
-    //補完ウィンドウが動く前に消しておく
+    // 枠は入力ごとに動くため、先に旧枠を消し、隠れていた本文は後で描き直す。
     if(state->edit_input_complete_data.box.h > 0 && 
         state->edit_input_complete_data.box.w > 0){
         clear_box_area(complete_box_screen(state));
@@ -591,8 +569,7 @@ int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
         tmp_comp_box.pos.x = state->write_area.w - tmp_comp_box.w;
     }   
 
-    // 下に収まらないときはカーソルの上側へ反転表示する(上にも収まらなければ画面が小さすぎる)。
-    //編集画面下とカーソルの間がウィンドウの縦サイズより小さくなった場合上に表示する
+    // 下に収まらないときはカーソルの上側へ表示する。
     if(state->write_area.h - tmp_comp_box.pos.y < tmp_comp_box.h){
         if(tmp_comp_box.pos.y < tmp_comp_box.h){
             editor_error_screen(state,"youre screen is so small resize bigger");
@@ -616,8 +593,7 @@ int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
 }
 
 
-// 画面上を空白で消す。
-// 返り値: 幅・高さが2以下なら-1、それ以外0。ncursesの描画失敗は通知しない。
+// boxの範囲を空白で消す。返り値: 幅・高さが2以下なら-1、それ以外0。
 int clear_box_area(struct box b){
     if(b.h <= 2 || b.w <= 2)return -1;
     attr_t clear_attr = COLOR_PAIR(PAIR_TEXT_);
@@ -632,8 +608,7 @@ int clear_box_area(struct box b){
 }
 
 
-// stateの補完候補を候補枠の高さ・幅に合わせて描く。表示行数分の候補配列を確保しておく。
-// 返り値: 常に0。候補数が0以下なら描画せず、空文字の候補行は飛ばす。
+// 補完候補を候補枠の大きさに合わせて描く。候補が無ければ描かない。返り値: 常に0。
 int draw_edit_complete_world(struct editor_state *state){
     complete_world_data *cmp_data = &state->edit_input_complete_data.word_data;
     struct box tmp_cmp_box = complete_box_screen(state);
@@ -654,8 +629,8 @@ int draw_edit_complete_world(struct editor_state *state){
     return 0;
 }
 
-// stateの編集領域のline行目からsize行分を、ファイル文字列から再描画する(sizeは領域の高さで切り詰める)。
-// 返り値: 成功0、ファイル未オープンまたはlineが表示・ファイル範囲外なら-1。
+// 編集領域のline行目からsize行分を再描画する(sizeは領域の高さで切り詰める)。
+// 返り値: 成功0、未オープンか範囲外なら-1。
 int redraw_write_area_line_str(struct editor_state *state,uint16_t line,uint16_t size){
 
     if(line > state->write_area.h){
@@ -676,24 +651,19 @@ int redraw_write_area_line_str(struct editor_state *state,uint16_t line,uint16_t
 }
 
 
-// 標準画面の背景属性を色ペアcolorに設定する。
-// 引数: color=init_pair済みの色ペア番号。 返り値: 成功時0、colorがCOLOR_PAIRS以上なら-1。
+// 標準画面の背景を色ペアcolorにする。返り値: 成功0、colorが範囲外なら-1。
 int set_editor_background_color(short color){
     if(color >= COLOR_PAIRS)return -1;
     bkgd(COLOR_PAIR(color));
     return 0;
 }
 
-// 画面全体の背景描画用の関数。現状は未実装で、stateの検証のみ行う。
-// 引数: state=エディタ状態。 返り値: stateがNULLなら-1、それ以外は0(描画は行わない)。
-// ここから下はeditor.hでインライン定義していた関数の実体。
+// 画面全体の背景描画(未実装、stateの検証のみ)。返り値: NULLなら-1、それ以外0。
 
-// stateに保存されている画面上のカーソル座標を返す。
 struct pos get_screen_cursor_pos(struct editor_state *state){
     return state->cursor.screen_pos;
 }
 
-// 論理ファイル座標から画面座標を計算して保持する。
 struct pos editor_cursor_screen_pos(struct editor_state *state){
     state->cursor.screen_pos.x = state->write_area.x_start + state->cursor.file_pos.x;
     state->cursor.screen_pos.y = state->write_area.y_start + 
@@ -701,12 +671,10 @@ struct pos editor_cursor_screen_pos(struct editor_state *state){
     return state->cursor.screen_pos;
 }
 
-// 論理カーソル位置を表示領域内の相対座標へ変換する。
 struct pos editor_cursor_write_area_pos(struct editor_state *state){
     return (struct pos){state->cursor.file_pos.x,state->cursor.file_pos.y - state->scr.scr_start_num};
 }
 
-// カーソル行が現在の表示範囲に入っているかを返す。
 bool editor_cursor_is_visible(struct editor_state *state){
     struct pos pos = editor_cursor_screen_pos(state);
     return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end);

@@ -12,8 +12,7 @@
 #include "path_util.h"
 
 
-// ファイルツリーのデータを初期状態(領域0・ツリー未作成・非表示)にする。
-// 返り値: 成功時0、file_treeがNULLなら-1。
+// ツリーのデータを初期状態(領域0・未作成・非表示)にする。返り値: 成功0、NULLなら-1。
 int ft_init_file_tree(file_tree_data *file_tree){
     if(file_tree == NULL){
         return -1;
@@ -37,8 +36,8 @@ int ft_init_file_tree(file_tree_data *file_tree){
 }
 
 
-// pathを起点とするツリーと直下項目の表示状態を、未確保のfile_treeへ作成する。
-// 返り値: 成功0、作成・確保失敗-1。成功後は呼び出し側でroot_nodeをclose_treeし、item_view_dataをfreeする。
+// pathを起点とするツリーと直下項目の表示状態を作る。返り値: 成功0、失敗-1。
+// root_nodeはclose_tree、item_view_dataはfreeで呼び出し側が解放する。
 int get_root_file_tree_data(file_tree_data *file_tree,const char *path){
     if(file_tree->root_node != NULL){
         close_tree(file_tree->root_node);        
@@ -88,8 +87,8 @@ int get_root_file_tree_data(file_tree_data *file_tree,const char *path){
 }
 
 
-// file_treeからtable_ptrの表示状態を探し、なければ配列を拡張して閉じた状態で追加する。
-// 返り値: 内部要素の借用ポインタ、確保失敗NULL。後の追加で再確保されると以前の返値は無効になり得る。
+// table_ptrの表示状態を探し、無ければ閉じた状態で追加する。
+// 返り値: 要素の借用ポインタ、失敗NULL(後の追加で無効になり得る)。
 ft_item_view_data *get_filetree_item_data(file_tree_data *file_tree,
                                                 struct table *table_ptr){
 
@@ -130,8 +129,7 @@ ft_item_view_data *get_filetree_item_data(file_tree_data *file_tree,
 }
 
 
-// ファイルツリーの選択行をline_numに設定する。
-// 返り値: 成功時0、引数がNULL・負値、または描画領域・表示項目数以上の行なら-1。
+// 選択行をline_numにする。返り値: 成功0、NULL・範囲外なら-1。
 int ft_set_file_tree_item_select_line(file_tree_data *file_tree_data,int line_num){
     if(file_tree_data == NULL || line_num < 0){
         return -1;
@@ -147,8 +145,7 @@ int ft_set_file_tree_item_select_line(file_tree_data *file_tree_data,int line_nu
 }
 
 
-// filetree_dataの枠を画面上の矩形filetree_boxへ値コピーし、項目領域ft_item_boxと検索欄ft_search_boxも求め直す。
-// 検索欄は枠の最上行に置く。返り値: 常に0。範囲検査・描画・編集領域の更新は行わない。
+// 枠をfiletree_boxにし、項目領域と検索欄(枠の最上行)も求め直す。返り値: 常に0。
 int set_filetree_box(file_tree_data *filetree_data,struct box filetree_box){
     int search_h = FILETREE_SEARCH_BOX_HEIGHT_;
     if(search_h > filetree_box.h)search_h = filetree_box.h;
@@ -168,8 +165,8 @@ int set_filetree_box(file_tree_data *filetree_data,struct box filetree_box){
 }
 
 
-// file_tree_dataのdraw_file_member_start_num以降からlayer階層の項目を集め、ポインタ配列を*item_view_dataへ確保する。
-// 返り値: 成功で件数(0件なら*item_view_data=NULL)、引数不正・確保失敗-1。配列は呼び出し側でfreeし、要素は借用。
+// draw_file_member_start_num以降のlayer階層の項目を集め、ポインタ配列を*item_view_dataへ確保する。
+// 返り値: 件数(0件ならNULL)、失敗-1。配列は呼び出し側でfreeする(要素は借用)。
 int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
                                     ft_item_view_data ***item_view_data,int *item_view_num){
 
@@ -179,7 +176,6 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
     }
 
 
-    //仮配列
     ft_item_view_data *tmp_item_view_data_list[file_tree_data->item_view_count_num];
     int tmp_item_view_data_count = 0;
 
@@ -219,8 +215,7 @@ int ft_get_same_layer_item_view_data(file_tree_data *file_tree_data,int layer,
 }
 
 
-// qsort用: ft_item_view_data *の配列要素a,bをscreen_yで比較する。
-// 返り値: aが小さければ負、等しければ0、大きければ正。
+// qsort用: 要素a,bをscreen_yで比較する。
 static int ft_cmp_screen_y(const void *a,const void *b){
     const ft_item_view_data *item_a = *(ft_item_view_data * const *)a;
     const ft_item_view_data *item_b = *(ft_item_view_data * const *)b;
@@ -228,8 +223,8 @@ static int ft_cmp_screen_y(const void *a,const void *b){
 }
 
 
-// 構造体配列item_view_dataのitem_view_num件をscreen_y昇順に並べたポインタ配列を*sorted_dataへ確保して返す。
-// 返り値: 成功で件数、引数不正・確保失敗-1。*sorted_dataは呼び出し側でfreeする(要素自体は借用)。
+// item_view_dataをscreen_y昇順に並べたポインタ配列を*sorted_dataへ確保する。
+// 返り値: 件数、失敗-1。*sorted_dataは呼び出し側でfreeする(要素は借用)。
 int ft_get_sorted_screen_y_item_view_data(
     ft_item_view_data *item_view_data,
     int item_view_num,
@@ -270,8 +265,7 @@ int ft_get_sorted_screen_y_item_view_data(
 }
 
 
-// 表示項目の中で最も深い階層(layer)を返す。
-// 返り値: 最大階層。項目が0件以下なら0、item_view_dataがNULLなら-1。
+// 表示項目の最大階層を返す。0件以下なら0、NULLなら-1。
 int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_view_num){
     if(item_view_data == NULL){
         return -1;

@@ -10,14 +10,11 @@
 int check_child_num(DIR *dir);
 static int is_dot_entry(const char *name);
 
-// is_dot_entry(): ディレクトリ自身を指す"."と親を指す".."かを返す。実要素ではないため一覧から除外する。
-// 引数: name=readdirが返したエントリ名。返り値: "."または".."なら1、それ以外は0。
+// nameが"."か".."なら1を返す(一覧から除外するため)。
 static int is_dot_entry(const char *name){
     return strcmp(name,".") == 0 || strcmp(name,"..") == 0;
 }
 
-// create_tree(): pathのディレクトリ直下を読み込む。"."と".."は対象外。
-// 返り値: 読み込んだ木。pathがNULL、またはopendirに失敗したらNULL。
 struct root_node *create_tree(const char *path){
     if(path == NULL)return NULL;
     char root_path[PATH_MAX];
@@ -77,8 +74,7 @@ struct root_node *create_tree(const char *path){
     return Root_Node;
 }
 
-// check_child_num(): dir内の子の数を数える。読み込みループ側と同じく"."と".."は数えない。
-// 引数: dir=数えるディレクトリ。返り値: "."と".."を除いた子の数。
+// dir内の子の数を"."と".."を除いて数える。
 int check_child_num(DIR *dir){
     rewinddir(dir);
     int c_count = 0;
@@ -91,8 +87,6 @@ int check_child_num(DIR *dir){
     return c_count;
 }
 
-// load_child_dir(): table_entのディレクトリ直下を読み込み、そのエントリの子として持たせる。
-// 返り値: 成功または読み込み済みなら0、NULL・空パス・読み込み失敗なら-1。
 int load_child_dir(struct table *table_ent){
     if(table_ent == NULL || table_ent->absolute_path[0] == NUL_)return -1;
     if(table_ent->c_table != NULL)return 0;
@@ -108,8 +102,7 @@ int load_child_dir(struct table *table_ent){
 
 
 
-// close_table(): tableの子を再帰的に解放し、配列自身も解放する。呼び出し後のtableは使用不可。
-// 引数: table=解放する配列(NULL可)、table_num=その要素数。返り値: なし。
+// tableの子を再帰的に解放し、配列自身も解放する。NULL可。
 void close_table(struct table *table,int table_num){
     if(table == NULL)return;
     for(int i = 0;i < table_num;i++){
@@ -122,8 +115,6 @@ void close_table(struct table *table,int table_num){
 }
 
 
-// close_tree(): create_treeで作った木を全て解放する。呼び出し後のtreeは使用不可。
-// 引数: tree=create_treeの返り値(NULL可)。返り値: なし。
 void close_tree(struct root_node *tree){
     if(tree == NULL)return;
     close_table(tree->c_table,tree->c_table_num);

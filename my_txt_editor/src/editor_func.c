@@ -7,8 +7,8 @@
 #include "editor_screen.h"
 #include"editor_color.h"
 
-// winの寸法からctxの編集領域・各画面配置・カーソル列を更新し、再描画を要求する。
-// 返り値: なし。幅61セル・高さ25行未満では、サイズが足りるまで入力を待ち続ける。
+// winの寸法に合わせて編集領域・各画面配置・カーソル列を更新し、再描画を要求する。
+// 最小サイズ未満では、足りるまで入力を待ち続ける。
 void handle_resize(WINDOW *win, struct editor_input_context *ctx){
 
     struct editor_state *state = ctx->state;
@@ -72,8 +72,8 @@ void handle_resize(WINDOW *win, struct editor_input_context *ctx){
     update_screen_ratio(ctx);
 }
 
-// stateのremove_line_num行（1以上）を直前の行へ結合し、後続の行情報を前へ詰める。
-// 返り値: 結合後のセル数、状態・行・セルが不正なら-1。結合した行が削除行の容量も引き継ぐ。
+// remove_line_num行(1以上)を直前の行へ結合し、後続の行情報を前へ詰める。
+// 返り値: 結合後のセル数、不正なら-1。
 int remove_line_join_str_data(struct editor_state *state,long remove_line_num){
     if(state == NULL || state->str.line_offset == NULL || state->str.line_cap == NULL ||
        state->str.line == NULL || remove_line_num < 1 ||
@@ -103,8 +103,7 @@ int remove_line_join_str_data(struct editor_state *state,long remove_line_num){
     int joined_len = prev_len + join_len;
     int joined_cap = (int)(region_end - state->str.line_offset[prev]);
 
-    // memmoveは移動元を消さないため、結合部より後ろに古いセルが残る。
-    // line[]までしか通常は読まないが、行が伸びたときに露出しないよう0で埋めておく。
+    // memmoveで残った古いセルが行の伸長時に見えないよう、0で埋める。
     if(joined_cap > joined_len){
         memset(&prev_cells[joined_len], 0,
                (size_t)(joined_cap - joined_len) * sizeof(wint_t));
@@ -150,8 +149,8 @@ int remove_line_join_str_data(struct editor_state *state,long remove_line_num){
 }
 
 
-// stateのmake_space_line_num行を現在のカーソル列で分割し、後半を直後の新しい行とする。
-// 返り値: 新しい行のセル数、行・状態不正や行情報確保失敗は-1。本文の所有権はstateに残る。
+// make_space_line_num行をカーソル列で分割し、後半を直後の新しい行にする。
+// 返り値: 新しい行のセル数、失敗-1。
 int make_new_line_space(struct editor_state *state,long make_space_line_num){
     if(state == NULL || state->str.line == NULL || state->str.line_offset == NULL ||
        state->str.line_cap == NULL || make_space_line_num < 0 ||
@@ -162,12 +161,10 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
     int line    = (int)make_space_line_num;
     int old_len = state->str.line[line];
 
-    // 分割位置はカーソルの現在桁。端末へ問い合わせず、モデルの値をそのまま使う。
-    // 行長を超えないよう丸める。
+    // 分割位置は、カーソルの現在桁を行長以内に丸めたもの。
     int col = editor_clamp_int(state->cursor.file_pos.x, 0, old_len);
 
-    // 分割後、行make_space_line_num+1が実データとして加わる分だけ、
-    // 「実際に使用中の行数」を伸ばす必要がある。
+    // 分割で1行増える分、使用中の行数を伸ばす。
     long used_rows = state->file_data.description_line_end;
     if(used_rows < make_space_line_num + 1){
         used_rows = make_space_line_num + 1;
@@ -183,8 +180,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
 
     int target = line + 1;
 
-    // targetより後ろの実データ行(target..used_rows-1)を1つ後ろへずらし、
-    // targetの位置を新しい行のために空ける
+    // target以降の実データ行を1つ後ろへずらし、targetを新しい行用に空ける。
     int move_count = (int)used_rows - target;
     if(move_count > 0){
         memmove(
@@ -218,9 +214,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
     state->str.line_cap[target]    = old_cap - col;
     state->str.line[target]        = new_len;
 
-    // 元の行に余白が無い状態で行末分割すると、割り当てる容量が0の行ができてしまう。
-    // 容量0の行は編集経路の列容量チェックに引っかかって操作を受け付けなくなるため、
-    // 最低限の余白を持たせておく(伸長は後続行のoffsetまで面倒を見てくれる)。
+    // 容量0の行は編集を受け付けなくなるため、行末分割でも最低限の余白を持たせる。
     if(state->str.line_cap[target] <= 0){
         editor_ensure_line_cap(state, target, EDITOR_LINE_COL_SLACK_);
     }
@@ -237,8 +231,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
     return new_len;
 }
 
-// 言語を保存し、有効な構文着色と補完データを初期化する。
-// 引数: syntax=初期化する構文情報、state=settings_dataが設定済みのエディタ状態、lang=新しい言語。 返り値: 常に0。現実装では補完データの初期化失敗を返さない。
+// 言語を保存し、構文着色と補完データを初期化する。返り値: 常に0。
 int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang){
     if(state->settings_data.built_in_syntax){
         init_syntax(syntax);
@@ -254,8 +247,8 @@ int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang)
 
 
 
-// ctxを0クリアし、stateの借用先とキーマップ配列を設定する。win・lsp_data・画面配置は呼び出し側が後で設定する。
-// 返り値: 成功0、キーマップ配列の確保失敗-1。stateはctxより長く生きること。
+// ctxを0クリアし、stateの借用とキーマップ配列を設定する。winなどは後で設定する。
+// 返り値: 成功0、確保失敗-1。stateはctxより長く生きること。
 int init_input_context(struct editor_input_context *ctx,struct editor_state *state){
     memset(ctx,0,sizeof(*ctx));
     ctx->state       = state;
@@ -267,18 +260,15 @@ int init_input_context(struct editor_input_context *ctx,struct editor_state *sta
     return 0;
 }
 
-// state->settings_dataへ既定値を設定してから、設定JSONの有効な項目で上書きする。
-// 返り値: 常に0。stateは呼び出し前に初期化しておく。
+// 既定値を設定してから、設定JSONの有効な項目で上書きする。返り値: 常に0。
 int init_settings_data(struct editor_state *state){
-    //最初にデフォルト設定を読み込みユーザーが設定している項目だけ更新する
     load_default_editor_settings(&state->settings_data);
     load_custom_editor_settings(&state->settings_data);
     return 0;
 }
 
 
-// env_language_ctl()に保存された現在の言語を取得する。
-// 返り値: 未設定ならUNKNOWN、設定済みなら最後に保存した言語。
+// 保存済みの現在の言語を返す。未設定ならUNKNOWN。
 language get_env_language(){
     language tmp_lang;
     env_language_ctl(&tmp_lang,get);
@@ -286,8 +276,7 @@ language get_env_language(){
 }
 
 
-// getなら保存済み言語をlangへ書き、setならlangの値を保存する。
-// 引数: lang=読み書き先の有効なポインタ、flags=getまたはset。 返り値: 現実装ではflagsにかかわらず0。
+// getなら保存済み言語を*langへ書き、setなら*langを保存する。返り値: 常に0。
 int env_language_ctl(language *lang,enum flags flags){
     static language static_env_lang = UNKNOWN;
     if(flags == get){
@@ -303,8 +292,7 @@ int env_language_ctl(language *lang,enum flags flags){
 
 
 
-// 画面上の位置posにある文字を取得する。
-// 返り値: 成功時0、ファイル未オープンまたは領域外は-1。
+// 画面上のposにある文字を取得する。返り値: 成功0、未オープン・領域外は-1。
 int get_write_screen_pos_chr(struct editor_state *state,struct pos pos,char *chr){
     if(state->file_data.is_open_file == false){
         chr = NULL;
@@ -332,8 +320,7 @@ int get_write_screen_pos_chr(struct editor_state *state,struct pos pos,char *chr
 }
 
 
-// 文字列strの端末上の表示幅(桁数)を返す。
-// 返り値: 表示幅。NULLは0、マルチバイト変換に失敗したら-1。
+// strの端末上の表示幅を返す。NULLは0、変換失敗は-1。
 int str_display_width(const char *str){
     if(str == NULL){
         return 0;
@@ -348,8 +335,8 @@ int str_display_width(const char *str){
 }
 
 
-// 非負のnumを10進文字列へ変換する。str=書込み先、maxlen=strの容量(終端NULを含む)。
-// 返り値: 成功0、引数不正-1、容量不足は必要桁数を返す(書き込まない)。
+// 非負のnumを10進文字列にしてstr(容量maxlen、終端含む)へ書く。
+// 返り値: 成功0、引数不正-1、容量不足なら必要桁数(書き込まない)。
 int ulitoa(char *str,size_t maxlen,unsigned long num){
     if(str == NULL || maxlen == 0){
         return -1;
@@ -380,19 +367,15 @@ int ulitoa(char *str,size_t maxlen,unsigned long num){
     return 0;
 }
 
-// ここから下はeditor.hでインライン定義していた関数の実体。
 
-// 左上座標(x,y)と幅w・高さhからstruct boxを作る。値の範囲検査は行わない。
 struct box create_box(int x,int y,int w,int h){
     return (struct box){(struct pos){x,y},w,h};
 }
 
-// 入力可能領域write_areaをstruct boxへ変換する。
 struct box comb_write_possible_area_to_box(struct write_possible_area write_area){
     return create_box(write_area.x_start,write_area.y_start,write_area.w,write_area.h);
 }
 
-// valueをmin以上max以下に丸める。
 int editor_clamp_int(int value, int min, int max){
     if(value < min){
         return min;
@@ -403,8 +386,8 @@ int editor_clamp_int(int value, int min, int max){
     return value;
 }
 
-// 端末をncursesモードへ入れ、色・カーソル・マウス・画面寸法を初期化する。
-// 返り値: 成功0、initscr()失敗1。state->input_ctxとsettings_dataは設定済みであること。
+// 端末をncursesモードにし、色・カーソル・マウス・画面寸法を初期化する。
+// 返り値: 成功0、initscr()失敗1。
 int init_terminal(struct editor_state *state){
     setlocale(LC_ALL, "");
 
@@ -445,8 +428,8 @@ int init_terminal(struct editor_state *state){
     return 0;
 }
 
-// 画面寸法から各画面の枠・編集領域・ステータスバーを決め、state->status_barを接続する。
-// 返り値: なし。status_barは呼び出し側が所有し、stateはそれを借用する。
+// 画面寸法から各画面の枠・編集領域・ステータスバーを決める。
+// status_barは呼び出し側が所有し、stateは借用する。
 void init_layout(struct editor_state *state, struct editor_input_context *ctx,
                  struct box *status_bar){
     ctx->ask_make_file_mode.screen_center_y = state->scr.scr_size.y / 2;

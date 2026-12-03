@@ -4,8 +4,6 @@
 
 #include"editor_color.h"
 
-// 固定の色ペア(PAIR_xxx)をncursesへ登録し、初期属性を本文色(白on黒)にする。
-// 引数: state=NULL検査のみに使う。 返り値: stateがNULLなら-1、それ以外は0(カラー非対応・ペア数不足なら登録せず0)。
 int init_curses_color(struct editor_state *state){
 
     if(state == NULL){
@@ -13,7 +11,7 @@ int init_curses_color(struct editor_state *state){
     }
     start_color();
 
-    //カラー非対応か、固定ペア+構文色を置けるだけのペア数がなければカラーをつけない
+    // カラー非対応か、色ペア数が足りなければ色を付けない
     if (!has_colors() || COLOR_PAIRS <= PAIR_SYNTAX_BASE_) {
         return 0;
     }
@@ -31,8 +29,6 @@ int init_curses_color(struct editor_state *state){
     return 0;
 }
 
-// (x,y)から右へnセルを色ペアpairへ変える。各セルの文字・文字属性は保つ。
-// 引数: pair=PAIR_xxxの色ペア番号、x/y=開始セルの画面座標、n=変更するセル数。 返り値: 成功0、nが0以下または読み取り失敗なら-1。
 int set_cell_color_pair(short pair,int x,int y,int n){
     if(n <= 0)return -1;
     // mvinchnstrは読み取った末尾に終端の0を書くため、n+1個の領域が要る。

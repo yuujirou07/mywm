@@ -16,8 +16,8 @@
 
 static struct pos ft_get_item_name_pos(struct box ft_box,int file_h,int layer);
 
-// tree_tableの子の名前を、filetree_box左上にlayer列・pos_y行を加えた位置へ順に描く。
-// 返り値: 常に0。現実装は各項目の座標を進めず、同じ場所へ重ねて描く。
+// tree_tableの子の名前を枠左上からlayer列・pos_y行の位置へ描く。返り値: 常に0。
+// 現実装は座標を進めず、同じ場所へ重ねて描く。
 int set_tree_item(struct box filetree_box,int layer,int pos_y,struct table *tree_table){
     const int x = filetree_box.pos.x + layer;
     const int y = filetree_box.pos.y + pos_y;
@@ -29,8 +29,8 @@ int set_tree_item(struct box filetree_box,int layer,int pos_y,struct table *tree
 }
 
 
-// filetree_dataのtable_num件のtableに表示座標と階層を再帰的に割り当てる(描画はしない)。layerは深さ、*file_hは次の相対行。
-// 返り値: なし。*file_h・各項目の画面座標・drawing_item_numを更新し、枠の下端・項目情報の確保失敗で打ち切る。
+// table_num件の項目へ表示座標と階層を再帰的に割り当てる(描画はしない)。
+// layerは深さ、*file_hは次の相対行。枠の下端か確保失敗で打ち切る。
 static void ft_update_filetree_data(struct editor_state *state,
                                 file_tree_data *filetree_data,
                                 struct table *table,int table_num,
@@ -43,7 +43,6 @@ static void ft_update_filetree_data(struct editor_state *state,
         int view_h = *file_h - filetree_data->scroll_y;
         //ファイルツリー外描画ガード
         if(view_h >= box.h - 1)return;
-        //現在のレイヤーのi番目のテーブルのデータを取得する
         ft_item_view_data *item_data =
             get_filetree_item_data(filetree_data,&table[i]);
         if(item_data == NULL)return;
@@ -54,13 +53,11 @@ static void ft_update_filetree_data(struct editor_state *state,
             // i番目の要素の名前を描く画面座標
             struct pos item_name_pos = 
                 ft_get_item_name_pos(box,view_h,layer);
-            //取得した名前の座標をitemに代入する
             item_data->screen_y = item_name_pos.y;
             item_data->screen_x = item_name_pos.x;
         }   
         (*file_h)++;
-        //iの要素がディレクトリかつ、is_openで展開判定になっていたら
-        //i番目のテーブルにそのディレクトリ内の要素のデータをつける
+        // 開いているディレクトリなら子の項目も再帰的に割り当てる。
         if(table[i].s_data.d_type == DT_DIR && item_data->is_open){
             if(load_child_dir(&table[i]) == 0){
                 ft_update_filetree_data(
@@ -77,8 +74,7 @@ static void ft_update_filetree_data(struct editor_state *state,
 }
 
 
-// filetree_dataの枠内を消して境界線を描き、項目の画面座標を振り直してからft_draw_filetree_dataで項目を描く。
-// 返り値: 常に0。枠が小さい、またはルート未設定なら描画しない。
+// 枠内を消して境界線を描き、項目の座標を振り直してから項目を描く。返り値: 常に0。
 int draw_filetree(struct editor_state *state,file_tree_data *filetree_data){
     struct box box = filetree_data->ft_box;
 
@@ -93,8 +89,7 @@ int draw_filetree(struct editor_state *state,file_tree_data *filetree_data){
     //開発用
     filetree_data->ft_side = LEFT;
 
-    //ファイルツリーの位置が左右だった場合位置におおじて枠線を設定する
-    // (ファイルツリーが左側にあった場合右に線を設定する)
+    // ツリーが左右にあるなら反対側に境界線を引く。
     if(filetree_data->ft_side == LEFT || filetree_data->ft_side == RIGHT){
         int wall_pos_x = (filetree_data->ft_side == LEFT)
             ?(box.pos.x + box.w):box.pos.x;  
@@ -129,8 +124,8 @@ int draw_filetree(struct editor_state *state,file_tree_data *filetree_data){
 }
 
 
-// ft_boxの枠内で、相対行file_h・階層layerの項目名を描く画面座標を求める(階層ごとに2列字下げ)。
-// file_hは項目領域の先頭を1とするため、先頭行はft_box.pos.yへ直接描く。返り値: 画面上の座標。範囲検査はしない。
+// 相対行file_h・階層layerの項目名を描く画面座標を返す(階層ごとに2列字下げ)。
+// file_hは項目領域の先頭を1とする。範囲検査はしない。
 static struct pos ft_get_item_name_pos(struct box ft_box,int file_h,int layer){
     struct pos tmp_pos;
     tmp_pos.x = ft_box.pos.x + 1 + (layer * 2);
@@ -139,8 +134,8 @@ static struct pos ft_get_item_name_pos(struct box ft_box,int file_h,int layer){
 }
 
 
-// 項目1件を、記録済みのscreen_y/screen_xへアイコン(ディレクトリは開閉、ファイルは拡張子別)と名前の順に描く。
-// 引数: state=アイコン設定を持つエディタ状態、ft_box=名前を切り詰める基準の枠、view_data=描画する項目(screen_y/xは設定済み)。 返り値: なし。名前の描画幅が残っていなければ名前は描かない。
+// 項目1件をscreen_y/screen_xへアイコンと名前の順に描く。
+// 名前を描く幅が残っていなければ名前は描かない。
 static void ft_draw_item_data(struct editor_state *state,struct box ft_box,
                          ft_item_view_data *view_data){
 
@@ -168,8 +163,7 @@ static void ft_draw_item_data(struct editor_state *state,struct box ft_box,
 }
 
 
-// file_tree_dataの先頭から枠の高さ-1件までの項目を、記録済みscreen_y/screen_xへアイコン付きで描く。
-// 返り値: 常に0。座標は事前にft_update_filetree_dataで設定しておく。
+// 枠の高さ-1件までの項目を記録済みの座標へアイコン付きで描く。返り値: 常に0。
 int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_data){
        
     struct box ft_box = file_tree_data->ft_box;
@@ -202,8 +196,8 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
             continue;
         }
         ft_draw_item_data(state,ft_box,tmp_view_data);
-        //選択中の項目は、その行のツリー幅いっぱい(枠線は除く)を薄い白背景にして目立たせる
-        // 選択行は項目領域内の0始まりの行なので、項目のscreen_yを同じ基準に直して比べる。
+        // 選択中の項目は行の幅いっぱい(枠線を除く)を薄い白背景にする。
+        // 選択行は項目領域内の0始まりなので、screen_yを同じ基準に直して比べる。
         const int item_row = tmp_view_data->screen_y - file_tree_data->ft_item_box.pos.y;
         //ファイルツリーにフォーカスしているときだけ色を変える
         if(item_row == file_tree_data->ft_item_select_line && 
@@ -238,8 +232,7 @@ int ft_draw_serch_input(struct editor_state *state){
     //search_str文字配列の使用文字数
     const int wstr_len = wcslen(tmp_wchr);
 
-    //検索枠内に描画文字列を制限する
-    //文字数ではなく表示セル幅で判定し、枠に収まる末尾の部分を描く(入力中の文字が見えるように)
+    // 検索文字列は表示幅で判定し、枠に収まる末尾の部分を描く(入力中の文字が見えるように)。
     if(str_draw_width_max > 0){
         int draw_str_len = 0;
         int draw_width = 0;
