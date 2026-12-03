@@ -313,32 +313,24 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         }
     }
     else if(wchr == '\n' || wchr == KEY_ENTER || wchr == '\r'){
-        size_t wcs_len = wcslen(tmp_search_data->serch_str);
-        if(wcs_len <= 0){
+        size_t need = wcstombs(NULL,tmp_search_data->serch_str,0);
+        if(need == (size_t)-1){
             return -1;
         }
 
-        int wcs_width = wcswidth(
-            tmp_search_data->serch_str,
-            wcs_len
-        );
-        if(wcs_width < 0){
+        char *chr_str = malloc((need + 1)* sizeof(char));
+        if(chr_str == NULL){
+            wrp_stderr_puts_("malloc error");
             return -1;
         }
-    
-        char chr_str[wcs_width];
-        chr_str[wcs_width - 1] = NUL_;
 
-        size_t wcs_rt = wcstombs(
-            chr_str,
-            tmp_search_data->serch_str,
-            wcs_width
-        );
+        size_t rt = wcstombs(chr_str,tmp_search_data->serch_str,need);
+        if(rt == (size_t)-1){
+            return-1;
+        }
         
-        if(wcs_rt == (size_t)-1){
-            return -1;
-        }
-
+        chr_str[need] = WNUL_;
+        
         error_log_write(chr_str);
         if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
             state->render_flags |= RENDER_FILETREE; 
