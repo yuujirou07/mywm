@@ -65,12 +65,19 @@ void draw_line_jump(struct editor_state *state){
             ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
         prompt_pos.x = state->status_bar->pos.x;
     }
-    mvhline(prompt_pos.y, prompt_pos.x + 1, ' ',
-            strlen("JMP_LINE ") + JUMP_LINE_NUM_DIGITS_);
+    mvhline(
+        prompt_pos.y,
+        prompt_pos.x + 1,
+        ' ',
+        strlen("JMP_LINE ") + JUMP_LINE_NUM_DIGITS_);
+    
     mvaddstr(prompt_pos.y, prompt_pos.x + 1, "JMP_LINE ");
     mvaddnstr(prompt_pos.y, prompt_pos.x + 1 + (int)strlen("JMP_LINE "),
                 state->jump_mode_data.jump_line_num,
                 state->jump_mode_data.jump_line_num_counter);
     cur_pos_push((struct pos){prompt_pos.x + 1 + (int)strlen("JMP_LINE ") +
                  state->jump_mode_data.jump_line_num_counter,prompt_pos.y},state);
+
+
+
 }
