@@ -85,6 +85,8 @@ enum render_flags {
 #endif
 #define CTRL_(x) ((x) & 0x1f) // ASCII文字から対応するCtrlキーコードを作る。
 
+#define KEY_ESC(x) ((x) == 27) 
+
 // ステータスバーを画面上端か下端のどちらに出すか。
 enum status_bar_side{
     top,    // 画面上端。

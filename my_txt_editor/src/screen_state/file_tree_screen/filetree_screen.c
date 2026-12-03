@@ -294,12 +294,23 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             return 0;
         }
 
-        tmp_search_data->serch_str[serch_str_len] = wchr;
-        tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
-        state->render_flags|=RENDER_FILETREE;
+        else{
+            tmp_search_data->serch_str[serch_str_len] = wchr;
+            tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
+            state->render_flags|=RENDER_FILETREE;
+        }
     }
 
 
+        
+    if(wchr == KEY_ESC(wchr)){
+        end_search_mode(tmp_file_tree);
+        my_cur_set(state,false);
+        state->render_flags |= RENDER_FILETREE;
+    }
+
+
+    
     if(wchr == KEY_BACKSPACE){
         size_t search_str_len = wcslen(tmp_search_data->serch_str);
         if(search_str_len > 0){
@@ -336,13 +347,6 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
             state->render_flags |= RENDER_FILETREE; 
         }
-    }
-
-
-    if(wchr == KEY_EXIT){
-        end_search_mode(tmp_file_tree);
-        my_cur_set(state,false);
-        state->render_flags |= RENDER_FILETREE;
     }
 
     if(wchr == CTRL_('n')){
