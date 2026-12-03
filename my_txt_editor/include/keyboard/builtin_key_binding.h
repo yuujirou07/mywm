@@ -43,93 +43,94 @@
 
 // キーへ割り当てる操作ID。
 // 画面ごとに同じキーでも意味が変わるため、画面を跨いで共有しない操作には接頭辞を付ける。
+// 値は保存形式やログにも出るため、並び替え時は番号を変えないこと。
 typedef enum{
-    ACT_NONE = 0,
+    ACT_NONE                   = 0,
 
     // 全画面共通
-    ACT_MOUSE,               // マウスイベントを現在の画面へ渡す。
-    ACT_QUIT,                // 入力ループを終了する。
+    ACT_MOUSE                  = 1,  // マウスイベントを現在の画面へ渡す。
+    ACT_QUIT                   = 2,  // 入力ループを終了する。
 
     // 編集画面(edit_screen_mode)
-    ACT_BACKSPACE,           // カーソル左の1文字を行内・行跨ぎで削除する。
-    ACT_INPUT_CHAR,          // 印刷可能文字を現在位置へ挿入する(既定経路)。
-    ACT_ENTER,               // 行を分割して改行する。
-    ACT_TAB,                 // インデントを挿入し補完候補を初期化する。
-    ACT_CURSOR_UP,           // カーソルを1行上へ移す。
-    ACT_CURSOR_DOWN,         // カーソルを1行下へ移す。
-    ACT_CURSOR_LEFT,         // カーソルを1文字左へ移す。
-    ACT_CURSOR_RIGHT,        // カーソルを1文字右へ移す。
-    ACT_APPLY_COMPLETION,    // 選択中の補完候補を本文へ反映する。
-    ACT_EDIT_RESTORE_CURSOR, // 非表示中に矢印を受けたとき、カーソル行を見える位置へ戻す。
-    ACT_SAVE,                // 現在のバッファをファイルへ保存する。
-    ACT_ENTER_LINE_JUMP,     // 行ジャンプ入力へ移る。
-    ACT_ENTER_FILE_BROWSE,   // ファイルブラウザへ移る。
-    ACT_ENTER_COMMAND_MODE,  // コマンド入力へ移る。
-    ACT_SHOW_FILETREE,       // ファイルツリーを表示してフォーカスを移す。
-    ACT_LSP_COMPLETION,      // 補完要求を言語サーバーへ送る(デバッグ用)。
+    ACT_BACKSPACE              = 3,  // カーソル左の1文字を行内・行跨ぎで削除する。
+    ACT_INPUT_CHAR             = 4,  // 印刷可能文字を現在位置へ挿入する(既定経路)。
+    ACT_ENTER                  = 5,  // 行を分割して改行する。
+    ACT_TAB                    = 6,  // インデントを挿入し補完候補を初期化する。
+    ACT_CURSOR_UP              = 7,  // カーソルを1行上へ移す。
+    ACT_CURSOR_DOWN            = 8,  // カーソルを1行下へ移す。
+    ACT_CURSOR_LEFT            = 9,  // カーソルを1文字左へ移す。
+    ACT_CURSOR_RIGHT           = 10, // カーソルを1文字右へ移す。
+    ACT_APPLY_COMPLETION       = 11, // 選択中の補完候補を本文へ反映する。
+    ACT_EDIT_RESTORE_CURSOR    = 12, // 非表示中に矢印を受けたとき、カーソル行を見える位置へ戻す。
+    ACT_SAVE                   = 13, // 現在のバッファをファイルへ保存する。
+    ACT_ENTER_LINE_JUMP        = 14, // 行ジャンプ入力へ移る。
+    ACT_ENTER_FILE_BROWSE      = 15, // ファイルブラウザへ移る。
+    ACT_ENTER_COMMAND_MODE     = 16, // コマンド入力へ移る。
+    ACT_SHOW_FILETREE          = 17, // ファイルツリーを表示してフォーカスを移す。
+    ACT_LSP_COMPLETION         = 18, // 補完要求を言語サーバーへ送る(デバッグ用)。
 
     // ファイルツリー(file_tree_screen_mode)
-    ACT_FT_SELECT_UP,        // 選択行を1つ上へ移す。
-    ACT_FT_SELECT_DOWN,      // 選択行を1つ下へ移す。
-    ACT_FT_OPEN_ITEM,        // 選択項目を開く(ディレクトリは開閉、ファイルは読込)。
-    ACT_FT_ENTER_SEARCH,     // 検索モードへ入る。
-    ACT_FT_LEAVE_SEARCH,     // 検索モードを抜ける。
-    ACT_FT_CLOSE,            // ファイルツリーを閉じる。
-    ACT_FT_WIDTH_SHRINK,     // ツリー幅を1桁縮める。
-    ACT_FT_WIDTH_GROW,       // ツリー幅を1桁広げる。
-    ACT_FT_SEARCH_INPUT_CHAR,// 検索文字列へ1文字追加する(既定経路)。
-    ACT_FT_SEARCH_BACKSPACE, // 検索文字列の末尾1文字を消す。
-    ACT_FT_SEARCH_CONFIRM,   // 検索文字列をパスとしてルートを変更する。
+    ACT_FT_SELECT_UP           = 19, // 選択行を1つ上へ移す。
+    ACT_FT_SELECT_DOWN         = 20, // 選択行を1つ下へ移す。
+    ACT_FT_OPEN_ITEM           = 21, // 選択項目を開く(ディレクトリは開閉、ファイルは読込)。
+    ACT_FT_ENTER_SEARCH        = 22, // 検索モードへ入る。
+    ACT_FT_LEAVE_SEARCH        = 23, // 検索モードを抜ける。
+    ACT_FT_CLOSE               = 24, // ファイルツリーを閉じる。
+    ACT_FT_WIDTH_SHRINK        = 25, // ツリー幅を1桁縮める。
+    ACT_FT_WIDTH_GROW          = 26, // ツリー幅を1桁広げる。
+    ACT_FT_SEARCH_INPUT_CHAR   = 27, // 検索文字列へ1文字追加する(既定経路)。
+    ACT_FT_SEARCH_BACKSPACE    = 28, // 検索文字列の末尾1文字を消す。
+    ACT_FT_SEARCH_CONFIRM      = 29, // 検索文字列をパスとしてルートを変更する。
 
     // ファイルブラウザ(file_browse_screen_mode)
-    ACT_FB_ENTER_EDIT,       // 編集画面へ戻る。
-    ACT_FB_ENTER_PATH_INPUT, // パス入力モードへ入る。
-    ACT_FB_LEAVE,            // 直前の画面(または起動元)へ戻る。
-    ACT_FB_PARENT_DIR,       // 親ディレクトリへ移動する。
-    ACT_FB_OPEN,             // 選択項目を開く(ディレクトリ移動またはファイル読込)。
-    ACT_FB_SELECT_UP,        // 一覧の選択行を上へ移す。
-    ACT_FB_SELECT_DOWN,      // 一覧の選択行を下へ移す。
-    ACT_FB_PATH_CHAR,        // パス入力欄へ1文字追加する(既定経路)。
-    ACT_FB_PATH_BACKSPACE,   // パス入力欄の末尾1文字を消す。
-    ACT_FB_PATH_CONFIRM,     // パス入力欄の内容を確定する。
+    ACT_FB_ENTER_EDIT          = 30, // 編集画面へ戻る。
+    ACT_FB_ENTER_PATH_INPUT    = 31, // パス入力モードへ入る。
+    ACT_FB_LEAVE               = 32, // 直前の画面(または起動元)へ戻る。
+    ACT_FB_PARENT_DIR          = 33, // 親ディレクトリへ移動する。
+    ACT_FB_OPEN                = 34, // 選択項目を開く(ディレクトリ移動またはファイル読込)。
+    ACT_FB_SELECT_UP           = 35, // 一覧の選択行を上へ移す。
+    ACT_FB_SELECT_DOWN         = 36, // 一覧の選択行を下へ移す。
+    ACT_FB_PATH_CHAR           = 37, // パス入力欄へ1文字追加する(既定経路)。
+    ACT_FB_PATH_BACKSPACE      = 38, // パス入力欄の末尾1文字を消す。
+    ACT_FB_PATH_CONFIRM        = 39, // パス入力欄の内容を確定する。
 
     // 行ジャンプ(line_jump_mode)
-    ACT_JUMP_DIGIT,          // 行番号の数字を1桁追加する(既定経路)。
-    ACT_JUMP_BACKSPACE,      // 入力済みの数字を1桁消す。
-    ACT_JUMP_CANCEL,         // 行ジャンプを取り消して編集画面へ戻る。
-    ACT_JUMP_CONFIRM,        // 入力した行番号へ移動する。
+    ACT_JUMP_DIGIT             = 40, // 行番号の数字を1桁追加する(既定経路)。
+    ACT_JUMP_BACKSPACE         = 41, // 入力済みの数字を1桁消す。
+    ACT_JUMP_CANCEL            = 42, // 行ジャンプを取り消して編集画面へ戻る。
+    ACT_JUMP_CONFIRM           = 43, // 入力した行番号へ移動する。
 
     // 設定画面(setting_screen_mode)
-    ACT_SETTINGS_BACK,           // 直前の画面へ戻る。
-    ACT_SETTINGS_UP,             // 選択項目を1つ上へ移す。
-    ACT_SETTINGS_DOWN,           // 選択項目を1つ下へ移す。
-    ACT_SETTINGS_EDIT_VALUE,     // 選択項目の値を編集する。
-    ACT_SETTINGS_VALUE_CHAR,     // 値入力欄へ1文字追加する(既定経路)。
-    ACT_SETTINGS_VALUE_BACKSPACE,// 値入力欄の末尾1文字を消す。
-    ACT_SETTINGS_VALUE_CONFIRM,  // 値入力を終了する。
+    ACT_SETTINGS_BACK          = 44, // 直前の画面へ戻る。
+    ACT_SETTINGS_UP            = 45, // 選択項目を1つ上へ移す。
+    ACT_SETTINGS_DOWN          = 46, // 選択項目を1つ下へ移す。
+    ACT_SETTINGS_EDIT_VALUE    = 47, // 選択項目の値を編集する。
+    ACT_SETTINGS_VALUE_CHAR    = 48, // 値入力欄へ1文字追加する(既定経路)。
+    ACT_SETTINGS_VALUE_BACKSPACE = 49, // 値入力欄の末尾1文字を消す。
+    ACT_SETTINGS_VALUE_CONFIRM = 50, // 値入力を終了する。
 
     // コマンドモード(editor_command_mode)
-    ACT_CMD_INPUT_CHAR,      // コマンド文字列へ1文字追加する(既定経路)。
-    ACT_CMD_BACKSPACE,       // コマンド文字列の末尾1文字を消す。
-    ACT_CMD_EXECUTE,         // 入力中のコマンドを実行する。
+    ACT_CMD_INPUT_CHAR         = 51, // コマンド文字列へ1文字追加する(既定経路)。
+    ACT_CMD_BACKSPACE          = 52, // コマンド文字列の末尾1文字を消す。
+    ACT_CMD_EXECUTE            = 53, // 入力中のコマンドを実行する。
 
     // 新規ファイル作成(ask_make_file_mode)
-    ACT_MAKE_FILE_CHAR,      // ファイル名へ1文字追加する(既定経路)。
-    ACT_MAKE_FILE_BACKSPACE, // ファイル名の末尾1文字を消す。
-    ACT_MAKE_FILE_CONFIRM,   // 入力したパスでファイルを開く。
+    ACT_MAKE_FILE_CHAR         = 54, // ファイル名へ1文字追加する(既定経路)。
+    ACT_MAKE_FILE_BACKSPACE    = 55, // ファイル名の末尾1文字を消す。
+    ACT_MAKE_FILE_CONFIRM      = 56, // 入力したパスでファイルを開く。
 
-    ACT_NUM,
+    ACT_NUM                    = 57, // 操作IDの総数。実際の操作としては使わない。
 }key_action;
 
 // 割り当てを有効にする追加条件。
 // 同じ画面・同じキーでも、カーソル表示状態や検索モードの有無で動作が変わるため、
 // 表の列として持つ。
 typedef enum{
-    BIND_ANY = 0,          // 画面が一致すれば常に有効。
-    BIND_CURSOR_SHOWN,     // カーソル表示中だけ有効。
-    BIND_CURSOR_HIDDEN,    // カーソル非表示中だけ有効。
-    BIND_FT_SEARCH_OFF,    // ファイルツリーの検索モードでないときだけ有効。
-    BIND_FT_SEARCH_ON,     // ファイルツリーの検索モード中だけ有効。
+    BIND_ANY          = 0, // 画面が一致すれば常に有効。
+    BIND_CURSOR_SHOWN = 1, // カーソル表示中だけ有効。
+    BIND_CURSOR_HIDDEN = 2, // カーソル非表示中だけ有効。
+    BIND_FT_SEARCH_OFF = 3, // ファイルツリーの検索モードでないときだけ有効。
+    BIND_FT_SEARCH_ON  = 4, // ファイルツリーの検索モード中だけ有効。
 }key_binding_cond;
 
 // 1件の割り当て。同じmode・cond・keyが複数ある場合は先頭を優先する。
