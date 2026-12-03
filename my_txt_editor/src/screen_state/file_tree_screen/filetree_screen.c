@@ -331,10 +331,12 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             tmp_search_data->serch_str,
             wcs_width
         );
-
+        
         if(wcs_rt == (size_t)-1){
             return true;
         }
+        
+        error_log_write(chr_str);
         if(ft_change_root_dir(tmp_file_tree,chr_str) == true){ 
             state->render_flags |= RENDER_FILETREE; 
         }
