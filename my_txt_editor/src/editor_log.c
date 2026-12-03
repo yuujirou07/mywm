@@ -126,12 +126,7 @@ void error_log_write(const char *error_comment){
         return;
     }
     fputs(error_comment,error_file);
-    size_t err_str_len = strlen(error_comment);
-    if(error_comment[err_str_len - 2] != NUL_){
-        fputc(NUL_,error_file);
-    }
     fflush(error_file);
-
     return;
 }
 
