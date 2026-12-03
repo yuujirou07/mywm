@@ -318,7 +318,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             return -1;
         }
 
-        char *chr_str = malloc((need + 1)* sizeof(char));
+        char *chr_str = malloc((need + 1) * sizeof(char));
         if(chr_str == NULL){
             wrp_stderr_puts_("malloc error");
             return -1;
@@ -326,6 +326,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
 
         size_t rt = wcstombs(chr_str,tmp_search_data->serch_str,need);
         if(rt == (size_t)-1){
+            free(chr_str);
             return-1;
         }
 
