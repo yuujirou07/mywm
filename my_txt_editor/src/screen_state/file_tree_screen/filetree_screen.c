@@ -340,7 +340,7 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
 
 
     if(wchr == L'q'){
-        tmp_search_data->is_search_mode = false;
+        end_search_mode(tmp_file_tree);
     }
 
     if(wchr == CTRL_('n')){

@@ -291,12 +291,10 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
 }
 
 int end_search_mode(file_tree_data *file_tree_data){
-
     ft_search_data *tmp_search_data = &file_tree_data->ft_search_data;
-    if(tmp_search_data->is_search_mode){
-        tmp_search_data->is_search_mode = false;
-        tmp_search_data->serch_str[0] = WNUL_;
-    }
+    tmp_search_data->serch_str[0] = WNUL_;
+    tmp_search_data->is_search_mode = false;
+    struct pos cur_pos = tmp_search_data->ft_search_box.pos;
     return 0;
 }
 
