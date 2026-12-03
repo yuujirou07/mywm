@@ -11,7 +11,7 @@ MAIN_SRC="$MAIN_SRC src/public_settings_src/c_settings_src.c/c_settings_settings
 FTJ_SRC="src/ftj.c"
 PLUGIN_SRC="src/plugin_src/start_menu_plug.c src/plugin_src/ascii_art_comb.c src/editor_log.c src/path_util.c"
 SETTINGS_SRC="editor_settings/src/settings.c editor_settings/settings_libs/src/sh.c"
-FLAGS="-Wall -g3 -O3 -fsanitize=address -Wextra -Werror -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DEDITOR_DEV_MODE -I./include -I./include/lsp_src"
+FLAGS="-Wall -g3 -O3 -Wextra -Werror -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DEDITOR_DEV_MODE -I./include -I./include/lsp_src"
 
 if [[ "$#" -ge 1 ]];then
     if [[ "$1" == "out" ]];then
