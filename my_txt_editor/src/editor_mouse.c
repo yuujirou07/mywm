@@ -163,8 +163,9 @@ void my_cur_set(struct editor_state *state,bool set){
     state->cursor.is_cur_show = set;
     const int rt = curs_set(set);
     if(rt == ERR){
-        
+        error_log_("curs_set error");
     }
+    return;
 }
 
 // 2つのtimespecの差(t2-t1)をミリ秒で返す。
