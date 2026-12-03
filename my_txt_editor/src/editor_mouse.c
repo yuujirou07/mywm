@@ -119,6 +119,11 @@ int SetCursorModeScreen(struct editor_state *state,screen_state screen_state){
 // カーソル形状を設定して端末へ出力し、stateへ保存する。
 // 返り値: 常に0。
 int SetCursorMode(struct editor_state *state,CURSOR_MODE CurMode){
+
+    const char *ss = tigetstr("Ss");
+
+
+
     state->cursor.CurMode = CurMode;
     fputs(CURSOR_SHAPE[state->cursor.CurMode],stdout);
     fflush(stdout);
