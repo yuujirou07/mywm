@@ -115,12 +115,22 @@ int remove_line_join_str_data(struct editor_state *state,long remove_line_num){
     // 削除行より後ろの行情報を1つ前へ詰めて、境界を1つ消す
     int move_count = state->str.line_capacity - target - 1;
     if(move_count > 0){
-        memmove(&state->str.line_offset[target], &state->str.line_offset[target + 1],
-                sizeof(long) * (size_t)move_count);
-        memmove(&state->str.line_cap[target], &state->str.line_cap[target + 1],
-                sizeof(int) * (size_t)move_count);
-        memmove(&state->str.line[target], &state->str.line[target + 1],
-                sizeof(int) * (size_t)move_count);
+        memmove(
+            &state->str.line_offset[target],
+            &state->str.line_offset[target + 1],
+            sizeof(long) * (size_t)move_count
+        );
+
+        memmove(
+            &state->str.line_cap[target],
+            &state->str.line_cap[target + 1],
+            sizeof(int) * (size_t)move_count
+        );
+        
+        memmove(&state->str.line[target],
+            &state->str.line[target + 1],
+            sizeof(int) * (size_t)move_count
+        );
     }
 
     // 詰めた分だけ空いた末尾スロットを、未確保として扱われる状態にしておく
@@ -177,12 +187,23 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
     // targetの位置を新しい行のために空ける
     int move_count = (int)used_rows - target;
     if(move_count > 0){
-        memmove(&state->str.line_offset[target + 1], &state->str.line_offset[target],
-                sizeof(long) * (size_t)move_count);
-        memmove(&state->str.line_cap[target + 1], &state->str.line_cap[target],
-                sizeof(int) * (size_t)move_count);
-        memmove(&state->str.line[target + 1], &state->str.line[target],
-                sizeof(int) * (size_t)move_count);
+        memmove(
+            &state->str.line_offset[target + 1],
+            &state->str.line_offset[target],
+            sizeof(long) * (size_t)move_count
+        );
+
+        memmove(
+            &state->str.line_cap[target + 1],
+            &state->str.line_cap[target],
+            sizeof(int) * (size_t)move_count
+        );
+
+        memmove(
+            &state->str.line[target + 1],
+            &state->str.line[target],
+            sizeof(int) * (size_t)move_count
+        );
     }
 
     // lineが持っていた容量域を2つに割り直す。物理セル(wint_line_str_data)は動かさない。
@@ -331,9 +352,6 @@ int str_display_width(const char *str){
 // 返り値: 成功0、引数不正-1、容量不足は必要桁数を返す(書き込まない)。
 int ulitoa(char *str,size_t maxlen,unsigned long num){
     if(str == NULL || maxlen == 0){
-        return -1;
-    }
-    if(num < 0){
         return -1;
     }
 
