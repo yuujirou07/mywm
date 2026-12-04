@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "keyboard/key_event.h"
+#include "/home/yuujirou07/vscode_proj/mywm/my_txt_editor/include/keyboard/builtin_key_binding.h"
 #include "editor_log.h"
 #include"editor.h"
 
@@ -45,12 +46,17 @@ void key_event_list_destroy(key_event_list_data *list){
 
 
 
-int key_input_event_handle(struct editor_input_context *ctx,screen_state state,wchar_t wchr){
+int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_state,wchar_t wchr){
     if(ctx == NULL){
         return -1;
     }
+    if(screen_state >= screen_state_log_error_mode){
+        error_log_("screen state over flow");
+        return -1;
+    }
 
-    
+
+    builtin_binding_table binding_table = BUILTIN_BINDING_TABLES[screen_state]; 
 
 
 
