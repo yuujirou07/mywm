@@ -312,6 +312,7 @@ struct editor_state;
 
 int key_input_event_handle(struct editor_input_context *ctx,screen_state state,wchar_t wchr);
 
+int check_func_to_action_mapping_table(screen_state scr_state,key_action_id *action_offset,size_t *action_range);
 
 int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding);
 #endif

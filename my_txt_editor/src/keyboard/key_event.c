@@ -65,9 +65,16 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
             key_check_ivent_condition(
                 ctx->state,
                 screen_state,
-                key_binding_idx))
+                key_binding_idx) == 0)
         {
-            
+            key_action_id action_id = {0};
+            size_t action_range = 0;
+            check_func_to_action_mapping_table(
+                screen_state,
+                &action_id,
+                &action_range
+            );
+
 
         }
 
@@ -146,6 +153,7 @@ int check_func_to_action_mapping_table(screen_state scr_state,
     *action_range = range;
     return 0;
 }
+
 
 
 
