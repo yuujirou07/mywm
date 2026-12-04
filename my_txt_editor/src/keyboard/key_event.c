@@ -61,7 +61,13 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
     for(int i = 0;i < binding_table.count;i++){
         key_binding key_binding_idx = binding_table.bindings[i];      
-        if(key_binding_idx.key == wchr){
+        if(key_binding_idx.key == wchr && 
+            key_check_ivent_condition(
+                ctx->state,
+                screen_state,
+                key_binding_idx))
+        {
+            
 
         }
 
@@ -85,6 +91,15 @@ int key_check_ivent_condition(const struct editor_state *state,screen_state scr_
             return (int)state->file_tree_data.ft_search_data.is_search_mode;
         default:return 1;
     }
+}
+
+int check_func_to_action_mapping_table(screen_state scr_state,key_action_id action){
+
+    
+
+
+
+
 }
 
 
