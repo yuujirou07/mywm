@@ -89,7 +89,8 @@ int key_check_ivent_condition(const struct editor_state *state,screen_state scr_
             return (int)!state->file_tree_data.ft_search_data.is_search_mode;
         case BIND_FT_SEARCH_OFF:
             return (int)state->file_tree_data.ft_search_data.is_search_mode;
-        default:return 1;
+        default:
+            return 1;
     }
 }
 
