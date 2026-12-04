@@ -119,7 +119,7 @@ typedef enum{
     SET_ACT_DOWN           = 502, // 選択項目を1つ下へ移す。
     SET_ACT_EDIT_VALUE     = 503, // 選択項目の値を編集する。
     SET_ACT_VALUE_CHAR     = 504, // 値入力欄へ1文字追加する(既定経路)。
-    SET_ACT_VALUE_BACKSPACE = 505, // 値入力欄の末尾1文字を消す。
+    SET_ACT_VALUE_BACKSPACE= 505, // 値入力欄の末尾1文字を消す。
     SET_ACT_VALUE_CONFIRM  = 506, // 値入力を終了する。
     SET_ACT_NUM            = 507, // 設定画面の操作の総数。操作としては使わない。
 }settings_screen_action;
@@ -141,7 +141,7 @@ typedef enum{
 }make_file_action;
 
 
-#define SCREEN_STATE_ACTION_OFFSET(scr_state) 
+#define SCREEN_STATE_ACTION_OFFSET(scr_state)scr_state * 100
 
 // 割り当てを有効にする追加条件。カーソル表示状態や検索モードで動作を変えるのに使う。
 typedef enum{
