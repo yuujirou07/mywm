@@ -71,9 +71,18 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
 }
 
-int key_check_ivent_condition(const struct editor_input_context *ctx,wchar_t wchr,key_binding binding){
+int key_check_ivent_condition(const struct editor_input_context *ctx,screen_state scr_state,wchar_t wchr,key_binding binding){
     if(wchr != binding.key){
         return 1;
+    }
+
+    switch(binding.cond){
+        case BIND_ANY:
+            return (!(binding.mode == scr_state));
+        case BIND_CURSOR_SHOWN:
+        case BIND_CURSOR_HIDDEN:
+            return (!ctx->state->cursor.is_cur_show);
+
     }
 
     
