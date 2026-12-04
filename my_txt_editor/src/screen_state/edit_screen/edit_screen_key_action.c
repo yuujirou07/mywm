@@ -65,3 +65,104 @@ void edit_key_action_lsp_completion(struct editor_input_context *ctx){
         lsp_send_completion(lsp->to_server_fd,state);
     }
 }
+
+// EDIT_ACT_BACKSPACE: カーソル左の1文字を行内・行跨ぎで削除する。
+void edit_key_action_backspace(struct editor_input_context *ctx){
+    struct editor_state *state = ctx->state;
+
+    reduce_edit_comp_candidacy_part_data(state);
+    handle_backspace(&ctx->syntax_data, state);
+    if(state->settings_data.lsp.lsp_use){
+        send_lsp_did_change(ctx);
+    }
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+}
+
+// EDIT_ACT_APPLY_COMPLETION: 選択中の補完候補を本文へ反映する(カーソル表示中)。
+void edit_key_action_apply_completion(struct editor_input_context *ctx){
+    struct editor_state *state = ctx->state;
+
+    if(state->settings_data.built_in_syntax){
+        syntax *tmp_syntax = &ctx->syntax_data;
+        apply_completion_to_editor(tmp_syntax,state);
+    }
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+    state->render_flags |= RENDER_LINE_STATUS;
+}
+
+// EDIT_ACT_TAB: インデントを挿入し補完候補を初期化する(カーソル表示中)。
+void edit_key_action_tab(struct editor_input_context *ctx){
+    struct editor_state *state = ctx->state;
+
+    init_edit_comt_candidacy_part_data(state);
+    handle_tab(ctx->win, state);
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+    state->render_flags |= RENDER_LINE_STATUS;
+}
+
+// EDIT_ACT_CURSOR_UP/DOWN/LEFT/RIGHT: 矢印キーkeyの方向へカーソルを動かす(カーソル表示中)。
+void edit_key_action_cursor_move(struct editor_input_context *ctx, wint_t key){
+    struct editor_state *state = ctx->state;
+
+    handle_input_allow(&ctx->syntax_data, state,key);
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+    state->render_flags |= RENDER_LINE_STATUS;
+}
+
+// EDIT_ACT_INPUT_CHAR: 印刷可能文字chを現在位置へ挿入する。
+// カーソル非表示中は、論理行を見える位置へ戻してから入力する。
+void edit_key_action_input_char(struct editor_input_context *ctx, wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    if(!state->cursor.is_cur_show){
+        if(editor_line_limit(state) == 0){
+            return;
+        }
+        move_view_to_line(state, state->cursor.file_pos.y, state->cursor.file_pos.x);
+        my_cur_set(state,true);
+    }
+
+    handle_char_input(ctx->win, (wchar_t)ch, state);
+    if(state->settings_data.lsp.lsp_use){
+        send_lsp_did_change(ctx);
+    }
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+    state->render_flags |= RENDER_LINE_STATUS;
+}
+
+// EDIT_ACT_RESTORE_CURSOR: カーソル非表示中に矢印を受けたとき、カーソル行を見える位置へ戻す。
+void edit_key_action_restore_cursor(struct editor_input_context *ctx){
+    struct editor_state *state = ctx->state;
+
+    // nは現在の論理行。move_view_to_line()がstateを書き換える前に保持する。
+    int n = editor_cursor_logical_line_pos(state);
+    my_cur_set(state,true);
+    move_view_to_line(state, n - 1, 0);
+
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+
+    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
+        state->edit_input_complete_data.show = true;
+        state->render_flags |= RENDER_FILE_DATA;
+    }
+}
+
+// CMN_ACT_MOUSE: マウスイベントを編集画面で処理する。
+void edit_key_action_mouse(struct editor_input_context *ctx){
+    struct editor_state *state = ctx->state;
+
+    handle_mouse(ctx, 0);
+    state->render_flags |= RENDER_LINE;
+}

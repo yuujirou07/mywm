@@ -5,8 +5,6 @@
 #include "editor_types.h"
 #include "lsp_src/lsp_settings.h"
 
-static void send_lsp_did_change(struct editor_input_context *ctx);
-
 static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev);
 
 // 編集画面のキー入力を処理する。返り値: 続けるならtrue、qで終了するならfalse。
@@ -148,7 +146,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
 
 // 編集バッファ全体をUTF-8化してLSPへ変更通知を送る。
 // 送信成功時の文字列はstateが保持し、失敗時はここで解放する。
-static void send_lsp_did_change(struct editor_input_context *ctx){
+void send_lsp_did_change(struct editor_input_context *ctx){
 
 
     struct editor_state *state = ctx->state;
