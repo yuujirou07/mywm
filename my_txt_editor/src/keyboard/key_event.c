@@ -68,13 +68,13 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
                 screen_state,
                 key_binding_idx) == 0)
         {
-            key_action_dispatch_by_screen(ctx,wchr,screen_state,key_binding_idx.action);
-            break;
+            return key_action_dispatch_by_screen(ctx,wchr,screen_state,key_binding_idx.action);
         }
 
     }
 
-    return 0;    
+    // 表に一致するキーが無かった。
+    return -1;
 }
 
 int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding){

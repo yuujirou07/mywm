@@ -10,6 +10,7 @@
 #include "editor_color.h"
 #include<stdlib.h>
 #include "editor_types.h"
+#include "keyboard/builtin_key_binding.h"
 
 
 // コマンド文字列を空にし、コマンドリストを初期容量(32件)で確保する。成功なら0。
@@ -56,8 +57,10 @@ int handle_command_mode(struct editor_state *state,wchar_t chr,int input_result)
         return 0;
     }
 
-    if(chr == L'q'){
-        return 1;
+    // qとBackspaceは組み込みの割り当て表が持つ。
+    int key_result = key_input_event_handle(state->input_ctx, editor_command_mode, (wchar_t)chr);
+    if(key_result >= 0){
+        return key_result;
     }
 
     command_str_data *tmp_cmd_str_data = &state->command_mode_data.command_str_data;

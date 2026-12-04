@@ -16,6 +16,13 @@ int handle_edit_screen_input(struct editor_input_context *ctx, int input_result,
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
     }
+
+    // 組み込みの割り当て表にあるキー(ショートカット・矢印・確定・マウス)は表へ任せる。
+    // 表に無い入力(印刷可能文字)だけ、下の既定経路で処理する。
+    int key_result = key_input_event_handle(ctx, edit_screen_mode, (wchar_t)ch);
+    if(key_result >= 0){
+        return key_result;
+    }
     
     if (input_result == KEY_CODE_YES && ch == KEY_BACKSPACE && state->cursor.is_cur_show) {
         reduce_edit_comp_candidacy_part_data(state);

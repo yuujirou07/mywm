@@ -3,6 +3,7 @@
 #include "editor_color.h"
 #include"editor_log.h"
 #include "editor_types.h"
+#include "keyboard/builtin_key_binding.h"
 
 
 
@@ -17,6 +18,15 @@ int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_
     settings_screen_data *screen_data = &state->settings_screen_data;
 
     if(screen_data->value_input_mode){
+
+        // 値入力の確定・削除キーは組み込みの割り当て表が持つ。
+        if(ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == KEY_BACKSPACE){
+            int key_result = key_input_event_handle(state->input_ctx, setting_screen_mode, ch);
+            if(key_result >= 0){
+                state->render_flags |= RENDER_SETTINGS;
+                return 0;
+            }
+        }
 
         if(ch == KEY_ENTER || ch == '\n' || ch == '\r'){
             screen_data->value_input_mode = false;
@@ -50,7 +60,11 @@ int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_
         }
     }
 
-    if(ch == 'q')return 1;
+    // 選択移動・復帰・確定・終了キーは組み込みの割り当て表が持つ。
+    int key_result = key_input_event_handle(state->input_ctx, setting_screen_mode, ch);
+    if(key_result >= 0){
+        return key_result;
+    }
     if(input_result == ERR)editor_error_screen(state,"key input error");
     if(ch == '\t'){
         enum screen_state old_state = editor_get_screen_state_log(state,1);

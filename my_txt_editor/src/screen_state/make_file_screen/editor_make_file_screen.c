@@ -6,6 +6,14 @@
 int handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch){
     //入力画面時処理
     if(state->make_file_mode_status.is_input_scene){
+        // Backspaceと確定キーは組み込みの割り当て表が持つ。
+        if(ch == KEY_BACKSPACE || ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == ' '){
+            int key_result = key_input_event_handle(state->input_ctx, ask_make_file_mode, ch);
+            if(key_result >= 0){
+                return 0;
+            }
+        }
+
         int input_limit = state->write_file_name_area.w - 2;
         if(input_result == OK && iswprint((wint_t)ch) &&
            state->make_file_mode_status.new_file_name_counter < input_limit &&

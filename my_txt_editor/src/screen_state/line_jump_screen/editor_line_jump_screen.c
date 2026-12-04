@@ -6,6 +6,12 @@
 // 行ジャンプ入力の数字入力・確定・キャンセルを処理する。返り値: 続けるなら0。
 int handle_line_jump_mode_input(syntax *syntax,struct editor_state *state, wint_t ch){
 
+    // 確定・取消・削除キーは組み込みの割り当て表が持つ。数字は表に無いので下で処理する。
+    int key_result = key_input_event_handle(state->input_ctx, line_jump_mode, ch);
+    if(key_result >= 0){
+        return 0;
+    }
+
     if(ch >= '0' && ch <= '9' &&
        state->jump_mode_data.jump_line_num_counter < (int)sizeof(state->jump_mode_data.jump_line_num) - 1){
         state->jump_mode_data.jump_line_num[state->jump_mode_data.jump_line_num_counter++] = (char)ch;

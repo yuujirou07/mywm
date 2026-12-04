@@ -144,6 +144,12 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
     //選択モードでは使わない
     (void)input_result;
 
+    // 一覧の移動・確定・復帰キーは組み込みの割り当て表が持つ。
+    int key_result = key_input_event_handle(state->input_ctx, file_browse_screen_mode, ch);
+    if(key_result >= 0){
+        return key_result;
+    }
+
     //パスインプットモード判定
     if(ch == 'i'){
         fb_enter_input_mode(state);

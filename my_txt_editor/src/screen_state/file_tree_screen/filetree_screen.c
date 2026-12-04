@@ -229,6 +229,12 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
     struct editor_state *state = ctx->state;
     file_tree_data *tmp_file_tree = &state->file_tree_data;
 
+    // 通常モードのキーは組み込みの割り当て表がすべて持つ。
+    int key_result = key_input_event_handle(ctx, filetree_screen_mode, wchr);
+    if(key_result >= 0){
+        return (key_result == 1) ? 1 : 0;
+    }
+
     if(wchr == (wchar_t)L'j' || wchr == (wchar_t)L'k'){
             ft_move_select_line(tmp_file_tree,(wchr == (wchar_t)L'k')?-1:1);
             state->render_flags |= RENDER_FILETREE;
@@ -271,6 +277,12 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
 
     file_tree_data *tmp_file_tree = &state->file_tree_data;
     ft_search_data *tmp_search_data = &tmp_file_tree->ft_search_data;
+
+    // 確定・取消・削除キーは組み込みの割り当て表が持つ。印刷可能文字は既定経路で追加する。
+    int key_result = key_input_event_handle(state->input_ctx, filetree_screen_mode, wchr);
+    if(key_result >= 0){
+        return 0;
+    }
 
     if(input_result == OK && (iswgraph((wint_t)wchr) || wchr == L' ')&& wchr != KEY_BACKSPACE){
         const size_t serch_str_len = wcslen(tmp_search_data->serch_str);
