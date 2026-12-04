@@ -3,6 +3,7 @@
 #include "/home/yuujirou07/vscode_proj/mywm/my_txt_editor/include/keyboard/builtin_key_binding.h"
 #include "editor_log.h"
 #include"editor.h"
+#include "editor_screen.h"
 
 #define KEY_EVENT_INIT_ALLOCATE_NUM_ 32 // 入力イベント配列の初期確保数。
 
@@ -67,21 +68,13 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
                 screen_state,
                 key_binding_idx) == 0)
         {
-            key_action_id action_id = {0};
-            size_t action_range = 0;
-            check_func_to_action_mapping_table(
-                screen_state,
-                &action_id,
-                &action_range
-            );
-
-
+            key_action_dispatch_by_screen(ctx,wchr,screen_state,key_binding_idx.action);
+            break;
         }
 
     }
 
-
-    
+    return 0;    
 }
 
 int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding){
@@ -101,67 +94,33 @@ int key_check_ivent_condition(const struct editor_state *state,screen_state scr_
     }
 }
 
-// scr_stateの画面が使う操作IDの開始値(*action_offset)と件数(*action_range)を返す。
-// 件数は総数(_ACT_NUM)から開始値を引いたもの(例: 編集画面なら100〜115の16件)。
-// 表の添字は action_id - *action_offset で求める。
-// 返り値: 成功0、画面別の表を持たない画面・引数不正-1。
-int check_func_to_action_mapping_table(screen_state scr_state,
-                                       key_action_id *action_offset,
-                                       size_t *action_range){
-    if(action_offset == NULL || action_range == NULL){
-        return -1;
-    }
-
-    // 各画面のenumの先頭値が、その画面の操作IDの開始番号(100,200,...)。
-    key_action_id offset = 0;
-    size_t range = 0;
-    switch(scr_state){
-        case edit_screen_mode:
-            offset = EDIT_ACT_BACKSPACE;
-            range  = (size_t)(EDIT_ACT_NUM - EDIT_ACT_BACKSPACE);
-            break;
-        case filetree_screen_mode:
-            offset = FT_ACT_SELECT_UP;
-            range  = (size_t)(FT_ACT_NUM - FT_ACT_SELECT_UP);
-            break;
-        case file_browse_screen_mode:
-            offset = FB_ACT_ENTER_EDIT;
-            range  = (size_t)(FB_ACT_NUM - FB_ACT_ENTER_EDIT);
-            break;
-        case line_jump_mode:
-            offset = JUMP_ACT_DIGIT;
-            range  = (size_t)(JUMP_ACT_NUM - JUMP_ACT_DIGIT);
-            break;
-        case setting_screen_mode:
-            offset = SET_ACT_BACK;
-            range  = (size_t)(SET_ACT_NUM - SET_ACT_BACK);
-            break;
-        case editor_command_mode:
-            offset = CMD_ACT_INPUT_CHAR;
-            range  = (size_t)(CMD_ACT_NUM - CMD_ACT_INPUT_CHAR);
-            break;
-        case ask_make_file_mode:
-            offset = MKFILE_ACT_CHAR;
-            range  = (size_t)(MKFILE_ACT_NUM - MKFILE_ACT_CHAR);
-            break;
-        default:
-            // start_menu / error / log_error は画面別の表を持たない。
-            return -1;
-    }
-
-    *action_offset = offset;
-    *action_range = range;
-    return 0;
-}
-
 
 int key_action_dispatch_by_screen(struct editor_input_context *ctx,wchar_t wchr,
                                     screen_state scr_state,key_action_id action_id){
+    if(ctx == NULL){
+        return -1;
+    }
 
-
-    
-
-
+    // 画面ごとの実行関数へ振り分ける。各画面側がaction_idのswitchを持つ。
+    switch(scr_state){
+        case edit_screen_mode:
+            return edit_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case filetree_screen_mode:
+            return ft_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case file_browse_screen_mode:
+            return fb_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case line_jump_mode:
+            return jump_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case setting_screen_mode:
+            return set_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case editor_command_mode:
+            return cmd_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        case ask_make_file_mode:
+            return mkfile_key_action_dispatch(ctx,action_id,(wint_t)wchr);
+        default:
+            // start_menu / error / log_error は操作IDの表を持たない。
+            return -1;
+    }
 }
 
 

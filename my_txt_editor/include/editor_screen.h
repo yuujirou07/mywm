@@ -4,6 +4,7 @@
 #include "editor_types.h"
 #include "editor.h"
 #include "editor_syntax.h"
+#include "keyboard/builtin_key_binding.h"
 
 
 // 画面別の入力ハンドラ。実体は行末のコメント先。
@@ -49,6 +50,16 @@ int file_save_motion(struct editor_input_context *ctx);
 
 // screen_state/editor_start_menu_screen.c
 void *start_menu_plugin(struct editor_state *state, Start_Menu *out_plugin);
+
+// 画面別の操作ID実行関数。action_idに対応した処理を呼ぶ。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int edit_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/edit_screen/edit_screen_key_action.c
+int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/file_tree_screen/filetree_key_action.c
+int fb_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/file_browse_screen/file_browse_screen_key_action.c
+int jump_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/line_jump_screen/line_jump_screen_key_action.c
+int set_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/settings_screen/settings_screen_key_action.c
+int cmd_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/command_mode/command_mode_key_action.c
+int mkfile_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/make_file_screen/make_file_screen_key_action.c
 
 
 #endif
