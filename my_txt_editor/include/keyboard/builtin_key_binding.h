@@ -307,6 +307,9 @@ static const int BUILTIN_BINDING_TABLES_NUM =
 //   - 新規ファイル名の印刷可能文字   → MKFILE_ACT_CHAR
 //   - スタートメニュー               → プラグインが全て処理する
 
+struct editor_input_context;
+
+int key_input_event_handle(struct editor_input_context *ctx,screen_state state,wchar_t wchr);
 
 
 #endif

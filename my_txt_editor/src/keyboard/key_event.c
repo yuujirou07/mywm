@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include "keyboard/key_event.h"
 #include "editor_log.h"
+#include"editor.h"
 
 #define KEY_EVENT_INIT_ALLOCATE_NUM_ 32 // 入力イベント配列の初期確保数。
 
@@ -43,6 +44,18 @@ void key_event_list_destroy(key_event_list_data *list){
 
 
 
+
+int key_input_event_handle(struct editor_input_context *ctx,screen_state state,wchar_t wchr){
+    if(ctx == NULL){
+        return -1;
+    }
+
+    
+
+
+
+    
+}
 
 
 
