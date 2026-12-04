@@ -93,42 +93,57 @@ int key_check_ivent_condition(const struct editor_state *state,screen_state scr_
     }
 }
 
-int check_func_to_action_mapping_table(screen_state scr_state,key_action_id action){
-    // 共通操作(CMN_ACT_*)は画面別の表に無いため対象外。
-    if(action < EDIT_ACT_BACKSPACE){
+// scr_stateの画面が使う操作IDの開始値(*action_offset)と件数(*action_range)を返す。
+// 件数は総数(_ACT_NUM)から開始値を引いたもの(例: 編集画面なら100〜115の16件)。
+// 表の添字は action_id - *action_offset で求める。
+// 返り値: 成功0、画面別の表を持たない画面・引数不正-1。
+int check_func_to_action_mapping_table(screen_state scr_state,
+                                       key_action_id *action_offset,
+                                       size_t *action_range){
+    if(action_offset == NULL || action_range == NULL){
         return -1;
     }
-    // 各画面のenumの先頭値が、その画面のアクションIDの開始番号(100,200,...)。
-    // 先頭値を引くと、画面別の表の添字になる。
-    size_t action_id_num = 0;
+
+    // 各画面のenumの先頭値が、その画面の操作IDの開始番号(100,200,...)。
+    key_action_id offset = 0;
+    size_t range = 0;
     switch(scr_state){
         case edit_screen_mode:
-            action_id_num = (size_t)(action - EDIT_ACT_BACKSPACE);
+            offset = EDIT_ACT_BACKSPACE;
+            range  = (size_t)(EDIT_ACT_NUM - EDIT_ACT_BACKSPACE);
             break;
         case filetree_screen_mode:
-            action_id_num = (size_t)(action - FT_ACT_SELECT_UP);
+            offset = FT_ACT_SELECT_UP;
+            range  = (size_t)(FT_ACT_NUM - FT_ACT_SELECT_UP);
             break;
         case file_browse_screen_mode:
-            action_id_num = (size_t)(action - FB_ACT_ENTER_EDIT);
+            offset = FB_ACT_ENTER_EDIT;
+            range  = (size_t)(FB_ACT_NUM - FB_ACT_ENTER_EDIT);
             break;
         case line_jump_mode:
-            action_id_num = (size_t)(action - JUMP_ACT_DIGIT);
+            offset = JUMP_ACT_DIGIT;
+            range  = (size_t)(JUMP_ACT_NUM - JUMP_ACT_DIGIT);
             break;
         case setting_screen_mode:
-            action_id_num = (size_t)(action - SET_ACT_BACK);
+            offset = SET_ACT_BACK;
+            range  = (size_t)(SET_ACT_NUM - SET_ACT_BACK);
             break;
         case editor_command_mode:
-            action_id_num = (size_t)(action - CMD_ACT_INPUT_CHAR);
+            offset = CMD_ACT_INPUT_CHAR;
+            range  = (size_t)(CMD_ACT_NUM - CMD_ACT_INPUT_CHAR);
             break;
         case ask_make_file_mode:
-            action_id_num = (size_t)(action - MKFILE_ACT_CHAR);
+            offset = MKFILE_ACT_CHAR;
+            range  = (size_t)(MKFILE_ACT_NUM - MKFILE_ACT_CHAR);
             break;
         default:
             // start_menu / error / log_error は画面別の表を持たない。
             return -1;
     }
 
-    return (int)action_id_num;
+    *action_offset = offset;
+    *action_range = range;
+    return 0;
 }
 
 
