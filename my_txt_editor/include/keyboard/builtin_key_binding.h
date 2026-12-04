@@ -140,6 +140,9 @@ typedef enum{
     MKFILE_ACT_NUM       = 703, // 新規ファイル作成の操作の総数。操作としては使わない。
 }make_file_action;
 
+
+#define SCREEN_STATE_ACTION_OFFSET(scr_state)
+
 // 割り当てを有効にする追加条件。カーソル表示状態や検索モードで動作を変えるのに使う。
 typedef enum{
     BIND_ANY          = 0, // 画面が一致すれば常に有効。
