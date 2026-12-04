@@ -46,18 +46,18 @@ int destory_command_mode(struct editor_state *state){
 }
 
 // コマンドモードの1文字入力を処理する。'q'で終了し、それ以外は入力文字列へ反映する。
-// 返り値: 続けるならtrue、終了するならfalse。
-bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result){
+// 返り値: 続けるなら0、終了するなら1。
+int handle_command_mode(struct editor_state *state,wchar_t chr,int input_result){
     if(state == NULL){
-        return true;
+        return 0;
     }
 
     if(input_result == ERR){
-        return true;
+        return 0;
     }
 
     if(chr == L'q'){
-        return false;
+        return 1;
     }
 
     command_str_data *tmp_cmd_str_data = &state->command_mode_data.command_str_data;
@@ -74,7 +74,7 @@ bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result
     else if(input_result == KEY_CODE_YES){
         if(chr == KEY_BACKSPACE){
             if(tmp_cmd_str_data->command_str_len < 1){
-                return true;
+                return 0;
             }
             
             backspace_command_str(state);
@@ -88,7 +88,7 @@ bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result
 
 
   
-    return true;
+    return 0;
 }
 
 

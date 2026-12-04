@@ -96,10 +96,10 @@ static size_t lsp_parse_content_length(const char *header)
     return SIZE_MAX;
 }
 
-// chが英数字か/-._~ならURIへそのままコピーできるので非0を返す。
+// chが英数字か/-._~ならURIへそのままコピーできるので0、それ以外は1を返す。
 static int lsp_is_uri_safe(unsigned char ch)
 {
-    return isalnum(ch) || ch == '/' || ch == '-' || ch == '.' || ch == '_' || ch == '~';
+    return (isalnum(ch) || ch == '/' || ch == '-' || ch == '.' || ch == '_' || ch == '~') ? 0 : 1;
 }
 
 // lspを未接続の値で初期化する(既存の接続は閉じない)。NULLなら何もしない。
@@ -242,7 +242,7 @@ int lsp_path_to_file_uri(char *uri, size_t uri_size, const char *path)
     for(size_t i = 0; path[i] != NUL_; i++){
         unsigned char ch = (unsigned char)path[i];
 
-        if(lsp_is_uri_safe(ch)){
+        if(lsp_is_uri_safe(ch) == 0){
             if(pos + 1 >= uri_size){
                 uri[0] = NUL_;
                 return -1;

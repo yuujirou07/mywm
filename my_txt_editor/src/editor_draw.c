@@ -9,24 +9,24 @@
 
 
 // 線の向きから描画範囲・移動量・罫線文字を求める。
-// 返り値: 縦線か横線ならtrue、斜め線ならfalse。
-static bool line_draw_info(struct pos start_pos, struct pos end_pos,
+// 返り値: 縦線か横線なら0、斜め線なら1。
+static int line_draw_info(struct pos start_pos, struct pos end_pos,
                 int *range, int *step_x, int *step_y, chtype *line_ch){
     if(start_pos.x == end_pos.x){
         *range = abs(start_pos.y - end_pos.y);
         *step_x = 0;
         *step_y = 1;
         *line_ch = ACS_VLINE;
-        return true;
+        return 0;
     }
     if(start_pos.y == end_pos.y){
         *range = abs(start_pos.x - end_pos.x);
         *step_x = 1;
         *step_y = 0;
         *line_ch = ACS_HLINE;
-        return true;
+        return 0;
     }
-    return false;
+    return 1;
 }
 
 // start_posからstep方向へrangeセル分の罫線を描く。
@@ -37,14 +37,14 @@ static void draw_full_line(struct pos start_pos, int range, int step_x, int step
     }
 }
 
-// セルの罫線が壊れていれば描き直す。返り値: 正しかったら1、描き直したら0。
+// セルの罫線が壊れていれば描き直す。返り値: 正しかったら0、描き直したら1。
 static int fix_line_cell(int y, int x, chtype line_ch){
     if(mvinch(y, x) == line_ch){
-        return 1;
+        return 0;
     }
     move(y, x);
     addch(line_ch);
-    return 0;
+    return 1;
 }
 
 // 両端から罫線を確かめ、壊れたセルだけ補修する。
@@ -52,17 +52,17 @@ static void fix_line_damage(struct pos start_pos, int range, int step_x, int ste
     int is_fixed_all = 0;
 
     for(int i = 0; i < range; i++){
-        is_fixed_all += fix_line_cell(
+        is_fixed_all += (fix_line_cell(
             start_pos.y + i * step_y,
             start_pos.x + i * step_x,
             line_ch
-        );
+        ) == 0);
 
-        is_fixed_all += fix_line_cell(
+        is_fixed_all += (fix_line_cell(
             start_pos.y + (range - i) * step_y,
             start_pos.x + (range - i) * step_x,
             line_ch
-        );
+        ) == 0);
 
         // 両端から見て正常なセルが2つ続いたら、内側は無事とみなして打ち切る。
         if(is_fixed_all >= 2){
@@ -133,12 +133,12 @@ void draw_line(struct pos start_pos,struct pos end_pos,enum line_mode mode){
     int step_y;
     chtype line_ch;
 
-    if(!line_draw_info(
+    if(line_draw_info(
         start_pos, end_pos,
         &range,
         &step_x,
         &step_y,
-        &line_ch)){
+        &line_ch) != 0){
         return;
     }
 
@@ -675,9 +675,9 @@ struct pos editor_cursor_write_area_pos(struct editor_state *state){
     return (struct pos){state->cursor.file_pos.x,state->cursor.file_pos.y - state->scr.scr_start_num};
 }
 
-bool editor_cursor_is_visible(struct editor_state *state){
+int editor_cursor_is_visible(struct editor_state *state){
     struct pos pos = editor_cursor_screen_pos(state);
-    return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end);
+    return (pos.y >= state->write_area.y_start && pos.y < state->write_area.y_end) ? 0 : 1;
 }
 
 int draw_screen_back_ground(struct editor_state *state){

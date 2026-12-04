@@ -10,9 +10,9 @@
 int check_child_num(DIR *dir);
 static int is_dot_entry(const char *name);
 
-// nameが"."か".."なら1を返す(一覧から除外するため)。
+// nameが"."か".."なら0、それ以外は1を返す(一覧から除外するため)。
 static int is_dot_entry(const char *name){
-    return strcmp(name,".") == 0 || strcmp(name,"..") == 0;
+    return (strcmp(name,".") == 0 || strcmp(name,"..") == 0) ? 0 : 1;
 }
 
 struct root_node *create_tree(const char *path){
@@ -50,7 +50,7 @@ struct root_node *create_tree(const char *path){
         struct dirent *root_dirent = readdir(Root_DIR);
         if(root_dirent == NULL)break;
 
-        if(is_dot_entry(root_dirent->d_name))continue;
+        if(is_dot_entry(root_dirent->d_name) == 0)continue;
 
         struct table *child = &Root_Node->c_table[load_num];
         const char *separator = strcmp(root_path,"/") == 0 ? "" : "/";
@@ -80,7 +80,7 @@ int check_child_num(DIR *dir){
     int c_count = 0;
     struct dirent *entry;
     while((entry = readdir(dir)) != NULL){
-        if(is_dot_entry(entry->d_name))continue;
+        if(is_dot_entry(entry->d_name) == 0)continue;
         c_count++;
     }
     rewinddir(dir);

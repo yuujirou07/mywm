@@ -174,7 +174,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
     }
 
     // 挿入先(line+1)を空けるための空き行スロットが末尾に無ければ、行情報配列を伸ばす
-    if(!editor_ensure_row_capacity(state, (int)used_rows + 1)){
+    if(editor_ensure_row_capacity(state, (int)used_rows + 1) != 0){
         return -1;
     }
 

@@ -43,7 +43,7 @@ typedef struct{
 
 int init_command_mode(struct editor_state *editor_state);
 
-bool handle_command_mode(struct editor_state *state,wchar_t chr,int input_result);
+int handle_command_mode(struct editor_state *state,wchar_t chr,int input_result);
 
 int cursor_set_command_mode_position(struct editor_state *state);
 

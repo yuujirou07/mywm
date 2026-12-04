@@ -175,14 +175,14 @@ void editor_free_text_buffer(struct editor_state *state){
 }
 
 // 旧バッファを解放し、line_count行分の情報とtotal_capacity個のセルをゼロ初期化で確保する。
-// 返り値: 成功true、失敗false。行オフセット・容量は呼び出し側で設定する。
-bool editor_alloc_text_buffer(struct editor_state *state, int line_count, long total_capacity){
+// 返り値: 成功0、失敗1。行オフセット・容量は呼び出し側で設定する。
+int editor_alloc_text_buffer(struct editor_state *state, int line_count, long total_capacity){
     if(state == NULL || line_count < 1 || total_capacity < 1){
-        return false;
+        return 1;
     }
     // 要素数×sizeof(wint_t)がsize_tを超えないことを確認する
     if((size_t)total_capacity > SIZE_MAX / sizeof(wint_t)){
-        return false;
+        return 1;
     }
 
     editor_free_text_buffer(state);
@@ -194,30 +194,30 @@ bool editor_alloc_text_buffer(struct editor_state *state, int line_count, long t
     if(state->str.wint_line_str_data == NULL || state->str.line == NULL ||
        state->str.line_offset == NULL || state->str.line_cap == NULL){
         editor_free_text_buffer(state);
-        return false;
+        return 1;
     }
     
     state->str.total_capacity = total_capacity;
     state->str.line_capacity  = line_count;
-    return true;
+    return 0;
 }
 
 // line行にneedセル以上を確保し、後続行のデータとオフセットも更新する。
-// 返り値: 成功true、失敗false。成功時は既存のセルポインタが無効になり得る。
-bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
+// 返り値: 成功0、失敗1。成功時は既存のセルポインタが無効になり得る。
+int editor_ensure_line_cap(struct editor_state *state, int line, int need){
     if(state == NULL || state->str.wint_line_str_data == NULL ||
        state->str.line_offset == NULL || state->str.line_cap == NULL){
-        return false;
+        return 1;
     }
     
     if(line < 0 || line >= state->str.line_capacity || need < 0){
-        return false;
+        return 1;
     }
     if(need <= state->str.line_cap[line]){
-        return true;
+        return 0;
     }
     if(need > EDITOR_LINE_COL_MAX_){
-        return false;
+        return 1;
     }
 
     // 1行を伸ばすと後続行を丸ごとずらすため、倍々で伸ばして回数を減らす。
@@ -235,7 +235,7 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
     long new_total = state->str.total_capacity + delta;//拡張後の合計要素数
 
     if(new_total < 0 || (size_t)new_total > SIZE_MAX / sizeof(wint_t)){
-        return false;
+        return 1;
     }
 
     wint_t *buf = 
@@ -245,7 +245,7 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
         );
 
     if(buf == NULL){
-        return false;
+        return 1;
     }
 
     // 対象行の直後から末尾までをdelta分後方へ動かし、空いた隙間を0で埋める
@@ -266,18 +266,18 @@ bool editor_ensure_line_cap(struct editor_state *state, int line, int need){
     state->str.wint_line_str_data = buf;
     state->str.line_cap[line]     = new_cap;
     state->str.total_capacity     = new_total;
-    return true;
+    return 0;
 }
 
 // 行情報配列をneed_rows行以上へ拡張する(本文セルの容量は増やさない)。
-// 返り値: 成功true、失敗false。
-bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
+// 返り値: 成功0、失敗1。
+int editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     if(state == NULL || state->str.line == NULL || state->str.line_offset == NULL ||
        state->str.line_cap == NULL || need_rows < 0){
-        return false;
+        return 1;
     }
     if(need_rows <= state->str.line_capacity){
-        return true;
+        return 0;
     }
 
     int old_cap = state->str.line_capacity;
@@ -299,7 +299,7 @@ bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     if(line_offset != NULL) state->str.line_offset = line_offset;
     if(line_cap != NULL)    state->str.line_cap    = line_cap;
     if(line == NULL || line_offset == NULL || line_cap == NULL){
-        return false;
+        return 1;
     }
 
     // 新しく増えた行スロットは、総容量の末尾を指す空行として初期化しておく
@@ -310,7 +310,7 @@ bool editor_ensure_row_capacity(struct editor_state *state, int need_rows){
     }
 
     state->str.line_capacity = new_cap;
-    return true;
+    return 0;
 }
 
 // buffのタブを展開した必要セル数の上限を返す(CR/LFは除く)。
@@ -411,7 +411,7 @@ void load_all_lines(struct editor_state *state){
     }
     long total_capacity = total_cells + line_count * EDITOR_LINE_COL_SLACK_;
 
-    if(!editor_alloc_text_buffer(state, (int)line_count, total_capacity)){
+    if(editor_alloc_text_buffer(state, (int)line_count, total_capacity) != 0){
         editor_error_screen(state, "can not allocate file buffer");
         exit(1);
     }
@@ -960,7 +960,7 @@ int init_text_buffer(struct editor_state *state){
         printf("line buffer size is too large");
         return 1;
     }
-    if(!editor_alloc_text_buffer(state, line_cap, (long)line_cap * default_line_cols)){
+    if(editor_alloc_text_buffer(state, line_cap, (long)line_cap * default_line_cols) != 0){
         printf("state.str.wint_line_str_data calloc error");
         return 1;
     }

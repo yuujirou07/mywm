@@ -71,10 +71,10 @@ void fb_set_path_input_mode(struct file_browse_state *file_browse,bool flag){
     file_browse->path_input_mode = flag;
 }
 
-// パス入力モードの有効状態を返す。NULLならfalse。
-bool fb_get_path_input_mode(struct file_browse_state *file_browse){
-    if(file_browse == NULL)return 0;
-    return file_browse->path_input_mode;
+// パス入力モードが有効なら0、無効なら1を返す。NULLなら1。
+int fb_get_path_input_mode(struct file_browse_state *file_browse){
+    if(file_browse == NULL)return 1;
+    return file_browse->path_input_mode ? 0 : 1;
 }
 
 // 選択行を上下へ1行動かす。allow_kjならk/jも移動キーとして扱う。
@@ -115,28 +115,28 @@ void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj){
     }
 }
 
-// ファイルブラウザ画面の移動・選択・復帰を処理する。返り値: 続けるならtrue。
-bool fb_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
+// ファイルブラウザ画面の移動・選択・復帰を処理する。返り値: 続けるなら0。
+int fb_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
     struct editor_state *state = ctx->state;
     struct file_browse_state *file_browse = &state->file_browse;
 
 
     if (ch == CTRL_('f')) {
         restore_edit_screen(state);
-        return true;
+        return 0;
     }
 
     // 入力モード中はパス欄の編集だけを、それ以外は一覧の選択操作だけを処理する。
-    if(fb_get_path_input_mode(file_browse)){
-        return fb_input_handle(state, input_result, ch) != 0;
+    if(fb_get_path_input_mode(file_browse) == 0){
+        return fb_input_handle(state, input_result, ch);
     }
-    return fb_select_mode_handle(state, input_result, ch) != 0;
+    return fb_select_mode_handle(state, input_result, ch);
 }
 
 
 
 
-// 選択モードの入力を処理する。返り値: 継続1、終了0。
+// 選択モードの入力を処理する。返り値: 継続0、終了1。
 int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t wchr){
     struct file_browse_state *file_browse = &state->file_browse;
     wint_t ch = wchr;
@@ -147,7 +147,7 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
     //パスインプットモード判定
     if(ch == 'i'){
         fb_enter_input_mode(state);
-        return true;
+        return 0;
     }
 
     //選択モードでは一覧の移動・決定だけを行う
@@ -170,7 +170,7 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
                         false);
                 }
 
-                return true;
+                return 0;
             }
 
             if(ch == KEY_MOUSE){
@@ -183,7 +183,7 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
 
                 char *child_dir = NULL;
                 if((child_dir = strrchr(file_browse->path_name,'/'))==NULL){
-                    return 1;
+                    return 0;
                 }
                 if(strchr(file_browse->path_name,'/') == child_dir){
                     *(child_dir+1) = NUL_;
@@ -224,7 +224,7 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
                                         path_name, separator, select_state.select_name);
                 if(path_len < 0 || (size_t)path_len >= sizeof(now_path_name)){
                     editor_error_screen(state, "path too long");
-                    return true;
+                    return 0;
                 }
                 memcpy(file_browse->path_name, now_path_name, (size_t)path_len + 1);
                 file_browse->select_line.now_logical_line = 0;
@@ -269,10 +269,10 @@ int fb_select_mode_handle(struct editor_state *state, int input_result, wchar_t 
 
     //選択モードではk/jでも移動できる
     fb_move_line(state, ch, true);
-    return 1;
+    return 0;
 }
 
-// パス入力欄を編集中の入力を処理する。返り値: 継続1、終了0。
+// パス入力欄を編集中の入力を処理する。返り値: 継続0、終了1。
 int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
     struct file_browse_state *file_browse = &state->file_browse;
     wint_t ch = wchr;
@@ -311,14 +311,14 @@ int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
         else if(ch == '\t' || ch == NUL_ || ch == '\r' || ch == '\n' || ch == KEY_ENTER){
             
             const wchar_t *path = fb_now_open_path_name(NULL,get);
-            if(path == NULL)return true;
+            if(path == NULL)return 0;
             char char_old_path[PATH_MAX];
             size_t converted = wcstombs(char_old_path,path,sizeof(char_old_path) - 1);
             if(converted == (size_t)-1){
                 error_log_("wcstombs argument error");
                 char *err = strerror(errno);
                 fputs(err,stderr);
-                return true;
+                return 0;
             }
             char_old_path[converted] = NUL_;
 
@@ -326,12 +326,12 @@ int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
             enum path_type path_state = get_path_type(char_old_path);
             if(path_state == PATH_TYPE_FILE){
                 fb_input_path_open(state,&state->input_ctx->syntax_data);
-                return 1;
+                return 0;
             }
             
 
             int selected_line = file_browse->select_line.now_line;
-            if(selected_line < 0 || selected_line >= file_browse->dir_name_table_num)return true;
+            if(selected_line < 0 || selected_line >= file_browse->dir_name_table_num)return 0;
 
             int candidate_rows = selected_line + 1;
             struct dir_table candidates[candidate_rows];
@@ -339,12 +339,12 @@ int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
             //もし選択行よりメンバが少なかったらバグっているのでエラー画面を出す
             if(candidate_count <= selected_line){
                 editor_error_screen(state,"directory error");
-                return true;
+                return 0;
             }
             struct dir_table *candidate = &candidates[selected_line];
             if(path == NULL){
                 error_log_("can not get open path name");
-                return true;
+                return 0;
             }
         
             char *last_slash = strrchr(char_old_path,'/');
@@ -370,13 +370,13 @@ int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
             }
             if(candidate->d_type == DT_REG){
                 fb_input_path_open(state,&state->input_ctx->syntax_data);
-                return 1;
+                return 0;
             }
         }
 
 
         if(ch == 'q'){
-            return 0;
+            return 1;
         }
 
         //親ディレクトリ内の候補の更新
@@ -415,7 +415,7 @@ int fb_input_handle(struct editor_state *state, int input_result, wchar_t wchr){
         }
     //入力モードではk/jは文字入力なので上下キーだけで移動する
     fb_move_line(state, ch, false);
-    return 1;
+    return 0;
 }
 
 
@@ -498,7 +498,7 @@ void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
     // パス入力中の一覧は入力パスの親から作るので、同じディレクトリを前に付ける。
     const char *base_path = state->file_browse.path_name;
     char input_dir[PATH_MAX];
-    if(fb_get_path_input_mode(&state->file_browse)){
+    if(fb_get_path_input_mode(&state->file_browse) == 0){
         struct dir_table now_path = {0};
         fb_now_open_path_name(&now_path,get);
         char *last_slash = (now_path.path_name != NULL) ? strrchr(now_path.path_name,'/') : NULL;
@@ -616,7 +616,7 @@ void fb_draw(struct editor_input_context *ctx){
     fb_draw_select_scene_color(state,state->file_browse.dir_name_table_num,PAIR_SELECT_);
 
     //サーチボックスの描画とサーチボックス内のパス描画
-    if(fb_get_path_input_mode(&state->file_browse)){
+    if(fb_get_path_input_mode(&state->file_browse) == 0){
         my_cur_set(state,true);
 
         struct box search_box = state->file_browse.search_box;
@@ -653,7 +653,7 @@ void fb_mouse_event(WINDOW *win, MEVENT *event, struct editor_state *state,int d
     (void)win;
 
     if(event->bstate & BUTTON1_DOUBLE_CLICKED){
-        if(box_contains_point(state->file_browse.box,(struct pos){event->x,event->y})){
+        if(box_contains_point(state->file_browse.box,(struct pos){event->x,event->y}) == 0){
 
             
         

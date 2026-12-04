@@ -112,8 +112,8 @@ void ft_open_select_item(syntax *syntax,struct editor_state *state){
 
 
 // ツリー画面の入力(開閉・幅変更・マウス操作・行ジャンプ)を処理する。
-// 返り値: qによる終了要求はfalse、それ以外はtrue。
-bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int input_result){
+// 返り値: qによる終了要求は1、それ以外は0。
+int handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int input_result){
     struct editor_state *state = ctx->state;
     file_tree_data *tmp_file_tree = &state->file_tree_data;
 
@@ -127,7 +127,7 @@ bool handle_filetree_screen_input(struct editor_input_context *ctx,wint_t ch,int
         ft_handle_normal_mode(ctx,ch);
     }
 
-    return true;
+    return 0;
 }
 
 
@@ -223,7 +223,7 @@ int ft_move_select_line(file_tree_data *file_tree,int diff){
 }
 
 // 通常モードの1文字入力を処理する(j/kで選択移動、Enterで開く)。
-// 返り値: qならfalse、それ以外は真。
+// 返り値: qなら1、それ以外は0。
 int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
 
     struct editor_state *state = ctx->state;
@@ -246,14 +246,14 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
     if(wchr == CTRL_('n')){
         // ツリーを出したキーと同じキーで閉じる。
         hide_filetree(state);
-        return true;
+        return 0;
     }
     else if(wchr == CTRL_('h')){
         editor_set_screen_state(state,line_jump_mode);
         reset_jump_mode(state);
         state->render_flags |= RENDER_LINE_JUMP;
     }
-    if(wchr == 'q')return false;
+    if(wchr == 'q')return 1;
     if(wchr == KEY_MOUSE){
         handle_mouse(ctx,0);
     }

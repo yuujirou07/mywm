@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
     }
 
     // 起動引数の解析は、ctx->stateの借用先が決まってから行う。
-    bool startup_timer = parse_argument(&input_context, argc, argv);
+    bool startup_timer = (parse_argument(&input_context, argc, argv) == 0);
 
    //カスタム設定のバグになる値を検出する関数の設置
     init_settings_data(&state);
@@ -85,7 +85,7 @@ int main(int argc, char *argv[])
     input_context.win = win;
 
     // 起動時にLSPを起動する設定なら、カレントディレクトリをルートとして起動する。
-    if(is_lsp_enabled(&state) && state.settings_data.lsp.lsp_launch_startup_editor){
+    if(is_lsp_enabled(&state) == 0 && state.settings_data.lsp.lsp_launch_startup_editor){
         struct lsp_process *lsp = lsp_run(state.file_browse.path_name,state.settings_data.lsp.lsp_language);
         if(lsp != NULL && lsp_server_data_add(&input_context.lsp_server_data,lsp) != 0){
             lsp_close_server(lsp);
@@ -154,14 +154,14 @@ int main(int argc, char *argv[])
         
     while (running) {
         
-        if(is_lsp_enabled(&state) && is_lsp_running(&input_context)){
+        if(is_lsp_enabled(&state) == 0 && is_lsp_running(&input_context) == 0){
             lsp_poll_all(&input_context.lsp_server_data,state.settings_data.lsp.lsp_epoll_timeout_ms);
         }
 
         //スタートメニュー実行判定
         if(open_start_menu && start_menu != NULL){
             editor_set_screen_state(&state, start_menu_screen_mode);
-            running = editor_handle_screen_input(&input_context, OK, 0);
+            running = (editor_handle_screen_input(&input_context, OK, 0) == 0);
             if(running == false)break;
             continue;
         }
@@ -240,7 +240,7 @@ int main(int argc, char *argv[])
             continue;
         }
 
-        running = editor_handle_screen_input(&input_context, input_result, ch);
+        running = (editor_handle_screen_input(&input_context, input_result, ch) == 0);
         continue;
     }
     // 終了処理。確保と逆順に解放し、最後にend_processでncursesを終了する。
@@ -320,12 +320,12 @@ static void end_process(struct editor_state *state){
 }
 
 
-// 起動引数をctxへ反映する。返り値: 起動時間ログを記録するなら1、それ以外0。
+// 起動引数をctxへ反映する。返り値: 起動時間ログを記録するなら0、それ以外1。
 // mylspでLSPを有効にし、sttimeで起動時間ログのパスを設定する。
 static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]){
     if(ctx == NULL || ctx->state == NULL || argv == NULL ||
        argc <= startuptime_log_file_argument_num_){
-        return 0;
+        return 1;
     }
 
     const char *mode = argv[startuptime_log_file_argument_num_];
@@ -333,11 +333,11 @@ static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]
     // mylspはLSPを有効にして起動する指定。ログは出さない。
     if(strcmp(mode,"mylsp") == 0){
         ctx->state->mylsp_use = true;
-        return 0;
+        return 1;
     }
 
     if(strcmp(mode,"sttime") != 0){
-        return 0;
+        return 1;
     }
 
     // スタートメニューはこのパスを借用するだけなので、寿命のある静的領域へ格納する。
@@ -346,11 +346,11 @@ static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]
         sizeof(startuptime_log_file_path_name),
         EDITOR_LOG_DIR_ "/startuptime_log.log") != 0){
         error_log_write("path to long");
-        return 0;
+        return 1;
     }
 
     ctx->start_menu_screen.startup_log_path = startuptime_log_file_path_name;
-    return 1;
+    return 0;
 }
 
 

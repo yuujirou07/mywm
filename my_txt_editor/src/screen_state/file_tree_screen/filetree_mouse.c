@@ -10,11 +10,11 @@
 #include "ftj.h"
 #include "editor_screen.h"
 
-static bool file_tree_is_on_outline(struct editor_state *state,MEVENT *ev);
-static bool is_within_double_click(struct timespec st);
+static int file_tree_is_on_outline(struct editor_state *state,MEVENT *ev);
+static int is_within_double_click(struct timespec st);
 static double get_time_elapsed_MS(struct timespec time);
 static int file_tree_outline_first_click_process(struct editor_state *state);
-static bool editor_click_move_cursor(struct editor_state *state, const MEVENT *ev);
+static int editor_click_move_cursor(struct editor_state *state, const MEVENT *ev);
 static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVENT mev);
 
 // マウスイベントでツリーの開閉・ファイル読込・境界ドラッグ開始・編集画面への移行を処理する。
@@ -32,7 +32,7 @@ int ft_mouse_event(struct editor_input_context *ctx){
 
             ft_outline_click_data *tmp_outline_click_data =
                         &state->file_tree_data.outline_click_data;
-            if(file_tree_is_on_outline(state,ev) == true){
+            if(file_tree_is_on_outline(state,ev) == 0){
                 tmp_outline_click_data->outline_click_count++;   
                 //クリックが1っ回目かの判定
                 if(tmp_outline_click_data->outline_click_count == 1){
@@ -41,7 +41,7 @@ int ft_mouse_event(struct editor_input_context *ctx){
                 // 2回目のクリックが間隔内ならリサイズを開始する。
                 else if(tmp_outline_click_data->outline_click_count == 2){
                     struct timespec st_time = tmp_outline_click_data->first_click_time;
-                    tmp_ft_data->is_grabed = is_within_double_click(st_time);
+                    tmp_ft_data->is_grabed = (is_within_double_click(st_time) == 0);
                     tmp_outline_click_data->outline_click_count = 0;                     
                 }  
             }
@@ -96,7 +96,7 @@ int ft_mouse_event(struct editor_input_context *ctx){
         // 枠線のクリックでファイルが開かないよう、枠線分の幅を除く。
         ft_box.w--;
         // ファイルツリー内クリック時の処理
-        if(box_contains_point(ft_box,(struct pos){ev->x,ev->y})){
+        if(box_contains_point(ft_box,(struct pos){ev->x,ev->y}) == 0){
            ft_mouse_click_event(&ctx->syntax_data, state,*ev); 
 
         }
@@ -121,14 +121,14 @@ int ft_mouse_event(struct editor_input_context *ctx){
             comb_write_possible_area_to_box(state->write_area);
 
         //編集画面内でのスクロール
-        if(box_contains_point(tmp_write_area_box,(struct pos){ev->x,ev->y})){
+        if(box_contains_point(tmp_write_area_box,(struct pos){ev->x,ev->y}) == 0){
             editor_set_screen_state(state,edit_screen_mode);
             my_cur_set(state,true);
         }
         //ファイルツリー内でのスクロール
         else if(box_contains_point(
             state->file_tree_data.ft_box,
-            (struct pos){ev->x,ev->y})){
+            (struct pos){ev->x,ev->y}) == 0){
 
         
 
@@ -192,19 +192,19 @@ int ft_mouse_event(struct editor_input_context *ctx){
     return 0;
 }
 
-// 1回目のクリック時刻stからダブルクリック判定間隔内ならtrueを返す。
-static bool is_within_double_click(struct timespec st){
-    return (trunc(get_time_elapsed_MS(st)) < MOUSE_DOUBLE_CLICK_INTERVAL_);
+// 1回目のクリック時刻stからダブルクリック判定間隔内なら0、間隔外なら1を返す。
+static int is_within_double_click(struct timespec st){
+    return (trunc(get_time_elapsed_MS(st)) < MOUSE_DOUBLE_CLICK_INTERVAL_) ? 0 : 1;
 }
 
 // 編集領域内のクリックならその位置へカーソルを移して編集画面にする。
-// 返り値: 移動したらtrue、領域外ならfalse。
-static bool editor_click_move_cursor(struct editor_state *state, const MEVENT *ev){
+// 返り値: 移動したら0、領域外なら1。
+static int editor_click_move_cursor(struct editor_state *state, const MEVENT *ev){
     struct pos mouse_pos = {ev->x,ev->y};
     //editor_mouse_to_buffer_posは領域外でエラーログを出すため先に範囲判定する
     struct box write_area_box = comb_write_possible_area_to_box(state->write_area);
-    if(!box_contains_point(write_area_box,mouse_pos)){
-        return false;
+    if(box_contains_point(write_area_box,mouse_pos) != 0){
+        return 1;
     }
 
     struct pos rel_pos = editor_mouse_to_buffer_pos(state,mouse_pos);
@@ -214,13 +214,13 @@ static bool editor_click_move_cursor(struct editor_state *state, const MEVENT *e
     editor_set_cursor(state,logical_pos.y,logical_pos.x);
     editor_set_screen_state(state,edit_screen_mode);
     my_cur_set(state,true);
-    return true;
+    return 0;
 }
 
-//マウス座標がファイルツリーの枠線の上にあるかの判定
-static bool file_tree_is_on_outline(struct editor_state *state,MEVENT *ev){
+//マウス座標がファイルツリーの枠線の上にあるかの判定(上なら0、それ以外は1)
+static int file_tree_is_on_outline(struct editor_state *state,MEVENT *ev){
     int out_line_pos_x = state->file_tree_data.ft_box.pos.x + state->file_tree_data.ft_box.w;
-    return (out_line_pos_x == ev->x || out_line_pos_x - 1 == ev->x);
+    return (out_line_pos_x == ev->x || out_line_pos_x - 1 == ev->x) ? 0 : 1;
 }
 
 // 枠線の1回目のクリックを処理する。ダブルクリックリサイズが無効なら即リサイズ開始、

@@ -2,8 +2,8 @@
 #include "editor_screen.h"
 #include "editor_types.h"
 
-// 未保存ファイルの作成確認と新規ファイル名入力を処理する。返り値: 続けるならtrue。
-bool handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch){
+// 未保存ファイルの作成確認と新規ファイル名入力を処理する。返り値: 続けるなら0。
+int handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch){
     //入力画面時処理
     if(state->make_file_mode_status.is_input_scene){
         int input_limit = state->write_file_name_area.w - 2;
@@ -28,7 +28,7 @@ bool handle_ask_make_file_mode_input(struct editor_state *state, int input_resul
         else if(ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == ' '){
             //もし何も入力されていなかったら
             if(state->make_file_mode_status.new_file_name_counter <= 0){
-                return true;
+                return 0;
             }
             state->make_file_mode_status.
                 new_file_name[state->make_file_mode_status.new_file_name_counter] = NUL_;
@@ -40,7 +40,7 @@ bool handle_ask_make_file_mode_input(struct editor_state *state, int input_resul
 
             save_file(state);
 
-            if(editor_get_screen_state(state) == error_screen_mode)return true;
+            if(editor_get_screen_state(state) == error_screen_mode)return 0;
 
             state->make_file_mode_status.new_file_name_counter = 0;
             state->make_file_mode_status.is_input_scene = false;
@@ -61,7 +61,7 @@ bool handle_ask_make_file_mode_input(struct editor_state *state, int input_resul
             state->make_file_mode_status.is_input_scene = true;
             state->cursor.is_cur_show = true;
             state->render_flags |= RENDER_MAKE_FILE;
-            return true;
+            return 0;
 
         }
         else if(ch == 'n'){
@@ -76,7 +76,7 @@ bool handle_ask_make_file_mode_input(struct editor_state *state, int input_resul
         }
 
     }
-    return true;
+    return 0;
 }
 
 // 画面中央を基準に作成確認枠を計算して*file_boxへ保存し、描画を予約する。winは未使用。

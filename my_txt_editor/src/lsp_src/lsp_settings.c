@@ -8,8 +8,8 @@
 #include "editor.h"
 #include "editor_log.h"
 
-bool is_lsp_enabled(struct editor_state *state){
-    return state != NULL && state->settings_data.lsp.lsp_use;
+int is_lsp_enabled(struct editor_state *state){
+    return (state != NULL && state->settings_data.lsp.lsp_use) ? 0 : 1;
 }
 
 struct lsp_process *lsp_run(const char *root_path,const char *language){
@@ -134,18 +134,18 @@ struct lsp_process *lsp_get_active(struct editor_input_context *ctx){
     return ctx->lsp_server_data.lsp_proc_list[0];
 }
 
-bool is_lsp_running(struct editor_input_context *ctx){
+int is_lsp_running(struct editor_input_context *ctx){
     if(ctx == NULL){
-        return false;
+        return 1;
     }
 
     lsp_server_data *data = &ctx->lsp_server_data;
     for(size_t i = 0;i < data->lsp_proc_num;i++){
         if(data->lsp_proc_list[i] != NULL && data->lsp_proc_list[i]->epfd >= 0){
-            return true;
+            return 0;
         }
     }
-    return false;
+    return 1;
 }
 
 // lsp->epfdでtimeout_ms待ち、受信メッセージを処理する。失敗時はepfdを閉じて-1にする。

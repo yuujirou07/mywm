@@ -398,8 +398,8 @@ struct pos editor_cursor_write_area_pos(struct editor_state *state);
 // 現在の論理カーソル行(ファイル先頭が0)を返す。
 int editor_cursor_logical_line_pos(struct editor_state *state);
 
-// カーソル行が編集領域内に見えているならtrueを返す。
-bool editor_cursor_is_visible(struct editor_state *state);
+// カーソル行が編集領域内に見えているなら0、見えていなければ1を返す。
+int editor_cursor_is_visible(struct editor_state *state);
 
 // cur_pos_push()/set_cur_pos()はeditor_mouse.hで宣言している。
 
@@ -415,8 +415,8 @@ int editor_set_cursor_unchecked(struct editor_state *state, int line, int col);
 void editor_set_cursor(struct editor_state *state, int line, int col);
 
 // 論理カーソル行をdelta行動かし、列を移動先の行へ丸める。
-// 返り値: 成功true、範囲外なら変更せずfalse。
-bool editor_move_cursor_line(struct editor_state *state, int delta);
+// 返り値: 成功0、範囲外なら変更せず1。
+int editor_move_cursor_line(struct editor_state *state, int delta);
 
 #include "editor_draw.h"
 #include "editor_file.h"

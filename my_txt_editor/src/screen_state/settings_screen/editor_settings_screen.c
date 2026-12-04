@@ -12,8 +12,8 @@ static void draw_explanation_str(const char *str,struct box box);
 settings_items_data *get_now_select_settings_item(settings_screen_data *screen_data);
 
 // 設定画面の入力(選択移動・値入力・Tabでの復帰)を処理する。確定値は設定本体へ反映しない。
-// 返り値: 入力モード外のqはfalse、それ以外true。
-bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_result){
+// 返り値: 入力モード外のqは1、それ以外0。
+int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_result){
     settings_screen_data *screen_data = &state->settings_screen_data;
 
     if(screen_data->value_input_mode){
@@ -34,7 +34,7 @@ bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input
             screen_data->input_value[screen_data->input_value_len] = WNUL_;
         }
         state->render_flags |= RENDER_SETTINGS;
-        return true;
+        return 0;
     }
     else if(input_result == OK && iswprint(ch)){
         for(int i = 0;i < screen_data->settings_item_data_num;i++){
@@ -50,7 +50,7 @@ bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input
         }
     }
 
-    if(ch == 'q')return false;
+    if(ch == 'q')return 1;
     if(input_result == ERR)editor_error_screen(state,"key input error");
     if(ch == '\t'){
         enum screen_state old_state = editor_get_screen_state_log(state,1);
@@ -72,7 +72,7 @@ bool handle_settings_screen_input(struct editor_state *state,wint_t ch,int input
         my_cur_set(state,true);
         state->render_flags |= RENDER_SETTINGS;
     }
-    return true;
+    return 0;
 }
 
 // 選択行をdeltaだけ動かす。端ではそのまま止める。

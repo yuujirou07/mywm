@@ -96,22 +96,22 @@ const wchar_t *comment_ev_str = L"//";
 
 
 
-// chが英数字かアンダースコアならtrueを返す。
-static bool is_word_char(wint_t ch){
-    return iswalnum(ch) || ch == L'_';
+// chが英数字かアンダースコアなら0、それ以外は1を返す。
+static int is_word_char(wint_t ch){
+    return (iswalnum(ch) || ch == L'_') ? 0 : 1;
 }
 
-// line[pos]からkeywordが単語境界付きで一致するか調べる。
-static bool keyword_at(const wint_t *line,int line_len,int pos,const wchar_t *keyword){
+// line[pos]からkeywordが単語境界付きで一致するか調べる。一致なら0、不一致なら1。
+static int keyword_at(const wint_t *line,int line_len,int pos,const wchar_t *keyword){
     int keyword_len = (int)wcslen(keyword);
-    if(keyword_len == 0 || keyword_len > line_len - pos)return false;
-    if(pos > 0 && is_word_char(line[pos - 1]))return false;
-    if(pos + keyword_len < line_len && is_word_char(line[pos + keyword_len]))return false;
+    if(keyword_len == 0 || keyword_len > line_len - pos)return 1;
+    if(pos > 0 && is_word_char(line[pos - 1]) == 0)return 1;
+    if(pos + keyword_len < line_len && is_word_char(line[pos + keyword_len]) == 0)return 1;
 
     for(int i = 0;i < keyword_len;i++){
-        if(line[pos + i] != (wint_t)keyword[i])return false;
+        if(line[pos + i] != (wint_t)keyword[i])return 1;
     }
-    return true;
+    return 0;
 }
 
 // line[pos]からwordsを照合し、最初に単語境界まで一致した語の長さを返す。不一致は0。
@@ -120,7 +120,7 @@ int find_syntax_word(const wint_t *line,int line_len,int pos,
     if(line == NULL || words == NULL || pos < 0 || pos >= line_len)return 0;
 
     for(size_t i = 0;i < word_count;i++){
-        if(words[i] != NULL && keyword_at(line,line_len,pos,words[i])){
+        if(words[i] != NULL && keyword_at(line,line_len,pos,words[i]) == 0){
             return (int)wcslen(words[i]);
         }
     }
@@ -349,7 +349,7 @@ static void color_text_cells(struct editor_state *state,int y,int x,int width,sh
         if(state->settings_data.auto_complete_settings_data.auto_complete_enabled &&
             state->edit_input_complete_data.show){
             struct box complete_box = complete_box_screen(state);
-            if(box_contains_point(complete_box,(struct pos){x + i,y}) == true){
+            if(box_contains_point(complete_box,(struct pos){x + i,y}) == 0){
                 start--;
                 break;
             }
@@ -410,11 +410,11 @@ int scan_syntax_method(syntax *syntax,wint_t *line_st_ptr,
     int line_len,int view_cols,int h,syntax_type mthod){
 
     for(int x = 0;x < line_len && x < view_cols;x++){
-        if(x > 0 && is_word_char(line_st_ptr[x - 1]))continue;
+        if(x > 0 && is_word_char(line_st_ptr[x - 1]) == 0)continue;
         if(!iswalpha(line_st_ptr[x]) && line_st_ptr[x] != L'_')continue;
 
         int start_x = x;
-        while(x < line_len && is_word_char(line_st_ptr[x]))x++;
+        while(x < line_len && is_word_char(line_st_ptr[x]) == 0)x++;
         int word_len = x - start_x;
         while(x < line_len && iswspace(line_st_ptr[x]))x++;
         int next_x = x;
@@ -492,7 +492,7 @@ int scan_syntax_variable(syntax *syntax,wint_t *line_st_ptr,
         if(!iswalpha(line_st_ptr[i]) && line_st_ptr[i] != L'_')continue;
 
         int st_pos_x = i;
-        while(i < limit && is_word_char(line_st_ptr[i]))i++;
+        while(i < limit && is_word_char(line_st_ptr[i]) == 0)i++;
         int word_len = i - st_pos_x;
         while(i < limit && iswspace(line_st_ptr[i]))i++;
         if(i < limit && line_st_ptr[i] == L'(')continue; // 関数宣言は変数色にしない(Method側が着色する)。

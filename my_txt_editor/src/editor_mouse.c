@@ -48,15 +48,15 @@ void handle_mouse(struct editor_input_context *ctx,int dir_num) {
 }
 
 
-// pがbの範囲内(右下の境界を含む)ならtrueを返す。
-bool box_contains_point(struct box b,struct pos p){
+// pがbの範囲内(右下の境界を含む)なら0、範囲外なら1を返す。
+int box_contains_point(struct box b,struct pos p){
     // 右端・下端も含める(<=)。枠線を含む箱でクリック判定をするための仕様。
     return(
         b.pos.x <= p.x && 
         b.pos.x + b.w >= p.x && 
         b.pos.y <= p.y && 
         b.pos.y + b.h >= p.y
-    );
+    ) ? 0 : 1;
 }
 
 // マウスの画面座標を編集領域左上基準の座標へ変換する。範囲外なら(-1,-1)。
@@ -74,7 +74,7 @@ struct pos editor_mouse_to_buffer_pos(struct editor_state *state,
         );                        
 
     struct pos tmp_pos = (struct pos){-1,-1};  
-    if(screen_pos_to_box_pos(write_area_box,mouse_pos,&tmp_pos)){
+    if(screen_pos_to_box_pos(write_area_box,mouse_pos,&tmp_pos) != 0){
         return tmp_pos;
     }
     return tmp_pos;  
@@ -82,9 +82,9 @@ struct pos editor_mouse_to_buffer_pos(struct editor_state *state,
 
 
 // p1をb1左上からの相対座標にして*rp1へ書く(右下境界を含む)。
-// 返り値: 成功false、範囲外true(*rp1は変更しない)。
-bool screen_pos_to_box_pos(struct box b1,struct pos p1,struct pos *rp1){
-    if(!box_contains_point(b1,p1)){return 1;}
+// 返り値: 成功0、範囲外1(*rp1は変更しない)。
+int screen_pos_to_box_pos(struct box b1,struct pos p1,struct pos *rp1){
+    if(box_contains_point(b1,p1) != 0){return 1;}
     *rp1 = (struct pos){p1.x - b1.pos.x,p1.y - b1.pos.y};
     return 0;
 }

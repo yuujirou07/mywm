@@ -7,8 +7,8 @@
 
 static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev);
 
-// 編集画面のキー入力を処理する。返り値: 続けるならtrue、qで終了するならfalse。
-bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
+// 編集画面のキー入力を処理する。返り値: 続けるなら0、qで終了するなら1。
+int handle_edit_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
 
@@ -26,23 +26,23 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         if(state->settings_data.built_in_syntax){
             set_syntax_data(&ctx->syntax_data,state);
         }
-        return true;
+        return 0;
     }
     else if(ch == CTRL_('h')){
         editor_set_screen_state(state, line_jump_mode);
         reset_jump_mode(state);
         state->render_flags |= RENDER_LINE_JUMP;
-        return true;
+        return 0;
     }
     else if (ch == CTRL_('f')) {
         my_cur_set(state,false);
         editor_set_screen_state(state, file_browse_screen_mode);
         state->render_flags |= RENDER_FILE_BROWSE;
-        return true;
+        return 0;
     }
     else if(ch == CTRL_('s')){
         file_save_motion(ctx);
-        return true;
+        return 0;
     }
     else if(ch == CTRL_('n')){
         editor_set_screen_state(state,filetree_screen_mode);
@@ -58,7 +58,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
     else if(ch == CTRL_('u')){
         editor_set_screen_state(state,editor_command_mode);
         cursor_set_command_mode_position(state);
-        return true;
+        return 0;
     }
     //デバッグ用
     else if(ch == CTRL_(' ')){
@@ -71,7 +71,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         handle_mouse(ctx, 0);
         state->render_flags |= RENDER_LINE;
 
-        return true;
+        return 0;
     }
     if (state->cursor.is_cur_show) {
         
@@ -89,7 +89,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         } else if (input_result == OK && iswprint((wint_t)ch)) {
             //デバッグ用
             if (ch == 'q') {
-                return false;
+                return 1;
 
             }
             handle_char_input(win, (wchar_t)ch, state);
@@ -107,7 +107,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         if (input_result == OK && iswprint((wint_t)ch)) {
             // カーソル非表示中は、論理行を見える位置へ戻してから入力する。
             if(editor_line_limit(state) == 0){
-                return true;
+                return 0;
             }
             move_view_to_line(state, state->cursor.file_pos.y, state->cursor.file_pos.x);
             my_cur_set(state,true);
@@ -138,10 +138,10 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         }
     }
     if(ch == 'q') {
-        return false;
+        return 1;
     }
 
-    return true;
+    return 0;
 }
 
 // 編集バッファ全体をUTF-8化してLSPへ変更通知を送る。
@@ -287,7 +287,7 @@ static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev){
             state->write_area.w,
             state->write_area.h
         };
-    if(box_contains_point(tmp_write_area_box,(struct pos){x,y})){
+    if(box_contains_point(tmp_write_area_box,(struct pos){x,y}) == 0){
         struct pos write_area_pos;
         write_area_pos.y = y - state->write_area.y_start;
         write_area_pos.x = x - state->write_area.x_start;
@@ -310,7 +310,7 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
     if(state->file_tree_data.is_show){
         if(box_contains_point(
             state->file_tree_data.ft_box,
-            (struct pos){event->x,event->y})){
+            (struct pos){event->x,event->y}) == 0){
             editor_set_screen_state(state,filetree_screen_mode);
             my_cur_set(state,false);
             return;
@@ -337,7 +337,7 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
     }
 
     // カーソル行が編集領域から出たら隠す。戻ってきたらまた出す。
-    my_cur_set(state,editor_cursor_is_visible(state));
+    my_cur_set(state,editor_cursor_is_visible(state) == 0);
 }
 
 // カーソル左の1文字をセル幅ごと削除する。行頭なら前行へ結合して結合位置へ移る。
@@ -502,7 +502,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     int need = (writing_area < line_len) ? 
         line_len + char_width : writing_area + char_width;
         
-    if(!editor_ensure_line_cap(state, line, need)){
+    if(editor_ensure_line_cap(state, line, need) != 0){
         return;
     }
 

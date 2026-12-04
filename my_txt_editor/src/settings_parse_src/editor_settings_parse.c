@@ -7,10 +7,10 @@
 #include "path_util.h"
 #include "editor.h"
 
-// itemがmin以上max以下の整数のJSON数値ならtrueを返す。
-static bool json_int_in_range(const cJSON *item, int min, int max){
-    return cJSON_IsNumber(item) && item->valuedouble >= min &&
-        item->valuedouble <= max && item->valuedouble == item->valueint;
+// itemがmin以上max以下の整数のJSON数値なら0、それ以外は1を返す。
+static int json_int_in_range(const cJSON *item, int min, int max){
+    return (cJSON_IsNumber(item) && item->valuedouble >= min &&
+        item->valuedouble <= max && item->valuedouble == item->valueint) ? 0 : 1;
 }
 
 // settings_dataを設定JSONの有効な値で上書きする。読込失敗なら元の設定を保つ。
@@ -40,37 +40,37 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
     if(editor == NULL)editor = json_data;
 
     cJSON *max_lines = cJSON_GetObjectItemCaseSensitive(buffer, SETTINGS_JSON_KEY_STR[JSON_OBJ_BUFFER][BUFFER_KEY_MAX_LINES]);
-    if(json_int_in_range(max_lines, 1, INT_MAX)){
+    if(json_int_in_range(max_lines, 1, INT_MAX) == 0){
         settings_data->max_lines = max_lines->valueint;
     }
 
     cJSON *max_line_size = cJSON_GetObjectItemCaseSensitive(buffer, SETTINGS_JSON_KEY_STR[JSON_OBJ_BUFFER][BUFFER_KEY_MAX_LINE_SIZE]);
-    if(json_int_in_range(max_line_size, 2, EDITOR_LINE_COL_MAX_)){
+    if(json_int_in_range(max_line_size, 2, EDITOR_LINE_COL_MAX_) == 0){
         settings_data->max_line_size = max_line_size->valueint;
     }
 
     cJSON *line_number_space = cJSON_GetObjectItemCaseSensitive(display, SETTINGS_JSON_KEY_STR[JSON_OBJ_DISPLAY][DISPLAY_KEY_LINE_NUMBER_SPACE]);
-    if(json_int_in_range(line_number_space, 4, INT_MAX - 1)){
+    if(json_int_in_range(line_number_space, 4, INT_MAX - 1) == 0){
         settings_data->line_number_space = line_number_space->valueint;
     }
 
     cJSON *indent_range = cJSON_GetObjectItemCaseSensitive(editor, SETTINGS_JSON_KEY_STR[JSON_OBJ_EDITOR][EDITOR_KEY_INDENT_RANGE]);
-    if(json_int_in_range(indent_range, 1, INT_MAX)){
+    if(json_int_in_range(indent_range, 1, INT_MAX) == 0){
         settings_data->indent_range = indent_range->valueint;
     }
 
     cJSON *jmp_set_cur_pos = cJSON_GetObjectItemCaseSensitive(editor, SETTINGS_JSON_KEY_STR[JSON_OBJ_EDITOR][EDITOR_KEY_JMP_SET_CUR_POS]);
-    if(json_int_in_range(jmp_set_cur_pos, 0, INT_MAX)){
+    if(json_int_in_range(jmp_set_cur_pos, 0, INT_MAX) == 0){
         settings_data->jmp_set_cur_pos = jmp_set_cur_pos->valueint;
     }
 
     cJSON *default_load_line_size = cJSON_GetObjectItemCaseSensitive(buffer, SETTINGS_JSON_KEY_STR[JSON_OBJ_BUFFER][BUFFER_KEY_DEFAULT_LOAD_LINE_SIZE]);
-    if(json_int_in_range(default_load_line_size, 1, INT_MAX)){
+    if(json_int_in_range(default_load_line_size, 1, INT_MAX) == 0){
         settings_data->default_load_line_size = default_load_line_size->valueint;
     }
 
     cJSON *load_buffer_lines = cJSON_GetObjectItemCaseSensitive(buffer, SETTINGS_JSON_KEY_STR[JSON_OBJ_BUFFER][BUFFER_KEY_LOAD_BUFFER_LINES]);
-    if(json_int_in_range(load_buffer_lines, 1, INT_MAX)){
+    if(json_int_in_range(load_buffer_lines, 1, INT_MAX) == 0){
         settings_data->load_buffer_lines = load_buffer_lines->valueint;
     }
 
@@ -113,7 +113,7 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
         json_data,
         SETTINGS_JSON_KEY_STR[JSON_OBJ_ROOT][ROOT_KEY_EDITOR_SCROLL_SENSITIVITY]
         );
-    if(json_int_in_range(editor_scroll_sensitivity, 1, INT_MAX)){
+    if(json_int_in_range(editor_scroll_sensitivity, 1, INT_MAX) == 0){
         settings_data->editor_scroll_sensitivity = editor_scroll_sensitivity->valueint;
     }
 
@@ -133,11 +133,11 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
                 settings_data->auto_complete_settings_data.auto_complete_window_enable = cJSON_IsTrue(show);
             }
             cJSON *width = cJSON_GetObjectItemCaseSensitive(window,SETTINGS_JSON_KEY_STR[JSON_OBJ_WINDOW][WINDOW_KEY_WIDTH]);
-            if(json_int_in_range(width, 3, INT_MAX / 2)){
+            if(json_int_in_range(width, 3, INT_MAX / 2) == 0){
                 settings_data->auto_complete_settings_data.auto_complete_window_size.x = width->valueint;
             }
             cJSON *height = cJSON_GetObjectItemCaseSensitive(window,SETTINGS_JSON_KEY_STR[JSON_OBJ_WINDOW][WINDOW_KEY_HEIGHT]);
-            if(json_int_in_range(height, 3, INT_MAX / 2)){
+            if(json_int_in_range(height, 3, INT_MAX / 2) == 0){
                 settings_data->auto_complete_settings_data.auto_complete_window_size.y = height->valueint;
             }
             // 不明な文字列や文字列以外の値では既定の配置方式を保持する。
@@ -163,7 +163,7 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
             settings_data->key_log_settings.use_key_log = cJSON_IsTrue(enabled);
         }
         cJSON *buffer_size = cJSON_GetObjectItemCaseSensitive(key_log, SETTINGS_JSON_KEY_STR[JSON_OBJ_KEY_LOG][KEY_LOG_KEY_BUFFER_SIZE]);
-        if(json_int_in_range(buffer_size, 1, UINT16_MAX)){
+        if(json_int_in_range(buffer_size, 1, UINT16_MAX) == 0){
             settings_data->key_log_settings.key_log_buffer_size = buffer_size->valueint;
         }
     }
@@ -184,7 +184,7 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
             settings_data->lsp.lsp_launch_startup_editor =
                 cJSON_IsTrue(launch_startup_editor);
         }
-        if(json_int_in_range(epoll_timeout_ms, 0, INT_MAX)){
+        if(json_int_in_range(epoll_timeout_ms, 0, INT_MAX) == 0){
             settings_data->lsp.lsp_epoll_timeout_ms = epoll_timeout_ms->valueint;
         }
     }

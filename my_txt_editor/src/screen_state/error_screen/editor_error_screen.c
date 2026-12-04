@@ -2,8 +2,8 @@
 #include "editor_log.h"
 #include "editor_color.h"
 
-// Enterが押されたら遷移元に応じた画面へ戻す。返り値: 続けるならtrue。
-bool handle_error_screen_input(struct editor_state *state, wint_t ch){
+// Enterが押されたら遷移元に応じた画面へ戻す。返り値: 続けるなら0。
+int handle_error_screen_input(struct editor_state *state, wint_t ch){
 
     if(ch == KEY_ENTER || ch == '\n' || ch == '\r'){
         clear();
@@ -27,7 +27,7 @@ bool handle_error_screen_input(struct editor_state *state, wint_t ch){
         }
         
     }
-    return true;
+    return 0;
 }
 
 // エラー画面へ切り替え、中央にerror_commentを表示する。

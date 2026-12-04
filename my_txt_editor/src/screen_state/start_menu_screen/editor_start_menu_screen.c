@@ -7,15 +7,15 @@
 #include"editor.h"
 #include<dlfcn.h>
 // start menu pluginを実行し、選択結果に対応する画面へ遷移する。chは未使用。
-// 返り値: 続けるならtrue、pluginが終了を要求したらfalse。
-bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
+// 返り値: 続けるなら0、pluginが終了を要求したら1。
+int handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
     (void)ch;
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
 
     if(ctx->start_menu_screen.plugin == NULL){
         restore_edit_screen(state);
-        return true;
+        return 0;
     }
 
     my_cur_set(state,false);
@@ -31,10 +31,10 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
 
     if(start_menu_result == resize_request_){
         handle_resize(win, ctx);
-        return true;
+        return 0;
     }
     else if(start_menu_result == quit_){
-        return false;
+        return 1;
     }
     else if(start_menu_result == select_folder_){
         editor_set_screen_state(state, file_browse_screen_mode);
@@ -50,7 +50,7 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
         request_clear_box(state,clear_area);
         fb_show(state);
         refresh();
-        return true;
+        return 0;
     }
     else if(start_menu_result == new_file_){
         editor_set_screen_state(state, edit_screen_mode);
@@ -63,7 +63,7 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
         editor_sync_cursor(state);
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
-        return true;
+        return 0;
     }
     else if(start_menu_result == settings_){
         editor_set_screen_state(state,setting_screen_mode);
@@ -75,12 +75,12 @@ bool handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
         // 枠はdraw_settings_screen()が描く。ここで要求すると後から枠が描き直されてタイトルが消える。
         request_clear_box(state,settings_box);
         state->render_flags |= RENDER_SETTINGS;
-        return true;
+        return 0;
     }
 
     editor_set_screen_state(state, edit_screen_mode);
     my_cur_set(state,true);
-    return true;
+    return 0;
 }
 
 

@@ -1,8 +1,8 @@
 #include "editor_screen.h"
 
 // 現在のscreen_stateに応じて入力処理を各画面の関数へ振り分ける。
-// 返り値: 続けるならtrue、終了要求ならfalse。
-bool editor_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
+// 返り値: 続けるなら0、終了要求なら1。
+int editor_handle_screen_input(struct editor_input_context *ctx, int input_result, wint_t ch){
     switch (editor_get_screen_state(ctx->state)){
         case start_menu_screen_mode:
             return handle_start_menu_input(ctx, ch);
@@ -23,9 +23,9 @@ bool editor_handle_screen_input(struct editor_input_context *ctx, int input_resu
         case editor_command_mode:
             return handle_command_mode(ctx->state,ch,input_result);
         case screen_state_log_error_mode:
-            return true;
+            return 0;
     }
-    return true;
+    return 0;
 }
 
 // target_lineを有効行の範囲へ丸める。有効行がなければ0。
@@ -119,9 +119,9 @@ static struct box clamp_box_to_screen(struct editor_state *state, struct box box
 }
 
 // 現在の画面の枠・配置・表示位置を新しい画面寸法へ合わせ、再描画を要求する。
-// 返り値: 更新したら1、ctxかstateがNULLなら0。
+// 返り値: 更新したら0、ctxかstateがNULLなら1。
 int update_screen_ratio(struct editor_input_context *ctx){
-    if(ctx == NULL || ctx->state == NULL)return 0;
+    if(ctx == NULL || ctx->state == NULL)return 1;
 
     struct editor_state *state = ctx->state;
 
@@ -207,7 +207,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
         case edit_screen_mode:
         default: {
             // カーソル行が編集領域からはみ出したときだけ表示開始行を取り直す。
-            if(!editor_cursor_is_visible(state)){
+            if(editor_cursor_is_visible(state) != 0){
                 //内部でclear()と再描画要求、カーソル移動まで行う
                 move_view_to_line(state, state->cursor.file_pos.y, state->cursor.file_pos.x);
                 break;
@@ -222,7 +222,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
         }
     }
 
-    return 1;
+    return 0;
 }
 
 
@@ -331,13 +331,13 @@ void editor_set_cursor(struct editor_state *state, int line, int col){
     (void)editor_set_cursor_unchecked(state,clamped_line,editor_cursor_col_boundary(state, clamped_line, col));
 }
 
-bool editor_move_cursor_line(struct editor_state *state, int delta){
+int editor_move_cursor_line(struct editor_state *state, int delta){
     int next = state->cursor.file_pos.y + delta;
     if(next < 0 || next >= editor_line_limit(state)){
-        return false;
+        return 1;
     }
     state->cursor.file_pos.y = next;
     state->cursor.file_pos.x = editor_cursor_col_boundary(state, next, state->cursor.file_pos.x);
 
-    return true;
+    return 0;
 }
