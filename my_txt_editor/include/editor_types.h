@@ -50,17 +50,20 @@ enum flags{
 
 
 // 現在表示している画面・入力モード。
+// 値×100が、その画面のkey_action_idの開始番号になる(例: 編集画面=1 → 100番台)。
+// キー割り当て表(BUILTIN_BINDING_TABLES)の添字にもこの値をそのまま使う。
+// そのため0は使わず、1から始める。
 enum screen_state{
-    edit_screen_mode,        // 通常の編集画面。
-    file_browse_screen_mode, // ファイルブラウザ画面。
-    filetree_screen_mode,    // ファイルツリー画面。
-    start_menu_screen_mode,  // start menu pluginの画面。
-    error_screen_mode,       // エラー表示画面。
-    line_jump_mode,     // 行ジャンプ番号入力中。
-    ask_make_file_mode, // 新規ファイル作成確認中。
-    setting_screen_mode,     // 設定画面。
-    editor_command_mode,           //コマンド入力モード
-    screen_state_log_error_mode, // 指定された履歴位置が範囲外。
+    edit_screen_mode         = 1, // 通常の編集画面。操作は100番台。
+    filetree_screen_mode     = 2, // ファイルツリー画面。操作は200番台。
+    file_browse_screen_mode  = 3, // ファイルブラウザ画面。操作は300番台。
+    line_jump_mode           = 4, // 行ジャンプ番号入力中。操作は400番台。
+    setting_screen_mode      = 5, // 設定画面。操作は500番台。
+    editor_command_mode      = 6, // コマンド入力モード。操作は600番台。
+    ask_make_file_mode       = 7, // 新規ファイル作成確認中。操作は700番台。
+    start_menu_screen_mode   = 8, // start menu pluginの画面。キー割り当て表なし。
+    error_screen_mode        = 9, // エラー表示画面。キー割り当て表なし。
+    screen_state_log_error_mode = 10, // 指定された履歴位置が範囲外。
 };
 
 typedef enum screen_state screen_state;
