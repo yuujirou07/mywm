@@ -40,6 +40,7 @@ void fb_set_path_input_mode(struct file_browse_state *file_browse,bool flag);
 bool fb_get_path_input_mode(struct file_browse_state *file_browse);
 int fb_input_handle(struct editor_state *state,int input_result,wchar_t wchr);
 int fb_select_mode_handle(struct editor_state *state,int input_result,wchar_t wchr);
+void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj);
 
 // screen_state/editor_make_file_screen.c
 void show_make_file_prompt(WINDOW *win, struct editor_state *state, struct box *file_box,

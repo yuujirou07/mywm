@@ -100,6 +100,7 @@ int ft_get_max_layer_item_view_data(ft_item_view_data *item_view_data,int item_v
 int ft_set_file_tree_item_select_line(file_tree_data *file_tree_data,int line_num);
 
 enum path_type ft_item_open_event(syntax *syntax,struct editor_state *state,ft_item_view_data *item_data);
+void ft_open_select_item(syntax *syntax,struct editor_state *state);
 
 
 int ft_resize_by_key(struct editor_input_context *ctx,wchar_t wchr);

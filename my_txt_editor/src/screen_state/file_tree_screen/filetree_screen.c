@@ -82,7 +82,7 @@ void hide_filetree(struct editor_state *state){
 
 
 // 選択行の項目を開き、通常ファイルなら編集画面へ移る。
-static void ft_open_select_item(syntax *syntax,struct editor_state *state){
+void ft_open_select_item(syntax *syntax,struct editor_state *state){
     int item_view_num = state->file_tree_data.item_view_count_num;
     // 選択行(項目領域内の0始まり)を画面のy座標へ変換する。
     const struct box item_box = state->file_tree_data.ft_item_box;

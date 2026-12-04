@@ -78,7 +78,7 @@ bool fb_get_path_input_mode(struct file_browse_state *file_browse){
 }
 
 // 選択行を上下へ1行動かす。allow_kjならk/jも移動キーとして扱う。
-static void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj){
+void fb_move_line(struct editor_state *state, wint_t ch, bool allow_kj){
     struct file_browse_state *file_browse = &state->file_browse;
 
     // now_lineは画面内の位置、now_logical_lineは全件テーブルの開始位置として別に動かす。
