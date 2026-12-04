@@ -60,8 +60,10 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
 
     
     for(int i = 0;i < binding_table.count;i++){
+        key_binding key_binding_idx = binding_table.bindings[i];      
+        if(key_binding_idx.key == wchr){
 
-
+        }
 
     }
 
@@ -69,7 +71,13 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
 }
 
+int key_search_ivent(struct editor_input_context *ctx,wchar_t wchr,key_binding binding){
+    if(wchr == binding.key){
 
+    }
+
+
+}
 
 
 
