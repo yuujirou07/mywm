@@ -290,3 +290,25 @@ void fb_key_action_path_confirm(struct editor_state *state, wint_t ch){
         fb_refresh_path_candidates(state);
     }
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int fb_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    switch(action){
+        case FB_ACT_ENTER_EDIT:       fb_key_action_enter_edit(state); return 0;
+        case FB_ACT_ENTER_PATH_INPUT: fb_key_action_enter_path_input(state); return 0;
+        case FB_ACT_LEAVE:            fb_key_action_leave(state); return 0;
+        case FB_ACT_PARENT_DIR:       fb_key_action_parent_dir(state); return 0;
+        case FB_ACT_OPEN:             fb_key_action_open(state); return 0;
+        case FB_ACT_SELECT_UP:        fb_key_action_select_up(state); return 0;
+        case FB_ACT_SELECT_DOWN:      fb_key_action_select_down(state); return 0;
+        case FB_ACT_PATH_CHAR:        fb_key_action_path_char(state,ch); return 0;
+        case FB_ACT_PATH_BACKSPACE:   fb_key_action_path_backspace(state); return 0;
+        case FB_ACT_PATH_CONFIRM:     fb_key_action_path_confirm(state,ch); return 0;
+        case CMN_ACT_MOUSE:           fb_key_action_mouse(state); return 0;
+        case CMN_ACT_QUIT:            return 1;
+        default:                      return -1;
+    }
+}

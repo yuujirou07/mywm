@@ -29,3 +29,17 @@ void cmd_key_action_backspace(struct editor_state *state){
     }
     backspace_command_str(state);
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int cmd_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    switch(action){
+        case CMD_ACT_INPUT_CHAR: cmd_key_action_input_char(state,ch); return 0;
+        case CMD_ACT_BACKSPACE:  cmd_key_action_backspace(state); return 0;
+        // CMD_ACT_EXECUTE: 実行処理の関数がまだ無いため未対応のまま。
+        case CMN_ACT_QUIT:       return 1;
+        default:                 return -1;
+    }
+}

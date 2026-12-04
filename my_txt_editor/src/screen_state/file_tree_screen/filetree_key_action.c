@@ -116,3 +116,28 @@ int ft_key_action_search_confirm(struct editor_state *state){
     }
     return 0;
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    switch(action){
+        case FT_ACT_SELECT_UP:          ft_key_action_select_up(state); return 0;
+        case FT_ACT_SELECT_DOWN:        ft_key_action_select_down(state); return 0;
+        case FT_ACT_OPEN_ITEM:          ft_key_action_open_item(ctx); return 0;
+        case FT_ACT_ENTER_SEARCH:       ft_key_action_enter_search(state); return 0;
+        case FT_ACT_LEAVE_SEARCH:       ft_key_action_leave_search(state); return 0;
+        case FT_ACT_CLOSE:              ft_key_action_close(state); return 0;
+        case FT_ACT_WIDTH_SHRINK:       ft_key_action_width_shrink(ctx); return 0;
+        case FT_ACT_WIDTH_GROW:         ft_key_action_width_grow(ctx); return 0;
+        case FT_ACT_SEARCH_INPUT_CHAR:  ft_key_action_search_input_char(state,(wchar_t)ch); return 0;
+        case FT_ACT_SEARCH_BACKSPACE:   ft_key_action_search_backspace(state); return 0;
+        case FT_ACT_SEARCH_CONFIRM:     (void)ft_key_action_search_confirm(state); return 0;
+        // ツリー画面のCtrl+hは編集画面側の操作IDで登録されている。
+        case EDIT_ACT_ENTER_LINE_JUMP:  ft_key_action_enter_line_jump(state); return 0;
+        case CMN_ACT_MOUSE:             ft_key_action_mouse(ctx); return 0;
+        case CMN_ACT_QUIT:              return 1;
+        default:                        return -1;
+    }
+}

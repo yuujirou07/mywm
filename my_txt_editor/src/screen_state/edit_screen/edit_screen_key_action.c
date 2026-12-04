@@ -166,3 +166,29 @@ void edit_key_action_mouse(struct editor_input_context *ctx){
     handle_mouse(ctx, 0);
     state->render_flags |= RENDER_LINE;
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int edit_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    switch(action){
+        case EDIT_ACT_ENTER_LINE_JUMP:   edit_key_action_enter_line_jump(ctx); return 0;
+        case EDIT_ACT_ENTER_FILE_BROWSE: edit_key_action_enter_file_browse(ctx); return 0;
+        case EDIT_ACT_SAVE:              edit_key_action_save(ctx); return 0;
+        case EDIT_ACT_SHOW_FILETREE:     edit_key_action_show_filetree(ctx); return 0;
+        case EDIT_ACT_ENTER_COMMAND:     edit_key_action_enter_command(ctx); return 0;
+        case EDIT_ACT_LSP_COMPLETION:    edit_key_action_lsp_completion(ctx); return 0;
+        case EDIT_ACT_BACKSPACE:         edit_key_action_backspace(ctx); return 0;
+        case EDIT_ACT_APPLY_COMPLETION:  edit_key_action_apply_completion(ctx); return 0;
+        case EDIT_ACT_TAB:               edit_key_action_tab(ctx); return 0;
+        // 矢印は押されたキーをそのまま渡す(方向で挙動が変わる)。
+        case EDIT_ACT_CURSOR_UP:
+        case EDIT_ACT_CURSOR_DOWN:
+        case EDIT_ACT_CURSOR_LEFT:
+        case EDIT_ACT_CURSOR_RIGHT:      edit_key_action_cursor_move(ctx,ch); return 0;
+        case EDIT_ACT_INPUT_CHAR:        edit_key_action_input_char(ctx,ch); return 0;
+        case EDIT_ACT_RESTORE_CURSOR:    edit_key_action_restore_cursor(ctx); return 0;
+        case CMN_ACT_MOUSE:              edit_key_action_mouse(ctx); return 0;
+        case CMN_ACT_QUIT:               return 1;
+        default:                         return -1;
+    }
+}

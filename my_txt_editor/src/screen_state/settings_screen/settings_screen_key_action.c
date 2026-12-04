@@ -80,3 +80,21 @@ void set_key_action_value_confirm(struct editor_state *state){
     my_cur_set(state,false);
     state->render_flags |= RENDER_SETTINGS;
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int set_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    switch(action){
+        case SET_ACT_BACK:            set_key_action_back(state); return 0;
+        case SET_ACT_UP:              set_key_action_up(state); return 0;
+        case SET_ACT_DOWN:            set_key_action_down(state); return 0;
+        case SET_ACT_EDIT_VALUE:      set_key_action_edit_value(state); return 0;
+        case SET_ACT_VALUE_CHAR:      set_key_action_value_char(state,ch); return 0;
+        case SET_ACT_VALUE_BACKSPACE: set_key_action_value_backspace(state); return 0;
+        case SET_ACT_VALUE_CONFIRM:   set_key_action_value_confirm(state); return 0;
+        case CMN_ACT_QUIT:            return 1;
+        default:                      return -1;
+    }
+}

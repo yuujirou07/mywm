@@ -85,3 +85,17 @@ void mkfile_key_action_answer_no(struct editor_state *state){
     editor_sync_cursor(state);
     my_cur_set(state,true);
 }
+
+// action_idに対応した処理を実行する。
+// 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
+int mkfile_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
+    struct editor_state *state = ctx->state;
+
+    switch(action){
+        case MKFILE_ACT_CHAR:      mkfile_key_action_char(state,ch); return 0;
+        case MKFILE_ACT_BACKSPACE: mkfile_key_action_backspace(state); return 0;
+        case MKFILE_ACT_CONFIRM:   mkfile_key_action_confirm(state); return 0;
+        case CMN_ACT_QUIT:         return 1;
+        default:                   return -1;
+    }
+}
