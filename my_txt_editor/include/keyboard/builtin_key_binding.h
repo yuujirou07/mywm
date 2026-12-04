@@ -308,8 +308,10 @@ static const int BUILTIN_BINDING_TABLES_NUM =
 //   - スタートメニュー               → プラグインが全て処理する
 
 struct editor_input_context;
+struct editor_state;
 
 int key_input_event_handle(struct editor_input_context *ctx,screen_state state,wchar_t wchr);
 
 
+int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding);
 #endif
