@@ -18,6 +18,7 @@ bool handle_edit_screen_input(struct editor_input_context *ctx, int input_result
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
     }
+    
     if (input_result == KEY_CODE_YES && ch == KEY_BACKSPACE && state->cursor.is_cur_show) {
         reduce_edit_comp_candidacy_part_data(state);
         handle_backspace(&ctx->syntax_data, state);
