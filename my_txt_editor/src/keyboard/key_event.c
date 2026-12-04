@@ -94,12 +94,41 @@ int key_check_ivent_condition(const struct editor_state *state,screen_state scr_
 }
 
 int check_func_to_action_mapping_table(screen_state scr_state,key_action_id action){
+    // 共通操作(CMN_ACT_*)は画面別の表に無いため対象外。
+    if(action < EDIT_ACT_BACKSPACE){
+        return -1;
+    }
+    // 各画面のenumの先頭値が、その画面のアクションIDの開始番号(100,200,...)。
+    // 先頭値を引くと、画面別の表の添字になる。
+    size_t action_id_num = 0;
+    switch(scr_state){
+        case edit_screen_mode:
+            action_id_num = (size_t)(action - EDIT_ACT_BACKSPACE);
+            break;
+        case filetree_screen_mode:
+            action_id_num = (size_t)(action - FT_ACT_SELECT_UP);
+            break;
+        case file_browse_screen_mode:
+            action_id_num = (size_t)(action - FB_ACT_ENTER_EDIT);
+            break;
+        case line_jump_mode:
+            action_id_num = (size_t)(action - JUMP_ACT_DIGIT);
+            break;
+        case setting_screen_mode:
+            action_id_num = (size_t)(action - SET_ACT_BACK);
+            break;
+        case editor_command_mode:
+            action_id_num = (size_t)(action - CMD_ACT_INPUT_CHAR);
+            break;
+        case ask_make_file_mode:
+            action_id_num = (size_t)(action - MKFILE_ACT_CHAR);
+            break;
+        default:
+            // start_menu / error / log_error は画面別の表を持たない。
+            return -1;
+    }
 
-    
-
-
-
-
+    return (int)action_id_num;
 }
 
 
