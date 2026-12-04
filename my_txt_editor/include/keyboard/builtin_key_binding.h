@@ -140,9 +140,6 @@ typedef enum{
     MKFILE_ACT_NUM       = 703, // 新規ファイル作成の操作の総数。操作としては使わない。
 }make_file_action;
 
-
-#define SCREEN_STATE_ACTION_OFFSET(scr_state)scr_state * 100
-
 // 割り当てを有効にする追加条件。カーソル表示状態や検索モードで動作を変えるのに使う。
 typedef enum{
     BIND_ANY          = 0, // 画面が一致すれば常に有効。
@@ -281,19 +278,18 @@ typedef struct{
     int count;                  // 表の要素数。
 }builtin_binding_table;
 
-// 画面から表を引く一覧。添字をscreen_stateの値と一致させるため指定子で並べる。
-// 画面を増やしたら1行足す。countはsizeofで求める。添字0は未使用のまま0初期化される。
+// 画面から表を引く一覧。画面を増やしたら1行足す。countはsizeofで求める。
 #define BINDING_TABLE_ENTRY(screen, table) \
     { (screen), (table), (int)(sizeof(table) / sizeof((table)[0])) }
 
 static const builtin_binding_table BUILTIN_BINDING_TABLES[] = {
-    [edit_screen_mode]        = BINDING_TABLE_ENTRY(edit_screen_mode,        BUILTIN_EDIT_SCREEN_BINDINGS),
-    [filetree_screen_mode]    = BINDING_TABLE_ENTRY(filetree_screen_mode,    BUILTIN_FILETREE_SCREEN_BINDINGS),
-    [file_browse_screen_mode] = BINDING_TABLE_ENTRY(file_browse_screen_mode, BUILTIN_FILE_BROWSE_SCREEN_BINDINGS),
-    [line_jump_mode]          = BINDING_TABLE_ENTRY(line_jump_mode,          BUILTIN_LINE_JUMP_BINDINGS),
-    [setting_screen_mode]     = BINDING_TABLE_ENTRY(setting_screen_mode,     BUILTIN_SETTINGS_SCREEN_BINDINGS),
-    [editor_command_mode]     = BINDING_TABLE_ENTRY(editor_command_mode,     BUILTIN_COMMAND_MODE_BINDINGS),
-    [ask_make_file_mode]      = BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
+    BINDING_TABLE_ENTRY(edit_screen_mode,        BUILTIN_EDIT_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(filetree_screen_mode,    BUILTIN_FILETREE_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(file_browse_screen_mode, BUILTIN_FILE_BROWSE_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(line_jump_mode,          BUILTIN_LINE_JUMP_BINDINGS),
+    BINDING_TABLE_ENTRY(setting_screen_mode,     BUILTIN_SETTINGS_SCREEN_BINDINGS),
+    BINDING_TABLE_ENTRY(editor_command_mode,     BUILTIN_COMMAND_MODE_BINDINGS),
+    BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
 };
 
 // 上の一覧の要素数。
