@@ -315,4 +315,6 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state state,w
 int check_func_to_action_mapping_table(screen_state scr_state,key_action_id *action_offset,size_t *action_range);
 
 int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding);
+
+int key_action_dispatch_by_screen(struct editor_input_context *ctx,wchar_t wchr,screen_state scr_state,key_action_id action_id);
 #endif

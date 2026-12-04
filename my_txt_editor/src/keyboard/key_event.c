@@ -155,6 +155,14 @@ int check_func_to_action_mapping_table(screen_state scr_state,
 }
 
 
+int key_action_dispatch_by_screen(struct editor_input_context *ctx,wchar_t wchr,
+                                    screen_state scr_state,key_action_id action_id){
+
+
+    
+
+
+}
 
 
 
