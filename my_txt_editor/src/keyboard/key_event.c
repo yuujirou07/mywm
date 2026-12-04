@@ -71,12 +71,14 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
 }
 
-int key_check_ivent_condition(struct editor_input_context *ctx,wchar_t wchr,key_binding binding){
+int key_check_ivent_condition(const struct editor_input_context *ctx,wchar_t wchr,key_binding binding){
     if(wchr != binding.key){
         return 1;
     }
 
-    
+
+
+
 
 
 }
