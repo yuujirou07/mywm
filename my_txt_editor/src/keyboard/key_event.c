@@ -76,6 +76,9 @@ int key_check_ivent_condition(const struct editor_input_context *ctx,wchar_t wch
         return 1;
     }
 
+    
+
+
 
 
 
