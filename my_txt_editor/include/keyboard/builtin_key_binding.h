@@ -141,7 +141,7 @@ typedef enum{
 }make_file_action;
 
 
-#define SCREEN_STATE_ACTION_OFFSET(scr_state)
+#define SCREEN_STATE_ACTION_OFFSET(scr_state) 
 
 // 割り当てを有効にする追加条件。カーソル表示状態や検索モードで動作を変えるのに使う。
 typedef enum{
