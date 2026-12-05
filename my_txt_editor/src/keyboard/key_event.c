@@ -47,21 +47,36 @@ void key_event_list_destroy(key_event_list_data *list){
 
 
 
+// screen_stateに対応する組み込み表を返す。表の並びはenumの値と一致しないため、
+// 配列の添字ではなく各要素のmodeで探す。見つからなければNULL。
+static const builtin_binding_table *find_builtin_binding_table(screen_state state){
+    for(int i = 0;i < BUILTIN_BINDING_TABLES_NUM;i++){
+        if(BUILTIN_BINDING_TABLES[i].mode == state){
+            return &BUILTIN_BINDING_TABLES[i];
+        }
+    }
+    return NULL;
+}
+
 int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_state,wchar_t wchr){
     if(ctx == NULL){
         return -1;
     }
-    if(screen_state >= screen_state_log_error_mode || BUILTIN_BINDING_TABLES_NUM <= screen_state){
+    if(screen_state >= screen_state_log_error_mode){
         error_log_("screen state over flow");
         return -1;
     }
 
 
-    builtin_binding_table binding_table = BUILTIN_BINDING_TABLES[screen_state]; 
+    const builtin_binding_table *binding_table = find_builtin_binding_table(screen_state);
+    if(binding_table == NULL){
+        // start_menu / error は画面別の表を持たない。
+        return -1;
+    }
 
     
-    for(int i = 0;i < binding_table.count;i++){
-        key_binding key_binding_idx = binding_table.bindings[i];      
+    for(int i = 0;i < binding_table->count;i++){
+        key_binding key_binding_idx = binding_table->bindings[i];      
         if(key_binding_idx.key == wchr && 
             key_check_ivent_condition(
                 ctx->state,
