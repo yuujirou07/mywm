@@ -23,130 +23,28 @@ int handle_edit_screen_input(struct editor_input_context *ctx, int input_result,
     if(key_result >= 0){
         return key_result;
     }
-    
-    if (input_result == KEY_CODE_YES && ch == KEY_BACKSPACE && state->cursor.is_cur_show) {
-        reduce_edit_comp_candidacy_part_data(state);
-        handle_backspace(&ctx->syntax_data, state);
-        if(state->settings_data.lsp.lsp_use){
-            send_lsp_did_change(ctx);
-        }
-        if(state->settings_data.built_in_syntax){
-            set_syntax_data(&ctx->syntax_data,state);
-        }
-        return 0;
-    }
-    else if(ch == CTRL_('h')){
-        editor_set_screen_state(state, line_jump_mode);
-        reset_jump_mode(state);
-        state->render_flags |= RENDER_LINE_JUMP;
-        return 0;
-    }
-    else if (ch == CTRL_('f')) {
-        my_cur_set(state,false);
-        editor_set_screen_state(state, file_browse_screen_mode);
-        state->render_flags |= RENDER_FILE_BROWSE;
-        return 0;
-    }
-    else if(ch == CTRL_('s')){
-        file_save_motion(ctx);
-        return 0;
-    }
-    else if(ch == CTRL_('n')){
-        editor_set_screen_state(state,filetree_screen_mode);
-        // 編集領域をツリーの幅だけ右へ寄せる。
-        int x;
-        int y;
-        getmaxyx(win, y, x);
-        struct box tmp_ft_box = 
-            {(struct pos){0,0},x / FILETREE_WIDTH_DIV_,y};
-        show_filetree(ctx,tmp_ft_box);
-        my_cur_set(state,false);
-    }
-    else if(ch == CTRL_('u')){
-        editor_set_screen_state(state,editor_command_mode);
-        cursor_set_command_mode_position(state);
-        return 0;
-    }
-    //デバッグ用
-    else if(ch == CTRL_(' ')){
-       struct lsp_process *lsp = lsp_get_active(ctx);
-       if(lsp != NULL){
-           lsp_send_completion(lsp->to_server_fd,state);
-       }
-    }
-    if (ch == KEY_MOUSE) {
-        handle_mouse(ctx, 0);
-        state->render_flags |= RENDER_LINE;
 
+    if(input_result != OK || !iswprint((wint_t)ch)){
         return 0;
     }
-    if (state->cursor.is_cur_show) {
-        
-        if (ch == KEY_ENTER || ch == '\n' || ch == '\r') {
-            if(state->settings_data.built_in_syntax){
-                syntax *tmp_syntax = &ctx->syntax_data;
-                apply_completion_to_editor(tmp_syntax,state);
-            }
-        } else if (ch == '\t') {
-            init_edit_comt_candidacy_part_data(state);
-            handle_tab(win, state);
-        } else if (ch == KEY_LEFT || ch == KEY_RIGHT || ch == KEY_UP || ch == KEY_DOWN){
-            handle_input_allow(&ctx->syntax_data, state,ch);
-        //通常可視文字入力
-        } else if (input_result == OK && iswprint((wint_t)ch)) {
-            //デバッグ用
-            if (ch == 'q') {
-                return 1;
 
-            }
-            handle_char_input(win, (wchar_t)ch, state);
-            if(state->settings_data.lsp.lsp_use){
-                send_lsp_did_change(ctx);
-            }
+    if(!state->cursor.is_cur_show){
+        // カーソル非表示中は、論理行を見える位置へ戻してから入力する。
+        if(editor_line_limit(state) == 0){
+            return 0;
         }
-        //struct pos write_area_pos = editor_cursor_write_area_pos(state);
-        if(state->settings_data.built_in_syntax){
-            set_syntax_data(&ctx->syntax_data,state);
-        }
-        state->render_flags |= RENDER_LINE_STATUS;
-    } 
-    else {
-        if (input_result == OK && iswprint((wint_t)ch)) {
-            // カーソル非表示中は、論理行を見える位置へ戻してから入力する。
-            if(editor_line_limit(state) == 0){
-                return 0;
-            }
-            move_view_to_line(state, state->cursor.file_pos.y, state->cursor.file_pos.x);
-            my_cur_set(state,true);
-
-            handle_char_input(win, (wchar_t)ch, state);
-            if(state->settings_data.lsp.lsp_use){
-                send_lsp_did_change(ctx);
-            }
-            if(state->settings_data.built_in_syntax){
-                set_syntax_data(&ctx->syntax_data,state);
-            }
-            state->render_flags |= RENDER_LINE_STATUS;
-        }
-        if (ch == KEY_LEFT || ch == KEY_RIGHT || ch == KEY_UP || ch == KEY_DOWN){
-            // nは現在の論理行。move_view_to_line()がstateを書き換える前に保持する。
-            int n = editor_cursor_logical_line_pos(state);
-            my_cur_set(state,true);
-            move_view_to_line(state, n - 1, 0);
-
-            if(state->settings_data.built_in_syntax){
-                set_syntax_data(&ctx->syntax_data,state);
-            }
-            
-            if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
-                state->edit_input_complete_data.show = true;
-                state->render_flags |= RENDER_FILE_DATA;
-            }
-        }
+        move_view_to_line(state, state->cursor.file_pos.y, state->cursor.file_pos.x);
+        my_cur_set(state,true);
     }
-    if(ch == 'q') {
-        return 1;
+
+    handle_char_input(win, (wchar_t)ch, state);
+    if(state->settings_data.lsp.lsp_use){
+        send_lsp_did_change(ctx);
     }
+    if(state->settings_data.built_in_syntax){
+        set_syntax_data(&ctx->syntax_data,state);
+    }
+    state->render_flags |= RENDER_LINE_STATUS;
 
     return 0;
 }

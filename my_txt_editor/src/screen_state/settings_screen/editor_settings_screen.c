@@ -17,17 +17,8 @@ settings_items_data *get_now_select_settings_item(settings_screen_data *screen_d
 int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_result){
     settings_screen_data *screen_data = &state->settings_screen_data;
 
+    // 値入力中は表に無い入力なので、ここで完結させる。
     if(screen_data->value_input_mode){
-
-        // 値入力の確定・削除キーは組み込みの割り当て表が持つ。
-        if(ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == KEY_BACKSPACE){
-            int key_result = key_input_event_handle(state->input_ctx, setting_screen_mode, ch);
-            if(key_result >= 0){
-                state->render_flags |= RENDER_SETTINGS;
-                return 0;
-            }
-        }
-
         if(ch == KEY_ENTER || ch == '\n' || ch == '\r'){
             screen_data->value_input_mode = false;
             my_cur_set(state,false);
@@ -46,7 +37,9 @@ int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_
         state->render_flags |= RENDER_SETTINGS;
         return 0;
     }
-    else if(input_result == OK && iswprint(ch)){
+
+    // 項目キー(key_code)は項目ごとに動的に決まるため、表に置けない。
+    if(input_result == OK && iswprint(ch)){
         for(int i = 0;i < screen_data->settings_item_data_num;i++){
             if(screen_data->item_data[i].key_code == ch){
                 screen_data->value_input_mode = true;
@@ -65,27 +58,8 @@ int handle_settings_screen_input(struct editor_state *state,wint_t ch,int input_
     if(key_result >= 0){
         return key_result;
     }
+
     if(input_result == ERR)editor_error_screen(state,"key input error");
-    if(ch == '\t'){
-        enum screen_state old_state = editor_get_screen_state_log(state,1);
-        if(old_state == screen_state_log_error_mode)editor_error_screen(state,"editor screen error");
-        else editor_set_screen_state(state,old_state);
-    }
-    if(ch == KEY_UP || ch == 'k'){
-        move_settings_select_line(screen_data,-1);
-        state->render_flags |= RENDER_SETTINGS;
-    }
-    if(ch == KEY_DOWN || ch == 'j'){
-        move_settings_select_line(screen_data,1);
-        state->render_flags |= RENDER_SETTINGS;
-    }
-    if(ch == KEY_ENTER || ch == '\n' || ch == '\r'){
-        screen_data->value_input_mode = true;
-        screen_data->input_value_len = 0;
-        screen_data->input_value[0] = WNUL_;
-        my_cur_set(state,true);
-        state->render_flags |= RENDER_SETTINGS;
-    }
     return 0;
 }
 

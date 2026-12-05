@@ -74,23 +74,7 @@ int handle_command_mode(struct editor_state *state,wchar_t chr,int input_result)
             state->render_flags |= RENDER_COMMAND_MODE;
         }
     }
-    else if(input_result == KEY_CODE_YES){
-        if(chr == KEY_BACKSPACE){
-            if(tmp_cmd_str_data->command_str_len < 1){
-                return 0;
-            }
-            
-            backspace_command_str(state);
-        }
-        else if(chr == KEY_ENTER){
-            
-        }
-    }
 
-
-
-
-  
     return 0;
 }
 

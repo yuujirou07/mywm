@@ -222,61 +222,18 @@ int ft_move_select_line(file_tree_data *file_tree,int diff){
     return 0;
 }
 
-// 通常モードの1文字入力を処理する(j/kで選択移動、Enterで開く)。
+// 通常モードの1文字入力を処理する。キーと処理の対応は組み込みの割り当て表が持つ。
 // 返り値: qなら1、それ以外は0。
 int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
 
-    struct editor_state *state = ctx->state;
-    file_tree_data *tmp_file_tree = &state->file_tree_data;
-
-    // 通常モードのキーは組み込みの割り当て表がすべて持つ。
     int key_result = key_input_event_handle(ctx, filetree_screen_mode, wchr);
-    if(key_result >= 0){
-        return (key_result == 1) ? 1 : 0;
-    }
-    
-    if(wchr == (wchar_t)L'j' || wchr == (wchar_t)L'k'){
-            ft_move_select_line(tmp_file_tree,(wchr == (wchar_t)L'k')?-1:1);
-            state->render_flags |= RENDER_FILETREE;
-    }
-
-    if((wchr == KEY_ENTER || wchr == L'\n') && 
-        !tmp_file_tree->ft_search_data.is_search_mode){
-        ft_open_select_item(&ctx->syntax_data, state);
-    }
-
-    if(wchr == (wchar_t)L'i'){
-        ft_enter_search_mode(state);
-    }
-
-    if(wchr == CTRL_('n')){
-        // ツリーを出したキーと同じキーで閉じる。
-        hide_filetree(state);
-        return 0;
-    }
-    else if(wchr == CTRL_('h')){
-        editor_set_screen_state(state,line_jump_mode);
-        reset_jump_mode(state);
-        state->render_flags |= RENDER_LINE_JUMP;
-    }
-    if(wchr == 'q')return 1;
-    if(wchr == KEY_MOUSE){
-        handle_mouse(ctx,0);
-    }
-    
-    //ファイルツリーの横幅変更処理
-    if(wchr == '>' || wchr == '<' || 
-        wchr == KEY_LEFT || wchr == KEY_RIGHT){
-        ft_resize_by_key(ctx,wchr);
-    }
-    return 0;    
+    return (key_result == 1) ? 1 : 0;
 }
 
 // 検索モードの1文字入力を検索文字列へ反映する。返り値: 常に0。
 int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wchr){
 
-    file_tree_data *tmp_file_tree = &state->file_tree_data;
-    ft_search_data *tmp_search_data = &tmp_file_tree->ft_search_data;
+    ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
 
     // 確定・取消・削除キーは組み込みの割り当て表が持つ。印刷可能文字は既定経路で追加する。
     int key_result = key_input_event_handle(state->input_ctx, filetree_screen_mode, wchr);
@@ -293,44 +250,9 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
             return 0;
         }
 
-        else{
-            tmp_search_data->serch_str[serch_str_len] = wchr;
-            tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
-            state->render_flags|=RENDER_FILETREE;
-        }
-    }
-    else if(KEY_ESC(wchr)){
-        end_search_mode(tmp_file_tree);
-        my_cur_set(state,false);
-        state->render_flags |= RENDER_FILETREE;
-    }
-    else if(wchr == KEY_BACKSPACE){
-        size_t search_str_len = wcslen(tmp_search_data->serch_str);
-        if(search_str_len > 0){
-            tmp_search_data->serch_str[search_str_len - 1] = WNUL_;
-            state->render_flags |= RENDER_FILETREE;
-        }
-    }
-    else if(wchr == '\n' || wchr == KEY_ENTER || wchr == '\r'){
-        size_t need = wcstombs(NULL,tmp_search_data->serch_str,0);
-        if(need == (size_t)-1){
-            return -1;
-        }
-
-        char chr_str[need + 1];
-        size_t rt = wcstombs(chr_str,tmp_search_data->serch_str,need);
-        if(rt == (size_t)-1){
-            return-1;
-        }
-        chr_str[need] = NUL_;
-        error_log_write(chr_str);
-
-        if(ft_change_root_dir(tmp_file_tree,chr_str) == 0){ 
-            state->render_flags |= RENDER_FILETREE; 
-        }
-    }
-    else if(wchr == CTRL_('n')){
-        hide_filetree(state);
+        tmp_search_data->serch_str[serch_str_len] = wchr;
+        tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
+        state->render_flags|=RENDER_FILETREE;
     }
 
     return 0;

@@ -6,12 +6,10 @@
 int handle_ask_make_file_mode_input(struct editor_state *state, int input_result, wint_t ch){
     //入力画面時処理
     if(state->make_file_mode_status.is_input_scene){
-        // Backspaceと確定キーは組み込みの割り当て表が持つ。
-        if(ch == KEY_BACKSPACE || ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == ' '){
-            int key_result = key_input_event_handle(state->input_ctx, ask_make_file_mode, ch);
-            if(key_result >= 0){
-                return 0;
-            }
+        // Backspaceと確定キーは組み込みの割り当て表が持つ。表に無い文字だけここで追加する。
+        int key_result = key_input_event_handle(state->input_ctx, ask_make_file_mode, ch);
+        if(key_result >= 0){
+            return 0;
         }
 
         int input_limit = state->write_file_name_area.w - 2;
@@ -24,44 +22,6 @@ int handle_ask_make_file_mode_input(struct editor_state *state, int input_result
             state->make_file_mode_status.new_file_name[index] = (char)ch;
             state->make_file_mode_status.new_file_name[index + 1] = NUL_;
             state->render_flags |= RENDER_MAKE_FILE;
-            
-        }
-        else if (input_result == KEY_CODE_YES && ch == KEY_BACKSPACE && state->cursor.is_cur_show
-            && state->make_file_mode_status.new_file_name_counter > 0){
-            state->make_file_mode_status.new_file_name_counter--;
-            state->make_file_mode_status.new_file_name[
-                state->make_file_mode_status.new_file_name_counter] = NUL_;
-            state->render_flags |= RENDER_MAKE_FILE;
-        }
-        else if(ch == KEY_ENTER || ch == '\n' || ch == '\r' || ch == ' '){
-            //もし何も入力されていなかったら
-            if(state->make_file_mode_status.new_file_name_counter <= 0){
-                return 0;
-            }
-            state->make_file_mode_status.
-                new_file_name[state->make_file_mode_status.new_file_name_counter] = NUL_;
-
-            editor_set_screen_state(state, edit_screen_mode);
-            memcpy(state->file_data.now_open_path_name,
-                state->make_file_mode_status.new_file_name,
-                sizeof(state->file_data.now_open_path_name));
-
-            save_file(state);
-
-            if(editor_get_screen_state(state) == error_screen_mode)return 0;
-
-            state->make_file_mode_status.new_file_name_counter = 0;
-            state->make_file_mode_status.is_input_scene = false;
-            memset(state->make_file_mode_status.new_file_name,
-                0,
-                sizeof(state->make_file_mode_status.new_file_name));
-
-            clear();
-            editor_set_screen_state(state,edit_screen_mode);
-            state->render_flags |= RENDER_EDIT_SCREEN_BASE;
-            state->render_flags |= RENDER_FILETREE;
-            state->render_flags |= RENDER_FILE_DATA;
-            editor_sync_cursor(state);
         }
     }
     else{
