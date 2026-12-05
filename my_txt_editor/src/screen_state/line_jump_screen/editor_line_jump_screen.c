@@ -52,7 +52,5 @@ void draw_line_jump(struct editor_state *state){
                 state->jump_mode_data.jump_line_num_counter);
     cur_pos_push((struct pos){prompt_pos.x + 1 + (int)strlen("JMP_LINE ") +
                  state->jump_mode_data.jump_line_num_counter,prompt_pos.y},state);
-
-
-
+                 
 }
