@@ -278,18 +278,20 @@ typedef struct{
     int count;                  // 表の要素数。
 }builtin_binding_table;
 
-// 画面から表を引く一覧。画面を増やしたら1行足す。countはsizeofで求める。
+// 画面から表を引く一覧。添字をscreen_stateの値と一致させるため指定子で並べる。
+// 表を持たない画面はbindings=NULL,count=0のままにする(指定子で書かない)。
+// 画面を増やしたら1行足す。countはsizeofで求める。
 #define BINDING_TABLE_ENTRY(screen, table) \
     { (screen), (table), (int)(sizeof(table) / sizeof((table)[0])) }
 
 static const builtin_binding_table BUILTIN_BINDING_TABLES[] = {
-    BINDING_TABLE_ENTRY(edit_screen_mode,        BUILTIN_EDIT_SCREEN_BINDINGS),
-    BINDING_TABLE_ENTRY(filetree_screen_mode,    BUILTIN_FILETREE_SCREEN_BINDINGS),
-    BINDING_TABLE_ENTRY(file_browse_screen_mode, BUILTIN_FILE_BROWSE_SCREEN_BINDINGS),
-    BINDING_TABLE_ENTRY(line_jump_mode,          BUILTIN_LINE_JUMP_BINDINGS),
-    BINDING_TABLE_ENTRY(setting_screen_mode,     BUILTIN_SETTINGS_SCREEN_BINDINGS),
-    BINDING_TABLE_ENTRY(editor_command_mode,     BUILTIN_COMMAND_MODE_BINDINGS),
-    BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
+    [edit_screen_mode]        = BINDING_TABLE_ENTRY(edit_screen_mode,        BUILTIN_EDIT_SCREEN_BINDINGS),
+    [file_browse_screen_mode] = BINDING_TABLE_ENTRY(file_browse_screen_mode, BUILTIN_FILE_BROWSE_SCREEN_BINDINGS),
+    [filetree_screen_mode]    = BINDING_TABLE_ENTRY(filetree_screen_mode,    BUILTIN_FILETREE_SCREEN_BINDINGS),
+    [line_jump_mode]          = BINDING_TABLE_ENTRY(line_jump_mode,          BUILTIN_LINE_JUMP_BINDINGS),
+    [ask_make_file_mode]      = BINDING_TABLE_ENTRY(ask_make_file_mode,      BUILTIN_MAKE_FILE_BINDINGS),
+    [setting_screen_mode]     = BINDING_TABLE_ENTRY(setting_screen_mode,     BUILTIN_SETTINGS_SCREEN_BINDINGS),
+    [editor_command_mode]     = BINDING_TABLE_ENTRY(editor_command_mode,     BUILTIN_COMMAND_MODE_BINDINGS),
 };
 
 // 上の一覧の要素数。
