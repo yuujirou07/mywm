@@ -279,9 +279,11 @@ void draw_status_bar_path(struct editor_state *state){
         return;
     }
     
-    int status_y = (state->settings_data.bar_side_state == top)
+    const int status_y = (state->settings_data.bar_side_state == top)
         ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
-    
+        
+    const int max_len = state->status_bar->w - 2;
+
     char *draw_path = NULL; 
     if(state->file_data.now_open_path_name[0] == NUL_){ 
         draw_path = "Unknown file";
@@ -294,7 +296,6 @@ void draw_status_bar_path(struct editor_state *state){
         }
         draw_path ++;// ファイル名に'/'が入ってしまうためインクリメントする
         const int path_len = strlen(draw_path);
-        const int max_len = state->status_bar->w - 2;
         int draw_len = path_len;
         if(max_len <= 0){
             return;
@@ -305,7 +306,7 @@ void draw_status_bar_path(struct editor_state *state){
         }
     }
     size_t draw_len = strlen(draw_path);
-    int draw_x = state->status_bar->pos.x + (state->status_bar->w - draw_len) / 2;
+    int draw_x = state->status_bar->pos.x + (max_len - draw_len) / 2;
     if(state->settings_data.bar_side_state == top){
         mvhline(status_y, state->status_bar->pos.x, ' ', state->status_bar->w);
     }
