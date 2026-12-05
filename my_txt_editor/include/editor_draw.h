@@ -36,11 +36,11 @@ int draw_edit_complete_world(struct editor_state *state);
 int redraw_write_area_line_str(struct editor_state *state,uint16_t line,uint16_t size);
 int set_editor_background_color(short color);
 
-// screen_state/editor_edit_screen.c
+// screen_state/edit_screen/edit_screen_draw.c
 void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos start_pos,struct pos end_pos);
 void draw_file_data(struct editor_state *state);
 
-// screen_state/editor_file_browse_screen.c
+// screen_state/file_browse_screen/file_browse_screen_draw.c
 void fb_draw_now_path_name(struct box file_browse_box,char *path_name);
 void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table);
 void fb_draw_select_scene_color(struct editor_state *state,int dir_num,int num);
@@ -48,13 +48,13 @@ void fb_show(struct editor_state *state);
 void fb_set_select_line(struct editor_state *state,int dir_num,int line);
 void fb_draw(struct editor_input_context *ctx);
 
-// screen_state/editor_error_screen.c
+// screen_state/error_screen/error_screen_draw.c
 void editor_error_screen(struct editor_state *state,char *error_comment);
 
-// screen_state/editor_line_jump_screen.c
+// screen_state/line_jump_screen/line_jump_screen_draw.c
 void draw_line_jump(struct editor_state *state);
 
-// screen_state/editor_make_file_screen.c
+// screen_state/make_file_screen/make_file_screen_draw.c
 void draw_make_file_dialog(struct editor_input_context *ctx);
 
 #endif

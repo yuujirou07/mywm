@@ -19,6 +19,8 @@ struct editor_state;
 #define SETTINGS_SCREEN_MIN_W_ 44
 #define SETTINGS_SCREEN_MIN_H_ 10
 #define SETTINGS_INPUT_MAX_ 64 // 設定値入力欄の要素数。終端WNULを含む。
+// 設定説明欄へ確保する最小幅（端末セル数）。描画側でも使う。
+#define SETTINGS_EXPLATAION_BOX_MIN_W_ 12
 
 // 設定画面で受け付ける値の型。
 typedef enum{
@@ -53,8 +55,11 @@ typedef struct{
 int add_settings_screen_item(settings_screen_data *settings_screen_data,settings_items_data item_data);
 int load_settings_screen_items(settings_screen_data *settings_screen_data);
 void move_settings_select_line(settings_screen_data *settings_screen_data,int delta);
+// 項目名の表示セル数を返す(最大255文字まで)。失敗なら-1。枠の計算と描画の両方から使う。
+int settings_item_name_width(const char *name);
 struct editor_input_context;
 void set_settings_screen_box(struct editor_state *state);
+// 描画は screen_state/settings_screen/settings_screen_draw.c が持つ。
 void draw_settings_screen(struct editor_state *state);
 int draw_settings_search_box(struct editor_state *state);
 void draw_settings_explanation_box(struct editor_input_context *ctx);

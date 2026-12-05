@@ -96,27 +96,7 @@ int editor_input_str(struct editor_state *state,wchar_t *str){
     return 0;
 }
 
-// 行番号と、有効な区切り線・ステータスバーを描く。start_pos/end_posは区切り線の端点。
-void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos start_pos,struct pos end_pos){
-    draw_line_numbers(state);
-    if(state->settings_data.draw_split_line){
-        draw_line(start_pos,end_pos, all_draw_mode);
-    }
-    if(state->settings_data.show_status_bar){
-        // draw_status_bar_path()は行を丸ごと塗り直すため、行ステータスより先に描く。
-        draw_status_bar_line(state,*state->status_bar);
-        draw_status_bar_path(state);
-        draw_line_status(state,win);
-    }
-}
-
-// 読み込んだファイル内容のうち、画面に見える範囲を描く。
-void draw_file_data(struct editor_state *state){
-    for(int i = 0; i < state->write_area.h; i++){
-        int line = state->scr.scr_start_num + i;
-        draw_editor_buffer_line(state, line, i);
-    }
-}
+// 行番号・本文・ステータスバーの描画は edit_screen_draw.c が持つ。
 
 // 表示開始行がmoved行(正で下)動いた分だけ構文情報をずらし、新しく見える行を解析し直す。
 static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,int moved){

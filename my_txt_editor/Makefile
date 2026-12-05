@@ -12,17 +12,24 @@ OUT := build/main
 SRC := src/main.c \
 	src/screen_state/editor_state.c \
 	src/screen_state/edit_screen/editor_edit_screen.c \
+	src/screen_state/edit_screen/edit_screen_draw.c \
 	src/screen_state/file_browse_screen/editor_file_browse_screen.c \
+	src/screen_state/file_browse_screen/file_browse_screen_draw.c \
 	src/screen_state/line_jump_screen/editor_line_jump_screen.c \
+	src/screen_state/line_jump_screen/line_jump_screen_draw.c \
 	src/screen_state/error_screen/editor_error_screen.c \
+	src/screen_state/error_screen/error_screen_draw.c \
 	src/screen_state/make_file_screen/editor_make_file_screen.c \
+	src/screen_state/make_file_screen/make_file_screen_draw.c \
 	src/screen_state/start_menu_screen/editor_start_menu_screen.c \
 	src/screen_state/settings_screen/editor_settings_screen.c \
+	src/screen_state/settings_screen/settings_screen_draw.c \
 	src/screen_state/file_tree_screen/filetree_data.c \
 	src/screen_state/file_tree_screen/filetree_screen.c \
 	src/screen_state/file_tree_screen/filetree_draw.c \
 	src/screen_state/file_tree_screen/filetree_mouse.c \
 	src/screen_state/command_mode/editor_command_mode.c \
+	src/screen_state/command_mode/command_mode_draw.c \
 	src/screen_state/edit_screen/edit_screen_key_action.c \
 	src/screen_state/command_mode/command_mode_key_action.c \
 	src/screen_state/error_screen/error_screen_key_action.c \
