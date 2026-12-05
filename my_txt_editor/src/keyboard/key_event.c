@@ -77,11 +77,12 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
     for(int i = 0;i < binding_table->count;i++){
         key_binding key_binding_idx = binding_table->bindings[i];      
+        // key_check_ivent_conditionは「条件成立=真」を返す。
         if(key_binding_idx.key == wchr && 
             key_check_ivent_condition(
                 ctx->state,
                 screen_state,
-                key_binding_idx) == 0)
+                key_binding_idx) != 0)
         {
             return key_action_dispatch_by_screen(ctx,wchr,screen_state,key_binding_idx.action);
         }
@@ -92,10 +93,11 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     return -1;
 }
 
+// 条件condが成立するなら0、成立しないなら非0を返す(一致=0の慣習に合わせる)。
 int key_check_ivent_condition(const struct editor_state *state,screen_state scr_state,key_binding binding){
     switch(binding.cond){
         case BIND_ANY:
-            return (!(binding.mode == scr_state));
+            return !(binding.mode == scr_state);
         case BIND_CURSOR_SHOWN:
             return (int)!state->cursor.is_cur_show;
         case BIND_CURSOR_HIDDEN:
