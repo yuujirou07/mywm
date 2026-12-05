@@ -43,6 +43,8 @@ SRC := src/main.c \
 	src/keyboard/kbd_input_log.c \
 	src/keyboard/key_map.c \
 	src/keyboard/key_event.c \
+	src/status_bar/status_bar_draw.c \
+	src/status_bar/status_bar_layout.c \
 	src/path_util.c \
 	src/ftj.c \
 	src/lsp_src/lsp_communication.c \

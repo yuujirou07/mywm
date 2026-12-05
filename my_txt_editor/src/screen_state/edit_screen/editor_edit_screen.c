@@ -86,13 +86,6 @@ void send_lsp_did_change(struct editor_input_context *ctx){
 }
 
 
-// state->status_barへboxを値コピーする。範囲検査・再描画要求はしない。返り値: 常に0。
-int set_status_bar_size(struct editor_state *state,struct box box){
-    *state->status_bar = box;
-    return 0;
-}
-
-
 // ワイド文字列strをカーソル位置から1文字ずつ入力する。返り値: 空文字列なら-1、それ以外0。
 int editor_input_str(struct editor_state *state,wchar_t *str){
     int str_len = wcslen(str);

@@ -24,14 +24,11 @@ void draw_line(struct pos start_pos,struct pos end_pos,enum line_mode mode);
 void draw_box(struct box box);
 void request_draw_box(struct editor_state *state,struct box box);
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num);
-void draw_status_bar_line(struct editor_state *state,struct box status_bar);
-void draw_status_bar_path(struct editor_state *state);
+// ステータスバーの描画はstatus_bar/status_bar.hへ移した。
 void clear_box(struct clear_box_data *clear_box);
-void draw_line_status(struct editor_state *state,WINDOW *win);
 void update_screen(struct editor_input_context *ctx);
 void request_clear_box(struct editor_state *state, struct box box);
 int set_clear_box(struct clear_box_data *clear_box_data,struct box box);
-int clear_status_bar_outline(struct editor_state *state);
 int clear_box_area(struct box b);
 struct box complete_box_screen(struct editor_state *state);
 int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state);

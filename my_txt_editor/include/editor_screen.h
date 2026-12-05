@@ -32,7 +32,6 @@ void handle_newline(syntax *syntax,struct editor_state *state);
 void handle_tab(WINDOW *win, struct editor_state *state);
 void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state);
 void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch);
-int set_status_bar_size(struct editor_state *state,struct box box);
 void send_lsp_did_change(struct editor_input_context *ctx);
 
 // screen_state/editor_file_browse_screen.c

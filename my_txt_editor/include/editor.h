@@ -421,6 +421,7 @@ int editor_move_cursor_line(struct editor_state *state, int delta);
 #include "editor_draw.h"
 #include "editor_file.h"
 #include "editor_func.h"
+#include "status_bar/status_bar.h"
 
 // screen_state/editor_edit_screen.c
 int editor_input_str(struct editor_state *state,wchar_t *str);

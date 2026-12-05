@@ -36,8 +36,7 @@ void draw_line_jump(struct editor_state *state){
                              state->write_area.y_start};
 
     if(state->settings_data.show_status_bar){
-        prompt_pos.y = (state->settings_data.bar_side_state == top)
-            ? state->status_bar->pos.y - 1 : state->status_bar->pos.y;
+        prompt_pos.y = status_bar_prompt_y(state);
         prompt_pos.x = state->status_bar->pos.x;
     }
     mvhline(
@@ -52,5 +51,5 @@ void draw_line_jump(struct editor_state *state){
                 state->jump_mode_data.jump_line_num_counter);
     cur_pos_push((struct pos){prompt_pos.x + 1 + (int)strlen("JMP_LINE ") +
                  state->jump_mode_data.jump_line_num_counter,prompt_pos.y},state);
-                 
+
 }
