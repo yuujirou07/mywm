@@ -77,12 +77,12 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
     
     for(int i = 0;i < binding_table->count;i++){
         key_binding key_binding_idx = binding_table->bindings[i];      
-        // key_check_ivent_conditionは「条件成立=真」を返す。
+        // key_check_ivent_conditionは「条件成立=0」を返す。
         if(key_binding_idx.key == wchr && 
             key_check_ivent_condition(
                 ctx->state,
                 screen_state,
-                key_binding_idx) != 0)
+                key_binding_idx) == 0)
         {
             return key_action_dispatch_by_screen(ctx,wchr,screen_state,key_binding_idx.action);
         }
