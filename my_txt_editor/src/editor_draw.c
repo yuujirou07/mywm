@@ -292,11 +292,10 @@ void draw_status_bar_path(struct editor_state *state){
         if(draw_path == NULL){
             draw_path = state->file_data.now_open_path_name;
         }
-
-        int path_len = strlen(draw_path);
+        draw_path ++;// ファイル名に'/'が入ってしまうためインクリメントする
+        const int path_len = strlen(draw_path);
+        const int max_len = state->status_bar->w - 2;
         int draw_len = path_len;
-        int max_len = state->status_bar->w - 2;
-
         if(max_len <= 0){
             return;
         }
