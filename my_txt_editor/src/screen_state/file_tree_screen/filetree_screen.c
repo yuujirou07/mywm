@@ -234,9 +234,6 @@ int ft_handle_normal_mode(struct editor_input_context *ctx,wchar_t wchr){
     if(key_result >= 0){
         return (key_result == 1) ? 1 : 0;
     }
-    else{
-        exit(1);
-    }
 
     if(wchr == (wchar_t)L'j' || wchr == (wchar_t)L'k'){
             ft_move_select_line(tmp_file_tree,(wchr == (wchar_t)L'k')?-1:1);

@@ -72,7 +72,7 @@ int key_input_event_handle(struct editor_input_context *ctx,screen_state screen_
         }
 
     }
-
+    
     // 表に一致するキーが無かった。
     return -1;
 }
