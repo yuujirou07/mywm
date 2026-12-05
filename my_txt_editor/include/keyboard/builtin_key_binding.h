@@ -109,7 +109,8 @@ typedef enum{
     JUMP_ACT_BACKSPACE = 401, // 入力済みの数字を1桁消す。
     JUMP_ACT_CANCEL    = 402, // 行ジャンプを取り消して編集画面へ戻る。
     JUMP_ACT_CONFIRM   = 403, // 入力した行番号へ移動する。
-    JUMP_ACT_NUM       = 404, // 行ジャンプの操作の総数。操作としては使わない。
+    JUMP_ACT_INPUT     = 404, //数字入力処理
+    JUMP_ACT_NUM       = 405, // 行ジャンプの操作の総数。操作としては使わない。
 }line_jump_action;
 
 // 設定画面(setting_screen_mode)の操作(500〜)。
