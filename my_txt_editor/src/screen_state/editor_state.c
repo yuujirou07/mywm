@@ -1,4 +1,7 @@
+#include "editor.h"
+#include "editor_mouse.h"
 #include "editor_screen.h"
+#include "editor_types.h"
 
 // 現在のscreen_stateに応じて入力処理を各画面の関数へ振り分ける。
 // 返り値: 続けるなら0、終了要求なら1。
@@ -267,12 +270,20 @@ int editor_scroll_logical_line(struct editor_state *state,int diff){
         return -1;
     }
     int tmp_line_num = state->scr.scr_start_num + diff;
-    //スクロール時の最小値最大値ガード
-    tmp_line_num = (tmp_line_num < 0)
-        ?0:(tmp_line_num + state->write_area.h >
-            state->settings_data.default_load_line_size)
-                ?state->settings_data.default_load_line_size -
-                    state->write_area.h:tmp_line_num;
+  
+    //スクロール時の最小値ガード
+    if(tmp_line_num < 0){
+        tmp_line_num = 0;
+    }
+    //最大値ガード
+    else if(tmp_line_num + state->write_area.h >
+        state->settings_data.default_load_line_size){
+
+        tmp_line_num = 
+            state->settings_data.default_load_line_size - state->write_area.h;
+    }
+    
+
 
     state->scr.scr_start_num = tmp_line_num;
     return 0;

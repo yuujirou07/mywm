@@ -1,10 +1,9 @@
-#include <locale.h>
 #include <stdlib.h>
 #include <string.h>
 #include <dlfcn.h>
 #include <unistd.h>
 #include <sys/epoll.h>
-
+#include<time.h>
 
 #include "c_settings.h"
 #include "ftj.h"

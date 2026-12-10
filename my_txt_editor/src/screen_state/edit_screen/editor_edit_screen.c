@@ -130,7 +130,9 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     do{
         const int before_scr_start_num = state->scr.scr_start_num;
         editor_scroll_logical_line(state,scroll_up ? -sensitivity : sensitivity);
-        sync_syntax_after_scroll(syntax, state,state->scr.scr_start_num - before_scr_start_num);
+        if(state->settings_data.built_in_syntax){
+            sync_syntax_after_scroll(syntax, state,state->scr.scr_start_num - before_scr_start_num);
+        }
 
         if(get_wch(&chr) == ERR){
             break;
@@ -153,7 +155,6 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
 // 編集画面でのマウスクリックを処理する(クリック位置へのカーソル移動など)。
 static void editor_mouse_click_event(struct editor_state *state,MEVENT *mev){
     
-
     const int x = mev->x;
     const int y = mev->y;
     

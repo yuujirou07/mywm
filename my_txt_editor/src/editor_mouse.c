@@ -167,6 +167,8 @@ void my_cur_set(struct editor_state *state,bool set){
     return;
 }
 
+
+
 // t2-t1をミリ秒で返す(t2が前なら負)。
 
 void editor_sync_cursor(struct editor_state *state){
