@@ -1,4 +1,4 @@
-j#include "ftj.h"
+#include "ftj.h"
 
 #include <errno.h>
 #include <stdint.h>
