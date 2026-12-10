@@ -184,7 +184,10 @@ int main(int argc, char *argv[])
         }
     
         //画面更新元(この関数外では画面を更新しない)
-        update_screen(&input_context);
+        if(input_context.state->render_flags != RENDER_NONE){
+            update_screen(&input_context);
+        }
+        
         
         if(editor_get_screen_state(&state) == edit_screen_mode){ 
             if(state.settings_data.built_in_syntax){
