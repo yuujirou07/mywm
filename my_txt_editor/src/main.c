@@ -168,18 +168,7 @@ int main(int argc, char *argv[])
         
         // 補完機能が有効なら、候補の有無で補完ウィンドウを切り替える。
         if(state.settings_data.auto_complete_settings_data.auto_complete_enabled){
-            if(state.edit_input_complete_data.show &&
-                editor_get_screen_state(&state) == edit_screen_mode){
-                // 表示フラグがあるのに候補が0ならバグとみなしてフラグを戻す。
-                if(state.edit_input_complete_data.
-                    comp_world_candidacy_part_data.
-                        comp_w_cand_part_d_count <= 0){
-                    state.edit_input_complete_data.show = false;
-                }
-                else{
-                    state.render_flags |= RENDER_EDIT_COMPLETE_WINDOW;
-                }
-            }
+           check_comp_render_flags(&state);
         }
     
         //デバッグ用
