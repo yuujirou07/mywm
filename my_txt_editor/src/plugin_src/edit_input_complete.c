@@ -148,3 +148,23 @@ int apply_completion_to_editor(syntax *syntax,struct editor_state *state){
     }
     return 0;
 }
+
+
+
+int check_comp_render_flags(struct editor_state *state){
+    if(state->edit_input_complete_data.show &&
+        editor_get_screen_state(state) == edit_screen_mode){
+        // 表示フラグがあるのに候補が0ならバグとみなしてフラグを戻す。
+        if(state->edit_input_complete_data.
+            comp_world_candidacy_part_data.
+                comp_w_cand_part_d_count <= 0){
+            state->edit_input_complete_data.show = false;
+            return 0;
+        }
+        else{
+            state->render_flags |= RENDER_EDIT_COMPLETE_WINDOW;
+            return 0;
+        }
+    }
+    return 0;
+}

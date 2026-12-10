@@ -93,5 +93,7 @@ int reduce_edit_comp_candidacy_part_data(struct editor_state *state);
 // 選択中の補完候補を本文へ反映する。syntaxはスクロール時にずらす構文情報。
 int apply_completion_to_editor(syntax *syntax,struct editor_state *state);
 
+int check_comp_render_flags(struct editor_state *state);
+
 
 #endif
