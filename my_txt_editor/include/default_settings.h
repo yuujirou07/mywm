@@ -128,7 +128,7 @@ typedef enum :uint8_t
 
 typedef struct{
     _JSON_VALUE_TYPE value_type_t;
-    _JSON_KEY_ID JsonKeyID;
+    _JSON_KEY_ID KeyID;
     const char *KeyStr;
 }JSON_SCHEMA;
 
