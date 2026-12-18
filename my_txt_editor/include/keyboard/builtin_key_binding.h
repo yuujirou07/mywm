@@ -85,7 +85,8 @@ typedef enum{
     FT_ACT_SEARCH_INPUT_CHAR = 208, // 検索文字列へ1文字追加する(既定経路)。
     FT_ACT_SEARCH_BACKSPACE  = 209, // 検索文字列の末尾1文字を消す。
     FT_ACT_SEARCH_CONFIRM    = 210, // 検索文字列をパスとしてルートを変更する。
-    FT_ACT_NUM               = 211, // ファイルツリーの操作の総数。操作としては使わない。
+    FT_ACT_DIR_MEM_NAME_MOVE = 211, //ファイルツリーのディレクトリメンバの名前の表示位置を移動する
+    FT_ACT_NUM               = 212, // ファイルツリーの操作の総数。操作としては使わない
 }filetree_action;
 
 // ファイルブラウザ(file_browse_screen_mode)の操作(300〜)。
@@ -201,10 +202,10 @@ static const key_binding BUILTIN_FILETREE_SCREEN_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_CTRL_H, EDIT_ACT_ENTER_LINE_JUMP },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_Q,      CMN_ACT_QUIT        },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_LT,     FT_ACT_WIDTH_SHRINK },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_LEFT,        FT_ACT_WIDTH_SHRINK },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_GT,     FT_ACT_WIDTH_GROW   },
-    { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,       FT_ACT_WIDTH_GROW   },
-
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_LEFT,       FT_ACT_WIDTH_SHRINK },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_GT,    FT_ACT_WIDTH_GROW   },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,      FT_ACT_WIDTH_GROW   },
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_H,     FT_ACT_DIR_MEM_NAME_MOVE},
     // 検索モード
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_MOUSE,       CMN_ACT_MOUSE },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ESC,    FT_ACT_LEAVE_SEARCH     },

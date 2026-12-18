@@ -100,9 +100,9 @@ int draw_filetree(struct editor_state *state,file_tree_data *filetree_data){
     }
     
     // 画面行は描画のたびに振り直す。-1のまま残った項目は画面外で、クリック判定に当たらない。
-    for(int i = 0;i < filetree_data->item_view_count_num;i++){
-        filetree_data->item_view_data[i].screen_y = -1;
-        filetree_data->item_view_data[i].screen_x = -1;
+    for(int i = 0;i < filetree_data->item_view_info.item_view_count_num;i++){
+        filetree_data->item_view_info.item_view_data[i].screen_y = -1;
+        filetree_data->item_view_info.item_view_data[i].screen_x = -1;
     }
 
     int file_h = 1;
@@ -170,8 +170,8 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
     ft_item_view_data **sorted_item_view_data;
     //y座標の昇順にソートした配列を取得する
     int sorted_num = ft_get_sorted_screen_y_item_view_data(
-            file_tree_data->item_view_data,
-            file_tree_data->item_view_count_num,
+            file_tree_data->item_view_info.item_view_data,
+            file_tree_data->item_view_info.item_view_count_num,
             &sorted_item_view_data
         );
 
@@ -200,7 +200,7 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
         // 選択行は項目領域内の0始まりなので、screen_yを同じ基準に直して比べる。
         const int item_row = tmp_view_data->screen_y - file_tree_data->ft_item_box.pos.y;
         //ファイルツリーにフォーカスしているときだけ色を変える
-        if(item_row == file_tree_data->ft_item_select_line && 
+        if(item_row == file_tree_data->item_view_info.ft_item_select_line && 
             editor_get_screen_state(state) == filetree_screen_mode){
             set_cell_color_pair(
                 PAIR_FILETREE_SELECT_,
@@ -214,7 +214,7 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
         i++;
     }
     
-    file_tree_data->drawing_item_num = drawing_item_count;
+    file_tree_data->item_view_info.drawing_item_num = drawing_item_count;
 
     free(sorted_item_view_data);
     

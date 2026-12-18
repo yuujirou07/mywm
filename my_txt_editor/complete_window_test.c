@@ -127,7 +127,10 @@ int load_child_dir(struct table *table){
 
     struct table *children = NULL;
     int child_count = 0;
-    if(scan_directory(table->absolute_path,&children,&child_count) != 0){
+    if(scan_directory(
+        table->absolute_path,
+        &children,
+        &child_count) != 0){
         return -1;
     }
 

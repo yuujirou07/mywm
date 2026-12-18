@@ -50,7 +50,7 @@ void draw_make_file_dialog(struct editor_input_context *ctx){
         mvaddstr(text_pos.y + 1, text_pos.x + box.w / 2 - (int)strlen("YES[y]") - 2, "YES[y]");
         mvaddstr(text_pos.y + 1, text_pos.x + box.w / 2 + 2, "NO[n]");
         my_cur_set(state,false);
-        editor_sync_cursor(state);
+        editor_push_cursor_screen_pos(state);
         return;
     }
 

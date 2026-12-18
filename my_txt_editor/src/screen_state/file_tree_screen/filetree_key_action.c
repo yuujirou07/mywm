@@ -1,12 +1,14 @@
 // ファイルツリー(filetree_screen_mode)でキーが押されたときの処理を置く。
 // キーと操作IDの対応は builtin_key_binding.h の表が持つ。
 
+#include "editor.h"
 #include "editor_types.h"
 #include "editor_screen.h"
 #include "keyboard/builtin_key_binding.h"
 
 
 #include <stdlib.h>
+#include <wctype.h>
 #include "editor_log.h"
 
 // FT_ACT_SELECT_UP: 選択行を1つ上へ移す。
@@ -117,12 +119,23 @@ int ft_key_action_search_confirm(struct editor_state *state){
     return 0;
 }
 
+
+
+int ft_key_action_move_dir_name_pos(struct editor_state *state,wint_t wch)
+{
+
+    
+
+
+}
+
 // action_idに対応した処理を実行する。
 // 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
 int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
     struct editor_state *state = ctx->state;
 
-    switch(action){
+    switch(action)
+    {
         case FT_ACT_SELECT_UP:          ft_key_action_select_up(state); return 0;
         case FT_ACT_SELECT_DOWN:        ft_key_action_select_down(state); return 0;
         case FT_ACT_OPEN_ITEM:          ft_key_action_open_item(ctx); return 0;
@@ -134,6 +147,7 @@ int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action
         case FT_ACT_SEARCH_INPUT_CHAR:  ft_key_action_search_input_char(state,(wchar_t)ch); return 0;
         case FT_ACT_SEARCH_BACKSPACE:   ft_key_action_search_backspace(state); return 0;
         case FT_ACT_SEARCH_CONFIRM:     (void)ft_key_action_search_confirm(state); return 0;
+        case FT_ACT_DIR_MEM_NAME_MOVE:  ft_key_action_move_dir_name_pos(state,ch);
         // ツリー画面のCtrl+hは編集画面側の操作IDで登録されている。
         case EDIT_ACT_ENTER_LINE_JUMP:  ft_key_action_enter_line_jump(state); return 0;
         case CMN_ACT_MOUSE:             ft_key_action_mouse(ctx); return 0;

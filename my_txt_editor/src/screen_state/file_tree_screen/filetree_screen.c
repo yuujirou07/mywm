@@ -45,7 +45,7 @@ void show_filetree(struct editor_input_context *ctx,struct box ft_box){
     // 編集領域と区切り線を新しい左端へ合わせ、新しい位置で描き直す。
     editor_apply_write_area(state);
     editor_sync_split_line(state);
-    editor_sync_cursor(state);
+
     state->render_flags |= RENDER_EDIT_SCREEN_BASE;
     state->render_flags |= RENDER_FILETREE;
     state->render_flags |= RENDER_FILE_DATA;
@@ -83,11 +83,11 @@ void hide_filetree(struct editor_state *state){
 
 // 選択行の項目を開き、通常ファイルなら編集画面へ移る。
 void ft_open_select_item(syntax *syntax,struct editor_state *state){
-    int item_view_num = state->file_tree_data.item_view_count_num;
+    int item_view_num = state->file_tree_data.item_view_info.item_view_count_num;
     // 選択行(項目領域内の0始まり)を画面のy座標へ変換する。
     const struct box item_box = state->file_tree_data.ft_item_box;
-    int select_line = item_box.pos.y + state->file_tree_data.ft_item_select_line;
-    ft_item_view_data *tmp_item_data_list = state->file_tree_data.item_view_data;
+    int select_line = item_box.pos.y + state->file_tree_data.item_view_info.ft_item_select_line;
+    ft_item_view_data *tmp_item_data_list = state->file_tree_data.item_view_info.item_view_data;
 
     ft_item_view_data *tmp_item = NULL;
     for(int i = 0;i < item_view_num;i++){
@@ -203,16 +203,17 @@ int ft_enter_search_mode(struct editor_state *state){
     SetCursorMode(state,CURSOR_INPUT_MODE);
     my_cur_set(state,true);
     state->file_tree_data.ft_search_data.is_search_mode = true;
+    state->render_flags |= RENDER_FILETREE;
     return 0;     
 }
 
 
 // 選択行をdiffだけ動かす(範囲外へは動かさない)。返り値: 常に0。
 int ft_move_select_line(file_tree_data *file_tree,int diff){
-    if(file_tree->item_view_count_num > 
-        file_tree->ft_item_select_line){
+    if(file_tree->item_view_info.item_view_count_num > 
+        file_tree->item_view_info.ft_item_select_line){
 
-        int next_select_line = file_tree->ft_item_select_line + diff;
+        const int next_select_line = file_tree->item_view_info.ft_item_select_line + diff;
         
         ft_set_file_tree_item_select_line(
             file_tree,

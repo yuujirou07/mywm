@@ -411,7 +411,7 @@ int init_terminal(struct editor_state *state){
         init_syntax_colors();
     }
 
-    // 編集カーソルはここが唯一の初期化場所。以降の反映はeditor_sync_cursor()が行う。
+    // 編集カーソルはここが唯一の初期化場所。以降の反映はeditor_push_cursor_screen_pos()が行う。
     state->cursor.file_pos = (struct pos){0,0};
 
     getmaxyx(win, state->scr.scr_size.y, state->scr.scr_size.x);

@@ -39,7 +39,7 @@ int handle_ask_make_file_mode_input(struct editor_state *state, int input_result
             state->render_flags |= RENDER_FILETREE;
             state->render_flags |= RENDER_FILE_DATA;
             editor_set_screen_state(state, edit_screen_mode);
-            editor_sync_cursor(state);
+            editor_push_cursor_screen_pos(state);
             my_cur_set(state,true);
         }
 

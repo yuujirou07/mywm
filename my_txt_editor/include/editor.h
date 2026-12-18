@@ -404,14 +404,14 @@ int editor_cursor_is_visible(struct editor_state *state);
 // cur_pos_push()/set_cur_pos()はeditor_mouse.hで宣言している。
 
 // 論理カーソル位置から表示座標を計算して反映待ちへ積む。
-void editor_sync_cursor(struct editor_state *state);
+void editor_push_cursor_screen_pos(struct editor_state *state);
 
 // 論理カーソルをline行・colセルへ丸めずに書く。範囲は呼び出し側で保証する。
 // 返り値: 成功0、stateがNULLかline・colが負なら-1。
 int editor_set_cursor_unchecked(struct editor_state *state, int line, int col);
 
 // 論理カーソルをline行・colセルへ移し、行範囲・可視幅・文字境界へ丸める。
-// 有効行がなければ(0,0)。端末への反映はeditor_sync_cursorで行う。
+// 有効行がなければ(0,0)。端末への反映はeditor_push_cursor_screen_posで行う。
 void editor_set_cursor(struct editor_state *state, int line, int col);
 
 // 論理カーソル行をdelta行動かし、列を移動先の行へ丸める。

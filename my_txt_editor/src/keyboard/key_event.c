@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include "keyboard/key_event.h"
-#include "/home/yuujirou07/vscode_proj/mywm/my_txt_editor/include/keyboard/builtin_key_binding.h"
+#include "keyboard/builtin_key_binding.h"
 #include "editor_log.h"
 #include"editor.h"
 #include "editor_screen.h"

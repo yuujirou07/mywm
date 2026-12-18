@@ -60,7 +60,7 @@ int handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
 
         state->file_data.now_open_path_name[0] = NUL_;
         editor_set_cursor(state, 0, 0);
-        editor_sync_cursor(state);
+        editor_push_cursor_screen_pos(state);
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
         return 0;

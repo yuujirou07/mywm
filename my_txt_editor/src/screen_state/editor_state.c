@@ -74,7 +74,7 @@ void restore_edit_screen(struct editor_state *state){
     my_cur_set(state,true);
     redraw_edit_screen(state);
     // 編集位置はstate->cursorに残っているため、退避しておいた画面座標は要らない。
-    editor_sync_cursor(state);
+    editor_push_cursor_screen_pos(state);
 }
 
 // target_lineが見える位置へ表示開始行を動かし、カーソルをその行のcol桁へ移す。
@@ -84,7 +84,7 @@ void move_view_to_line(struct editor_state *state, long target_line, int col){
     state->scr.scr_start_num = draw_start_line;
     editor_set_cursor(state, (int)target_line, col);
     redraw_edit_screen(state);
-    editor_sync_cursor(state);
+    editor_push_cursor_screen_pos(state);
 }
 
 // browse_boxの枠とその上のパス2行を含む消去矩形を返す(上端は0で止める)。
@@ -205,7 +205,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
             // ツリーの枠と編集領域の左端を新しい画面幅で作り直す。古い枠は先に消しておく。
             clear();
             show_filetree(ctx,state->file_tree_data.ft_box);
-            editor_sync_cursor(state);
+            editor_push_cursor_screen_pos(state);
             break;
         case edit_screen_mode:
         default: {
@@ -220,7 +220,7 @@ int update_screen_ratio(struct editor_input_context *ctx){
             state->render_flags |= RENDER_EDIT_SCREEN_BASE;
             state->render_flags |= RENDER_FILETREE;
             state->render_flags |= RENDER_FILE_DATA;
-            editor_sync_cursor(state);
+            editor_push_cursor_screen_pos(state);
             break;
         }
     }

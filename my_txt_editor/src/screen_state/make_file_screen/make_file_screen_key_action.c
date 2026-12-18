@@ -64,7 +64,7 @@ void mkfile_key_action_confirm(struct editor_state *state){
     state->render_flags |= RENDER_EDIT_SCREEN_BASE;
     state->render_flags |= RENDER_FILETREE;
     state->render_flags |= RENDER_FILE_DATA;
-    editor_sync_cursor(state);
+    editor_push_cursor_screen_pos(state);
 }
 
 // 作成確認で'y'が押されたとき、ファイル名入力画面へ移る。
@@ -82,7 +82,7 @@ void mkfile_key_action_answer_no(struct editor_state *state){
     state->render_flags |= RENDER_FILETREE;
     state->render_flags |= RENDER_FILE_DATA;
     editor_set_screen_state(state, edit_screen_mode);
-    editor_sync_cursor(state);
+    editor_push_cursor_screen_pos(state);
     my_cur_set(state,true);
 }
 

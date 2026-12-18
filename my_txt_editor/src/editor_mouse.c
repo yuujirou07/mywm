@@ -169,9 +169,7 @@ void my_cur_set(struct editor_state *state,bool set){
 
 
 
-// t2-t1をミリ秒で返す(t2が前なら負)。
-
-void editor_sync_cursor(struct editor_state *state){
+void editor_push_cursor_screen_pos(struct editor_state *state){
     state->cursor.file_pos.x =
         editor_cursor_col_boundary(
             state,

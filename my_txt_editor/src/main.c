@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
     if(fb_init(&state) != 0) goto fail;
 
     bkgd(COLOR_PAIR(PAIR_TEXT_));
-    editor_sync_cursor(&state);
+    editor_push_cursor_screen_pos(&state);
     set_cur_pos(&state);
     refresh();
 
@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
             if(state.settings_data.built_in_syntax){
                 apply_syntax_color(&state,input_context.syntax_data);
             }
-            editor_sync_cursor(&state);
+            editor_push_cursor_screen_pos(&state);
             set_cur_pos(&state);
         }
 
@@ -245,9 +245,9 @@ int main(int argc, char *argv[])
     }
 
 
-    if(state.file_tree_data.item_view_data != NULL){
-        free(state.file_tree_data.item_view_data);
-        state.file_tree_data.item_view_data = NULL;
+    if(state.file_tree_data.item_view_info.item_view_data != NULL){
+        free(state.file_tree_data.item_view_info.item_view_data);
+        state.file_tree_data.item_view_info.item_view_data = NULL;
     }
     if(state.edit_input_complete_data.word_data.world_allocate_num > 0){
         for(int i = 0;i < state.edit_input_complete_data.word_data.world_allocate_num;i++){

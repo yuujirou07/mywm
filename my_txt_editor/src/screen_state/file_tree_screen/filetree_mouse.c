@@ -144,8 +144,8 @@ int ft_mouse_event(struct editor_input_context *ctx){
                 if(msev.bstate & (BUTTON5_CLICKED | BUTTON5_PRESSED)){
                     
                     // 項目が枠に収まらず、末尾まで表示しきっていないときだけスクロールする。
-                    if(tmp_file_tree->item_view_count_num > tmp_file_tree->ft_item_box.h && 
-                        tmp_file_tree->item_view_count_num > 
+                    if(tmp_file_tree->item_view_info.item_view_count_num > tmp_file_tree->ft_item_box.h && 
+                        tmp_file_tree->item_view_info.item_view_count_num > 
                             tmp_file_tree->scroll_y + tmp_file_tree->ft_item_box.h){
 
                         tmp_file_tree->scroll_y++;
@@ -251,8 +251,8 @@ static double get_time_elapsed_MS(struct timespec time){
 // ツリー内のクリック行の項目を探して選択・操作する。
 static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVENT mev){
  
-    const int item_num = state->file_tree_data.item_view_count_num;
-    ft_item_view_data *tmp_item_data = state->file_tree_data.item_view_data;
+    const int item_num = state->file_tree_data.item_view_info.item_view_count_num;
+    ft_item_view_data *tmp_item_data = state->file_tree_data.item_view_info.item_view_data;
     //クリックした位置にアイテムがあるか調べる
     int j = -1;
     for(int i = 0;i < item_num;i++){
@@ -270,7 +270,7 @@ static void ft_mouse_click_event(syntax *syntax,struct editor_state *state,MEVEN
     
     ft_item_open_event(syntax, state,item);
     // 選択行は項目領域内の0始まりの行で持つ(項目はft_item_boxの先頭行から並ぶ)。
-    state->file_tree_data.ft_item_select_line =
+    state->file_tree_data.item_view_info.ft_item_select_line =
         item->screen_y - state->file_tree_data.ft_item_box.pos.y;
     return;
 }

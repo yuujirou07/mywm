@@ -33,6 +33,18 @@ typedef struct{
     int screen_x; // 直近の描画先となる画面x座標(項目先頭)。非表示なら-1。
 }ft_item_view_data;
 
+
+typedef struct{
+    ft_item_view_data *item_view_data;   
+    int item_view_count_num; // item_view_dataに格納済みの有効要素数。
+    int item_view_data_allocate_num; // item_view_dataの確保済み要素数。item_view_count_num以上。
+    int ft_item_select_line;//選択アイテム行
+    int draw_file_member_start_num;//ファイルツリーに表示するメンバの開始数
+    int drawing_item_num;//ファイルツリーに表示しているメンバ数
+
+}ft_item_view_info;
+
+
 // 枠線クリックの回数と最初のクリック時刻。ダブルクリックでのリサイズ判定に使う。
 typedef struct{
     int outline_click_count; // 判定中の連続クリック回数。
@@ -55,19 +67,14 @@ typedef struct{
     struct box ft_box; // ファイルツリー全体の外枠。
     struct box ft_item_box; // 項目を並べる領域。ft_boxから検索欄の高さ(ft_search_data.ft_search_box.h)を除いた矩形で、set_filetree_boxが更新する。
     struct root_node *root_node; // create_tree()で確保し、close_tree()で解放するツリーの根。
-    ft_item_view_data *item_view_data; // この構造体が所有する項目状態の動的配列。
+    ft_item_view_info item_view_info;
     ft_search_data ft_search_data;
-    int item_view_count_num; // item_view_dataに格納済みの有効要素数。
-    int item_view_data_allocate_num; // item_view_dataの確保済み要素数。item_view_count_num以上。
-    int drawing_item_num;//ファイルツリーに表示しているメンバ数
-    int draw_file_member_start_num;//ファイルツリーに表示するメンバの開始数
     int scroll_y;//ファイルツリーのスクロール行数。0以上
     int now_select_item;
     bool is_show; // ファイルツリーを表示中ならtrue。編集領域を右へ寄せる幅の計算に使う。
     bool is_grabed; // 枠線をマウスで掴み、幅を変更中ならtrue。
     ft_outline_click_data outline_click_data;//枠線のクリック判定 ダブルクリックなどマウスでのサイズ変更イベントに使う
     side ft_side; // ファイルツリーを接続する画面端。
-    int ft_item_select_line;//選択アイテム行
 }file_tree_data;
 
 
@@ -119,5 +126,7 @@ int ft_draw_serch_input(struct editor_state *state);
 int end_search_mode(file_tree_data *file_tree_data);
 
 int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path);
+
+
 
 #endif
