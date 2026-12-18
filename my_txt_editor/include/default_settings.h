@@ -280,8 +280,54 @@ typedef struct{
 
 
 
+// editor_settingsの各設定値を配列で扱うための識別子。要素は葉の値1つに対応する。
+// 識別子の衝突を避けるため SETTINGS_ID_ を接頭辞に付ける。
+// JSONに存在しない内部設定も含める。
+typedef enum :uint32_t
+{
+    // バッファ
+    SETTINGS_ID_MAX_LINES,
+    SETTINGS_ID_MAX_LINE_SIZE,
+    SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE,
+    SETTINGS_ID_LOAD_BUFFER_LINES,
+    // 表示
+    SETTINGS_ID_LINE_NUMBER_SPACE,
+    SETTINGS_ID_STATUS_BAR_SIDE,        // editor_settings.bar_side_state
+    SETTINGS_ID_SHOW_STATUS_BAR,
+    SETTINGS_ID_DRAW_SPLIT_LINE,
+    SETTINGS_ID_SHOW_START_MENU,
+    SETTINGS_ID_USE_ICON,
+    // 編集
+    SETTINGS_ID_INDENT_RANGE,
+    SETTINGS_ID_JMP_SET_CUR_POS,
+    SETTINGS_ID_BUILT_IN_SYNTAX,
+    SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY,
+    SETTINGS_ID_ASK_MAKE_FILE,          // JSONキーなし
+    SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING, // JSONキーなし
+    // 自動補完
+    SETTINGS_ID_AUTO_COMPLETE_ENABLED,
+    SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE, // editor_settings.auto_complete_settings_data.auto_complete_window_enable
+    SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH,  // auto_complete_window_size.x
+    SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT, // auto_complete_window_size.y
+    SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE,
+    // キーログ
+    SETTINGS_ID_USE_KEY_LOG,            // editor_settings.key_log_settings.use_key_log
+    SETTINGS_ID_KEY_LOG_BUFFER_SIZE,
+    // LSP
+    SETTINGS_ID_LSP_USE,                // JSONキーなし
+    SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR,
+    SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS,
+    SETTINGS_ID_LSP_LANGUAGE,           // JSONキーなし
+    // 設定言語と設定プログラム
+    SETTINGS_ID_SETTINGS_LANGUAGE,      // editor_settings.settings_lang
+    SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED,
+    SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE,
+}_SETTINGS_ID;
+
+// 設定値1つを型と値ポインタで保持する要素。
 typedef struct{
     _JSON_VALUE_TYPE JsonValueType;
+    _SETTINGS_ID SettingsID;
     void *ValueData;
 };
 
