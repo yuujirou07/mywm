@@ -9,8 +9,12 @@
 
 // itemがmin以上max以下の整数のJSON数値なら0、それ以外は1を返す。
 static int json_int_in_range(const cJSON *item, int min, int max){
-    return (cJSON_IsNumber(item) && item->valuedouble >= min &&
-        item->valuedouble <= max && item->valuedouble == item->valueint) ? 0 : 1;
+    return (
+        cJSON_IsNumber(item) && 
+        item->valuedouble >= min &&
+        item->valuedouble <= max && 
+        item->valuedouble == item->valueint
+    ) ? 0 : 1;
 }
 
 // settings_dataを設定JSONの有効な値で上書きする。読込失敗なら元の設定を保つ。
