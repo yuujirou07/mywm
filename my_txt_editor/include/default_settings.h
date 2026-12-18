@@ -326,10 +326,9 @@ typedef enum :uint32_t
 
 // 設定値1つを型と値ポインタで保持する要素。
 typedef struct{
-    _JSON_VALUE_TYPE JsonValueType;
     _SETTINGS_ID SettingsID;
     void *ValueData;
-};
+}EDITOR_SETTINGS_DATAS;
 
 
 
