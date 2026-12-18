@@ -60,9 +60,22 @@
 #define DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_ editor_settings_program_lang_UNKNOWN // 設定プログラムの言語の既定値。
 #define DEFAULT_EDITOR_SETTINGS_PROGRAM_SO_PATH_ "so_file/settings.so" // 設定プログラムの既定パス(editor_settings/からの相対)。
 
+
+
+typedef enum :uint64_t
+{
+    NONE
+}_JSON_KEY_ID;
+
+typedef struct{
+    const char *JsonValue;
+    _JSON_KEY_ID JsonID;
+}_JSON_KEY_DATA;
+
+
 typedef struct{
     settinge_value_type value_type_t;
-    const char *key;
+    _JSON_KEY_DATA JsonKeyData;
 }JSON_SCHEMA;
 
 
