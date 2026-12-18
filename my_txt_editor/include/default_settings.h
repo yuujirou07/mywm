@@ -174,7 +174,7 @@ static const JSON_SCHEMA SETTINGS_JSON_SCHEMA[] = {
     [JSON_KEY_LANGUAGE]                        = {JSON_VALUE_TYPE_STR,     JSON_KEY_LANGUAGE,                        "language"},
 };
 
-#define JSON_SHEMA_COUNT (sizeof(SETTINGS_JSON_SCHEMA)/sizeof(SETTINGS_JSON_SCHEMA[0]))
+#define JSON_SCHEMA_COUNT (sizeof(SETTINGS_JSON_SCHEMA)/sizeof(SETTINGS_JSON_SCHEMA[0]))
 
 
 
@@ -342,6 +342,8 @@ typedef struct{
     _SETTINGS_ID SettingsID;
     void *ValueData;
 }_SETTINGS_DATA;
+
+typedef _SETTINGS_DATA[JSON_SCHEMA_COUNT] EDITOR_SETTINGS
 
 
 
