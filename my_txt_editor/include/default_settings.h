@@ -272,6 +272,22 @@ typedef struct{
     editor_settings_program_lang language;
 }editor_settings_program_data;
 
+
+
+
+
+
+
+
+
+typedef struct{
+    _JSON_VALUE_TYPE JsonValueType;
+    void *ValueData;
+};
+
+
+
+
 // 既定値と設定JSONを統合した、実行中のエディタ設定。
 struct editor_settings{
     int max_lines; // 扱う最大行数として保持する設定値。
