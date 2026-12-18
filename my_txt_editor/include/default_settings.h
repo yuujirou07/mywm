@@ -341,7 +341,8 @@ typedef enum :uint32_t
 typedef struct{
     _SETTINGS_ID SettingsID;
     void *ValueData;
-}EDITOR_SETTINGS_DATAS;
+}_SETTINGS_DATA;
+
 
 
 
