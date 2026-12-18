@@ -10,8 +10,7 @@
 #include <dirent.h>
 
 
-
-#include"default_settings.h"
+#include"editor_types.h"
 #include "editor_commands.h"
 #include "keyboard/keyboard.h"
 #include"lsp_src/lsp_communication.h"

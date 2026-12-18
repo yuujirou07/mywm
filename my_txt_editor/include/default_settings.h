@@ -60,7 +60,10 @@
 #define DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_ editor_settings_program_lang_UNKNOWN // 設定プログラムの言語の既定値。
 #define DEFAULT_EDITOR_SETTINGS_PROGRAM_SO_PATH_ "so_file/settings.so" // 設定プログラムの既定パス(editor_settings/からの相対)。
 
-
+typedef struct{
+    settinge_value_type value_type_t;
+    const char *key;
+}JSON_SCHEMA;
 
 
 // JSONオブジェクトごとのキー文字列。SETTINGS_JSON_KEY_STR[オブジェクト][キー]で引く。

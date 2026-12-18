@@ -22,14 +22,6 @@ struct editor_state;
 // 設定説明欄へ確保する最小幅（端末セル数）。描画側でも使う。
 #define SETTINGS_EXPLATAION_BOX_MIN_W_ 12
 
-// 設定画面で受け付ける値の型。
-typedef enum{
-    VALUE_TYPE_BOOL, // trueまたはfalse。
-    VALUE_TYPE_INT, // 整数。
-    VALUE_TYPE_STR, // 文字列。
-    VALUE_TYPE_UNKNOWN, // 未対応またはJSONで判別できなかった型。
-}settinge_value_type;
-
 
 // 設定画面へ表示する1項目。nameとexplanationは設定画面が所有する。
 typedef struct{

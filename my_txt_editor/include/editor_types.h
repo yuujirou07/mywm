@@ -83,4 +83,15 @@ enum path_type{
 };
 
 
+// 設定画面で受け付ける値の型。
+typedef enum{
+    VALUE_TYPE_BOOL, // trueまたはfalse。
+    VALUE_TYPE_INT, // 整数。
+    VALUE_TYPE_STR, // 文字列。
+    VALUE_TYPE_UNKNOWN, // 未対応またはJSONで判別できなかった型。
+}settinge_value_type;
+
+
+
+
 #endif
