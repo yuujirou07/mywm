@@ -332,6 +332,44 @@ typedef struct{
 }_SETTINGS_DATA;
 
 
+// _SETTINGS_IDの添字で各設定値の要素を引く表。
+// ValueDataは対応する設定値の保存先を指す。保存先は実行時に設定する。
+static _SETTINGS_DATA SETTINGS_DATA[] = {
+    [SETTINGS_ID_MAX_LINES]                          = {SETTINGS_ID_MAX_LINES,                          NULL},
+    [SETTINGS_ID_MAX_LINE_SIZE]                      = {SETTINGS_ID_MAX_LINE_SIZE,                      NULL},
+    [SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE]             = {SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE,             NULL},
+    [SETTINGS_ID_LOAD_BUFFER_LINES]                  = {SETTINGS_ID_LOAD_BUFFER_LINES,                  NULL},
+    [SETTINGS_ID_LINE_NUMBER_SPACE]                  = {SETTINGS_ID_LINE_NUMBER_SPACE,                  NULL},
+    [SETTINGS_ID_STATUS_BAR_SIDE]                    = {SETTINGS_ID_STATUS_BAR_SIDE,                    NULL},
+    [SETTINGS_ID_SHOW_STATUS_BAR]                    = {SETTINGS_ID_SHOW_STATUS_BAR,                    NULL},
+    [SETTINGS_ID_DRAW_SPLIT_LINE]                    = {SETTINGS_ID_DRAW_SPLIT_LINE,                    NULL},
+    [SETTINGS_ID_SHOW_START_MENU]                    = {SETTINGS_ID_SHOW_START_MENU,                    NULL},
+    [SETTINGS_ID_USE_ICON]                           = {SETTINGS_ID_USE_ICON,                           NULL},
+    [SETTINGS_ID_INDENT_RANGE]                       = {SETTINGS_ID_INDENT_RANGE,                       NULL},
+    [SETTINGS_ID_JMP_SET_CUR_POS]                    = {SETTINGS_ID_JMP_SET_CUR_POS,                    NULL},
+    [SETTINGS_ID_BUILT_IN_SYNTAX]                    = {SETTINGS_ID_BUILT_IN_SYNTAX,                    NULL},
+    [SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY]          = {SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY,          NULL},
+    [SETTINGS_ID_ASK_MAKE_FILE]                      = {SETTINGS_ID_ASK_MAKE_FILE,                      NULL},
+    [SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING]         = {SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING,         NULL},
+    [SETTINGS_ID_AUTO_COMPLETE_ENABLED]              = {SETTINGS_ID_AUTO_COMPLETE_ENABLED,              NULL},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE]        = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE,        NULL},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH]         = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH,         NULL},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT]        = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT,        NULL},
+    [SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE]        = {SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE,        NULL},
+    [SETTINGS_ID_USE_KEY_LOG]                        = {SETTINGS_ID_USE_KEY_LOG,                        NULL},
+    [SETTINGS_ID_KEY_LOG_BUFFER_SIZE]                = {SETTINGS_ID_KEY_LOG_BUFFER_SIZE,                NULL},
+    [SETTINGS_ID_LSP_USE]                            = {SETTINGS_ID_LSP_USE,                            NULL},
+    [SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR]          = {SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR,          NULL},
+    [SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS]               = {SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS,               NULL},
+    [SETTINGS_ID_LSP_LANGUAGE]                       = {SETTINGS_ID_LSP_LANGUAGE,                       NULL},
+    [SETTINGS_ID_SETTINGS_LANGUAGE]                  = {SETTINGS_ID_SETTINGS_LANGUAGE,                  NULL},
+    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED]    = {SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED,    NULL},
+    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE,   NULL},
+};
+
+#define SETTINGS_DATA_COUNT (sizeof(SETTINGS_DATA)/sizeof(SETTINGS_DATA[0]))
+
+
 
 
 
