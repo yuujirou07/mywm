@@ -324,6 +324,19 @@ typedef enum :uint32_t
     SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE,
 }_SETTINGS_ID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // 設定値1つを型と値ポインタで保持する要素。
 typedef struct{
     _SETTINGS_ID SettingsID;
