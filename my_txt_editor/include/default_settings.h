@@ -121,7 +121,9 @@ typedef enum :uint8_t
     JSON_VALUE_TYPE_BOOL = 0, // trueまたはfalse。
     JSON_VALUE_TYPE_INT,      // 整数。
     JSON_VALUE_TYPE_STR,      // 文字列。
-    JSON_VALUE_TYPE_UNKNOWN,  // オブジェクトなど単一値でないキー、または未対応の型。
+    JSON_VALUE_TYPE_OBJECT,   // オブジェクト(セクションや入れ子の設定)。
+    JSON_VALUE_TYPE_ARRAY,    // 配列。
+    JSON_VALUE_TYPE_UNKNOWN,  // 複数の型を取り得るキーや未対応の型。
 }_JSON_VALUE_TYPE;
 
 typedef struct{
@@ -133,14 +135,14 @@ typedef struct{
 
 // _JSON_KEY_IDの添字でJSONのキー情報を引く表。
 static const JSON_SCHEMA SETTINGS_JSON_SCHEMA[] = {
-    [ROOT_KEY_BUFFER]                    = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_BUFFER, "buffer"},
-    [ROOT_KEY_DISPLAY]                   = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_DISPLAY, "display"},
-    [ROOT_KEY_EDITOR]                    = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_EDITOR, "editor"},
-    [ROOT_KEY_AUTO_COMPLETE]             = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_AUTO_COMPLETE, "auto_complete"},
-    [ROOT_KEY_KEY_LOG]                   = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_KEY_LOG, "key_log"},
+    [ROOT_KEY_BUFFER]                    = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_BUFFER, "buffer"},
+    [ROOT_KEY_DISPLAY]                   = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_DISPLAY, "display"},
+    [ROOT_KEY_EDITOR]                    = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_EDITOR, "editor"},
+    [ROOT_KEY_AUTO_COMPLETE]             = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_AUTO_COMPLETE, "auto_complete"},
+    [ROOT_KEY_KEY_LOG]                   = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_KEY_LOG, "key_log"},
     [ROOT_KEY_SETTINGS_LANGUAGE]         = {JSON_VALUE_TYPE_STR, ROOT_KEY_SETTINGS_LANGUAGE, "settings_language"},
-    [ROOT_KEY_LSP]                       = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_LSP, "lsp"},
-    [ROOT_KEY_SETTINGS_PROGRAM]          = {JSON_VALUE_TYPE_UNKNOWN, ROOT_KEY_SETTINGS_PROGRAM, "editor_settings_program"},
+    [ROOT_KEY_LSP]                       = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_LSP, "lsp"},
+    [ROOT_KEY_SETTINGS_PROGRAM]          = {JSON_VALUE_TYPE_OBJECT, ROOT_KEY_SETTINGS_PROGRAM, "editor_settings_program"},
     [ROOT_KEY_EDITOR_SCROLL_SENSITIVITY] = {JSON_VALUE_TYPE_INT, ROOT_KEY_EDITOR_SCROLL_SENSITIVITY, "editor_scroll_sensitivity"},
     [BUFFER_KEY_MAX_LINES]               = {JSON_VALUE_TYPE_INT, BUFFER_KEY_MAX_LINES, "max_lines"},
     [BUFFER_KEY_MAX_LINE_SIZE]           = {JSON_VALUE_TYPE_INT, BUFFER_KEY_MAX_LINE_SIZE, "max_line_size"},
@@ -157,7 +159,7 @@ static const JSON_SCHEMA SETTINGS_JSON_SCHEMA[] = {
     [EDITOR_KEY_BUILT_IN_SYNTAX]         = {JSON_VALUE_TYPE_BOOL, EDITOR_KEY_BUILT_IN_SYNTAX, "built_in_syntax"},
     [EDITOR_KEY_AUTO_COMPLETE]           = {JSON_VALUE_TYPE_UNKNOWN, EDITOR_KEY_AUTO_COMPLETE, "auto_complete"},
     [AUTO_COMPLETE_KEY_ENABLED]          = {JSON_VALUE_TYPE_BOOL, AUTO_COMPLETE_KEY_ENABLED, "enabled"},
-    [AUTO_COMPLETE_KEY_WINDOW]           = {JSON_VALUE_TYPE_UNKNOWN, AUTO_COMPLETE_KEY_WINDOW, "window"},
+    [AUTO_COMPLETE_KEY_WINDOW]           = {JSON_VALUE_TYPE_OBJECT, AUTO_COMPLETE_KEY_WINDOW, "window"},
     [WINDOW_KEY_SHOW]                    = {JSON_VALUE_TYPE_BOOL, WINDOW_KEY_SHOW, "show"},
     [WINDOW_KEY_WIDTH]                   = {JSON_VALUE_TYPE_INT, WINDOW_KEY_WIDTH, "width"},
     [WINDOW_KEY_HEIGHT]                  = {JSON_VALUE_TYPE_INT, WINDOW_KEY_HEIGHT, "height"},
