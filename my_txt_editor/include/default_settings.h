@@ -63,7 +63,7 @@
 
 
 // 設定JSONのキーをまとめたID。名称はJSONのキー文字列の大文字から付けている。
-// 同名キーはセクション名を付けて区別する(enabled, auto_complete)。
+// 同名キーはセクション名を付けて区別する(enabled)。
 // 識別子の衝突を避けるため JSON_KEY_ を接頭辞に付ける。
 typedef enum :uint32_t
 {
@@ -93,7 +93,6 @@ typedef enum :uint32_t
     JSON_KEY_INDENT_RANGE,
     JSON_KEY_JMP_SET_CUR_POS,
     JSON_KEY_BUILT_IN_SYNTAX,
-    JSON_KEY_EDITOR_AUTO_COMPLETE,
     // auto_completeセクションのキー
     JSON_KEY_AUTO_COMPLETE_ENABLED,
     JSON_KEY_AUTO_COMPLETE_WINDOW,
@@ -130,54 +129,95 @@ typedef enum :uint8_t
 
 typedef struct JSON_SCHEMA JSON_SCHEMA;
 
+// 設定値を表すスキーマ定義。既定値とスキーマを1つの要素で管理する。
+// オブジェクトのキーはChildSchemaで子の定義配列を指す(親子関係は入れ子で表現する)。
 typedef struct JSON_SCHEMA{
-    _JSON_VALUE_TYPE value_type_t;
-    _JSON_KEY_ID KeyID;
-    const char *KeyStr;
-    JSON_SCHEMA *pParent;
+    _JSON_VALUE_TYPE value_type_t; // 値の型。
+    _JSON_KEY_ID KeyID;            // キーの識別子。
+    const char *KeyStr;            // JSONのキー文字列。
+    union{
+        bool bool_value;
+        int int_value;
+        const char *str_value;
+    }DefaultValue;                 // 既定値。value_type_tに合わせて読む。オブジェクトでは使わない。
+    const JSON_SCHEMA *ChildSchema; // 子キーの定義配列。オブジェクトでなければNULL。
+    size_t ChildNum;                // ChildSchemaの要素数。
+}JSON_SCHEMA;
+
+#define JSON_SCHEMA_COUNT(schema_array) (sizeof(schema_array)/sizeof((schema_array)[0]))
+
+
+// auto_complete.windowのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_AUTO_COMPLETE_WINDOW[] = {
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_SHOW,          "show",          {.bool_value = DEFAULT_AUTO_COMPLETE_WINDOW_},        NULL, 0},
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_WIDTH,         "width",         {.int_value = DEFAULT_AUTO_COMPLETE_WINDOW_WIDTH_},    NULL, 0},
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_HEIGHT,        "height",        {.int_value = DEFAULT_AUTO_COMPLETE_WINDOW_HEIGHT_},   NULL, 0},
+    {JSON_VALUE_TYPE_STR,  JSON_KEY_POSITION_MODE, "position_mode", {.str_value = "tracking"},                            NULL, 0}, // DEFAULT_AUTO_COMPLETE_POSITION_MODE_に対応。
 };
 
+// auto_completeセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_AUTO_COMPLETE[] = {
+    {JSON_VALUE_TYPE_BOOL,   JSON_KEY_AUTO_COMPLETE_ENABLED, "enabled", {.bool_value = DEFAULT_AUTO_COMPLETE_}, NULL, 0},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_AUTO_COMPLETE_WINDOW,  "window",  {0}, SETTINGS_JSON_SCHEMA_AUTO_COMPLETE_WINDOW, JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_AUTO_COMPLETE_WINDOW)},
+};
 
-// _JSON_KEY_IDの添字でJSONのキー情報を引く表。
+// bufferセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_BUFFER[] = {
+    {JSON_VALUE_TYPE_INT, JSON_KEY_MAX_LINES,              "max_lines",               {.int_value = MAX_LINES_},              NULL, 0},
+    {JSON_VALUE_TYPE_INT, JSON_KEY_MAX_LINE_SIZE,          "max_line_size",           {.int_value = MAX_LINE_SIZE_},          NULL, 0},
+    {JSON_VALUE_TYPE_INT, JSON_KEY_DEFAULT_LOAD_LINE_SIZE, "default_load_line_size",  {.int_value = DEFAULT_LOAD_LINE_SIZE_}, NULL, 0},
+    {JSON_VALUE_TYPE_INT, JSON_KEY_LOAD_BUFFER_LINES,      "load_buffer_lines",       {.int_value = LOAD_BUFFER_LINES_},      NULL, 0},
+};
+
+// displayセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_DISPLAY[] = {
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_LINE_NUMBER_SPACE, "line_number_space", {.int_value = LINE_NUMBER_SPACE_},          NULL, 0},
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_SHOW_STATUS_BAR,   "show_status_bar",   {.bool_value = SHOW_STATUS_BAR_},           NULL, 0},
+    {JSON_VALUE_TYPE_STR,  JSON_KEY_STATUS_BAR_SIDE,   "status_bar_side",   {.str_value = "top"},                       NULL, 0}, // DEFAULT_STATUS_BAR_SIDE_に対応。
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_DRAW_SPLIT_LINE,   "draw_split_line",   {.bool_value = DEFAULT_DRAW_SPLIT_LINE_},   NULL, 0},
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_SHOW_START_MENU,   "show_start_menu",   {.bool_value = DEFAULT_SHOW_START_MENU_},   NULL, 0},
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_USE_ICON,          "use_icon",          {.bool_value = DEFAULT_USE_ICON_},          NULL, 0},
+};
+
+// editorセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_EDITOR[] = {
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_INDENT_RANGE,    "indent_range",    {.int_value = INDENT_RANGE_},               NULL, 0},
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_JMP_SET_CUR_POS, "jmp_set_cur_pos", {.int_value = JMP_SET_CUR_POS_},            NULL, 0},
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_BUILT_IN_SYNTAX, "built_in_syntax", {.bool_value = DEFAULT_BUILT_IN_SYNTAX_},   NULL, 0},
+};
+
+// key_logセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_KEY_LOG[] = {
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_KEY_LOG_ENABLED, "enabled",     {.bool_value = DEFAULT_USE_KEY_LOG_},          NULL, 0},
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_BUFFER_SIZE,     "buffer_size", {.int_value = DEFAULT_KEY_LOG_BUFFER_SIZE_},   NULL, 0},
+};
+
+// lspセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_LSP[] = {
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_LAUNCH_STARTUP_EDITOR, "launch_startup_editor", {.bool_value = DEFAULT_LSP_PROCESS_LAUNCH_STARTUP_EDITOR_}, NULL, 0},
+    {JSON_VALUE_TYPE_INT,  JSON_KEY_EPOLL_TIMEOUT_MS,      "epoll_timeout_ms",      {.int_value = DEFAULT_EPOLL_TIME_OUT_MS_},                  NULL, 0},
+};
+
+// editor_settings_programセクションのキー定義。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA_EDITOR_SETTINGS_PROGRAM[] = {
+    {JSON_VALUE_TYPE_BOOL, JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED, "enabled",  {.bool_value = DEFAULT_EDITOR_SETTINGS_PROGRAM_ENABLED_}, NULL, 0},
+    {JSON_VALUE_TYPE_STR,  JSON_KEY_LANGUAGE,                        "language", {.str_value = "unknown"},                                 NULL, 0}, // DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_に対応。
+};
+
+// ルートのキー定義。各セクションはChildSchemaで子の定義配列を指す。
 static const JSON_SCHEMA SETTINGS_JSON_SCHEMA[] = {
-    [JSON_KEY_BUFFER]                          = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_BUFFER,                          "buffer"},
-    [JSON_KEY_DISPLAY]                         = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_DISPLAY,                         "display"},
-    [JSON_KEY_EDITOR]                          = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_EDITOR,                          "editor"},
-    [JSON_KEY_AUTO_COMPLETE]                   = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_AUTO_COMPLETE,                   "auto_complete"},
-    [JSON_KEY_KEY_LOG]                         = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_KEY_LOG,                         "key_log"},
-    [JSON_KEY_SETTINGS_LANGUAGE]               = {JSON_VALUE_TYPE_STR,     JSON_KEY_SETTINGS_LANGUAGE,               "settings_language"},
-    [JSON_KEY_LSP]                             = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_LSP,                             "lsp"},
-    [JSON_KEY_EDITOR_SETTINGS_PROGRAM]         = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_EDITOR_SETTINGS_PROGRAM,         "editor_settings_program"},
-    [JSON_KEY_EDITOR_SCROLL_SENSITIVITY]       = {JSON_VALUE_TYPE_INT,     JSON_KEY_EDITOR_SCROLL_SENSITIVITY,       "editor_scroll_sensitivity"},
-    [JSON_KEY_MAX_LINES]                       = {JSON_VALUE_TYPE_INT,     JSON_KEY_MAX_LINES,                       "max_lines"},
-    [JSON_KEY_MAX_LINE_SIZE]                   = {JSON_VALUE_TYPE_INT,     JSON_KEY_MAX_LINE_SIZE,                   "max_line_size"},
-    [JSON_KEY_DEFAULT_LOAD_LINE_SIZE]          = {JSON_VALUE_TYPE_INT,     JSON_KEY_DEFAULT_LOAD_LINE_SIZE,          "default_load_line_size"},
-    [JSON_KEY_LOAD_BUFFER_LINES]               = {JSON_VALUE_TYPE_INT,     JSON_KEY_LOAD_BUFFER_LINES,               "load_buffer_lines"},
-    [JSON_KEY_LINE_NUMBER_SPACE]               = {JSON_VALUE_TYPE_INT,     JSON_KEY_LINE_NUMBER_SPACE,               "line_number_space"},
-    [JSON_KEY_SHOW_STATUS_BAR]                 = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_SHOW_STATUS_BAR,                 "show_status_bar"},
-    [JSON_KEY_STATUS_BAR_SIDE]                 = {JSON_VALUE_TYPE_STR,     JSON_KEY_STATUS_BAR_SIDE,                 "status_bar_side"},
-    [JSON_KEY_DRAW_SPLIT_LINE]                 = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_DRAW_SPLIT_LINE,                 "draw_split_line"},
-    [JSON_KEY_SHOW_START_MENU]                 = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_SHOW_START_MENU,                 "show_start_menu"},
-    [JSON_KEY_USE_ICON]                        = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_USE_ICON,                        "use_icon"},
-    [JSON_KEY_INDENT_RANGE]                    = {JSON_VALUE_TYPE_INT,     JSON_KEY_INDENT_RANGE,                    "indent_range"},
-    [JSON_KEY_JMP_SET_CUR_POS]                 = {JSON_VALUE_TYPE_INT,     JSON_KEY_JMP_SET_CUR_POS,                 "jmp_set_cur_pos"},
-    [JSON_KEY_BUILT_IN_SYNTAX]                 = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_BUILT_IN_SYNTAX,                 "built_in_syntax"},
-    [JSON_KEY_EDITOR_AUTO_COMPLETE]            = {JSON_VALUE_TYPE_UNKNOWN, JSON_KEY_EDITOR_AUTO_COMPLETE,            "auto_complete"},
-    [JSON_KEY_AUTO_COMPLETE_ENABLED]           = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_AUTO_COMPLETE_ENABLED,           "enabled"},
-    [JSON_KEY_AUTO_COMPLETE_WINDOW]            = {JSON_VALUE_TYPE_OBJECT,  JSON_KEY_AUTO_COMPLETE_WINDOW,            "window"},
-    [JSON_KEY_SHOW]                            = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_SHOW,                            "show"},
-    [JSON_KEY_WIDTH]                           = {JSON_VALUE_TYPE_INT,     JSON_KEY_WIDTH,                           "width"},
-    [JSON_KEY_HEIGHT]                          = {JSON_VALUE_TYPE_INT,     JSON_KEY_HEIGHT,                          "height"},
-    [JSON_KEY_POSITION_MODE]                   = {JSON_VALUE_TYPE_STR,     JSON_KEY_POSITION_MODE,                   "position_mode"},
-    [JSON_KEY_KEY_LOG_ENABLED]                 = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_KEY_LOG_ENABLED,                 "enabled"},
-    [JSON_KEY_BUFFER_SIZE]                     = {JSON_VALUE_TYPE_INT,     JSON_KEY_BUFFER_SIZE,                     "buffer_size"},
-    [JSON_KEY_LAUNCH_STARTUP_EDITOR]           = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_LAUNCH_STARTUP_EDITOR,           "launch_startup_editor"},
-    [JSON_KEY_EPOLL_TIMEOUT_MS]                = {JSON_VALUE_TYPE_INT,     JSON_KEY_EPOLL_TIMEOUT_MS,                "epoll_timeout_ms"},
-    [JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED] = {JSON_VALUE_TYPE_BOOL,    JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED, "enabled"},
-    [JSON_KEY_LANGUAGE]                        = {JSON_VALUE_TYPE_STR,     JSON_KEY_LANGUAGE,                        "language"},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_BUFFER,                    "buffer",                     {0}, SETTINGS_JSON_SCHEMA_BUFFER,                    JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_BUFFER)},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_DISPLAY,                   "display",                    {0}, SETTINGS_JSON_SCHEMA_DISPLAY,                   JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_DISPLAY)},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_EDITOR,                    "editor",                     {0}, SETTINGS_JSON_SCHEMA_EDITOR,                    JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_EDITOR)},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_AUTO_COMPLETE,             "auto_complete",              {0}, SETTINGS_JSON_SCHEMA_AUTO_COMPLETE,             JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_AUTO_COMPLETE)},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_KEY_LOG,                   "key_log",                    {0}, SETTINGS_JSON_SCHEMA_KEY_LOG,                   JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_KEY_LOG)},
+    {JSON_VALUE_TYPE_STR,    JSON_KEY_SETTINGS_LANGUAGE,         "settings_language",          {.str_value = "unknown"}, NULL, 0}, // DEFAULT_SETTINGS_LANGUAGE_に対応。
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_LSP,                       "lsp",                        {0}, SETTINGS_JSON_SCHEMA_LSP,                       JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_LSP)},
+    {JSON_VALUE_TYPE_OBJECT, JSON_KEY_EDITOR_SETTINGS_PROGRAM,   "editor_settings_program",    {0}, SETTINGS_JSON_SCHEMA_EDITOR_SETTINGS_PROGRAM,   JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA_EDITOR_SETTINGS_PROGRAM)},
+    {JSON_VALUE_TYPE_INT,    JSON_KEY_EDITOR_SCROLL_SENSITIVITY, "editor_scroll_sensitivity",  {.int_value = DEFAULT_EDITOR_SCROLL_SENSITIVITY_}, NULL, 0},
 };
 
-#define JSON_SCHEMA_COUNT (sizeof(SETTINGS_JSON_SCHEMA)/sizeof(SETTINGS_JSON_SCHEMA[0]))
+#define JSON_SCHEMA_ROOT_COUNT JSON_SCHEMA_COUNT(SETTINGS_JSON_SCHEMA)
 
 
 
