@@ -1,6 +1,10 @@
 #ifndef EDITOR_TYPES_H_
 #define EDITOR_TYPES_H_
 
+#include<stdint.h>
+
+
+
 #ifndef NUL_
     #define NUL_ '\0'
 #endif

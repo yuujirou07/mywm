@@ -61,6 +61,8 @@
 #define DEFAULT_EDITOR_SETTINGS_PROGRAM_SO_PATH_ "so_file/settings.so" // 設定プログラムの既定パス(editor_settings/からの相対)。
 
 
+
+
 // JSONオブジェクトごとのキー文字列。SETTINGS_JSON_KEY_STR[オブジェクト][キー]で引く。
 typedef enum{
     JSON_OBJ_ROOT = 0,
