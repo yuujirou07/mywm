@@ -63,7 +63,7 @@
 
 
 // 設定JSONのキーをまとめたID。NONEは未設定を表す。
-typedef enum :uint64_t
+typedef enum :uint32_t
 {
     NONE = 0,
     // ルートキー
