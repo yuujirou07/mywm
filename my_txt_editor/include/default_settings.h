@@ -65,7 +65,6 @@
 // 設定JSONのキーをまとめたID。NONEは未設定を表す。
 typedef enum :uint32_t
 {
-    NONE = 0,
     // ルートキー
     ROOT_KEY_BUFFER,
     ROOT_KEY_DISPLAY,
@@ -110,6 +109,7 @@ typedef enum :uint32_t
     // 設定プログラム設定のキー
     EDITOR_SETTINGS_PROGRAM_ENABLED,
     EDITOR_SETTINGS_PROGRAM_LANGUAGE,
+
 }_JSON_KEY_ID;
 
 
