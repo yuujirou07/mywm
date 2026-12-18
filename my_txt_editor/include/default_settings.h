@@ -128,11 +128,14 @@ typedef enum :uint8_t
     JSON_VALUE_TYPE_UNKNOWN,  // 複数の型を取り得るキーや未対応の型。
 }_JSON_VALUE_TYPE;
 
-typedef struct{
+typedef struct JSON_SCHEMA JSON_SCHEMA;
+
+typedef struct JSON_SCHEMA{
     _JSON_VALUE_TYPE value_type_t;
     _JSON_KEY_ID KeyID;
     const char *KeyStr;
-}JSON_SCHEMA;
+    JSON_SCHEMA *Pparent;
+};
 
 
 // _JSON_KEY_IDの添字でJSONのキー情報を引く表。
