@@ -112,55 +112,53 @@ typedef enum :uint32_t
     EDITOR_SETTINGS_PROGRAM_LANGUAGE,
 }_JSON_KEY_ID;
 
-typedef struct{
-    const char *JsonValue;
-    _JSON_KEY_ID JsonID;
-}_JSON_KEY_DATA;
+
 
 
 typedef struct{
     settinge_value_type value_type_t;
-    _JSON_KEY_DATA JsonKeyData;
+    _JSON_KEY_ID JsonKeyID;
+    const char *KeyStr;
 }JSON_SCHEMA;
 
 
-// _JSON_KEY_IDの添字でJSONのキー文字列を引く表。
-static const _JSON_KEY_DATA SETTINGS_JSON_KEY_DATA[] = {
-    [ROOT_KEY_BUFFER]                    = {"buffer", ROOT_KEY_BUFFER},
-    [ROOT_KEY_DISPLAY]                   = {"display", ROOT_KEY_DISPLAY},
-    [ROOT_KEY_EDITOR]                    = {"editor", ROOT_KEY_EDITOR},
-    [ROOT_KEY_AUTO_COMPLETE]             = {"auto_complete", ROOT_KEY_AUTO_COMPLETE},
-    [ROOT_KEY_KEY_LOG]                   = {"key_log", ROOT_KEY_KEY_LOG},
-    [ROOT_KEY_SETTINGS_LANGUAGE]         = {"settings_language", ROOT_KEY_SETTINGS_LANGUAGE},
-    [ROOT_KEY_LSP]                       = {"lsp", ROOT_KEY_LSP},
-    [ROOT_KEY_SETTINGS_PROGRAM]          = {"editor_settings_program", ROOT_KEY_SETTINGS_PROGRAM},
-    [ROOT_KEY_EDITOR_SCROLL_SENSITIVITY] = {"editor_scroll_sensitivity", ROOT_KEY_EDITOR_SCROLL_SENSITIVITY},
-    [BUFFER_KEY_MAX_LINES]               = {"max_lines", BUFFER_KEY_MAX_LINES},
-    [BUFFER_KEY_MAX_LINE_SIZE]           = {"max_line_size", BUFFER_KEY_MAX_LINE_SIZE},
-    [BUFFER_KEY_DEFAULT_LOAD_LINE_SIZE]  = {"default_load_line_size", BUFFER_KEY_DEFAULT_LOAD_LINE_SIZE},
-    [BUFFER_KEY_LOAD_BUFFER_LINES]       = {"load_buffer_lines", BUFFER_KEY_LOAD_BUFFER_LINES},
-    [DISPLAY_KEY_LINE_NUMBER_SPACE]      = {"line_number_space", DISPLAY_KEY_LINE_NUMBER_SPACE},
-    [DISPLAY_KEY_SHOW_STATUS_BAR]        = {"show_status_bar", DISPLAY_KEY_SHOW_STATUS_BAR},
-    [DISPLAY_KEY_STATUS_BAR_SIDE]        = {"status_bar_side", DISPLAY_KEY_STATUS_BAR_SIDE},
-    [DISPLAY_KEY_DRAW_SPLIT_LINE]        = {"draw_split_line", DISPLAY_KEY_DRAW_SPLIT_LINE},
-    [DISPLAY_KEY_SHOW_START_MENU]        = {"show_start_menu", DISPLAY_KEY_SHOW_START_MENU},
-    [DISPLAY_KEY_USE_ICON]               = {"use_icon", DISPLAY_KEY_USE_ICON},
-    [EDITOR_KEY_INDENT_RANGE]            = {"indent_range", EDITOR_KEY_INDENT_RANGE},
-    [EDITOR_KEY_JMP_SET_CUR_POS]         = {"jmp_set_cur_pos", EDITOR_KEY_JMP_SET_CUR_POS},
-    [EDITOR_KEY_BUILT_IN_SYNTAX]         = {"built_in_syntax", EDITOR_KEY_BUILT_IN_SYNTAX},
-    [EDITOR_KEY_AUTO_COMPLETE]           = {"auto_complete", EDITOR_KEY_AUTO_COMPLETE},
-    [AUTO_COMPLETE_KEY_ENABLED]          = {"enabled", AUTO_COMPLETE_KEY_ENABLED},
-    [AUTO_COMPLETE_KEY_WINDOW]           = {"window", AUTO_COMPLETE_KEY_WINDOW},
-    [WINDOW_KEY_SHOW]                    = {"show", WINDOW_KEY_SHOW},
-    [WINDOW_KEY_WIDTH]                   = {"width", WINDOW_KEY_WIDTH},
-    [WINDOW_KEY_HEIGHT]                  = {"height", WINDOW_KEY_HEIGHT},
-    [WINDOW_KEY_POSITION_MODE]           = {"position_mode", WINDOW_KEY_POSITION_MODE},
-    [KEY_LOG_KEY_ENABLED]                = {"enabled", KEY_LOG_KEY_ENABLED},
-    [KEY_LOG_KEY_BUFFER_SIZE]            = {"buffer_size", KEY_LOG_KEY_BUFFER_SIZE},
-    [LSP_KEY_LAUNCH_STARTUP_EDITOR]      = {"launch_startup_editor", LSP_KEY_LAUNCH_STARTUP_EDITOR},
-    [LSP_KEY_EPOLL_TIMEOUT_MS]           = {"epoll_timeout_ms", LSP_KEY_EPOLL_TIMEOUT_MS},
-    [EDITOR_SETTINGS_PROGRAM_ENABLED]    = {"enabled", EDITOR_SETTINGS_PROGRAM_ENABLED},
-    [EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {"language", EDITOR_SETTINGS_PROGRAM_LANGUAGE},
+// _JSON_KEY_IDの添字でJSONのキー情報を引く表。
+static const JSON_SCHEMA SETTINGS_JSON_SCHEMA[] = {
+    [ROOT_KEY_BUFFER]                    = {VALUE_TYPE_UNKNOWN, ROOT_KEY_BUFFER, "buffer"},
+    [ROOT_KEY_DISPLAY]                   = {VALUE_TYPE_UNKNOWN, ROOT_KEY_DISPLAY, "display"},
+    [ROOT_KEY_EDITOR]                    = {VALUE_TYPE_UNKNOWN, ROOT_KEY_EDITOR, "editor"},
+    [ROOT_KEY_AUTO_COMPLETE]             = {VALUE_TYPE_UNKNOWN, ROOT_KEY_AUTO_COMPLETE, "auto_complete"},
+    [ROOT_KEY_KEY_LOG]                   = {VALUE_TYPE_UNKNOWN, ROOT_KEY_KEY_LOG, "key_log"},
+    [ROOT_KEY_SETTINGS_LANGUAGE]         = {VALUE_TYPE_STR, ROOT_KEY_SETTINGS_LANGUAGE, "settings_language"},
+    [ROOT_KEY_LSP]                       = {VALUE_TYPE_UNKNOWN, ROOT_KEY_LSP, "lsp"},
+    [ROOT_KEY_SETTINGS_PROGRAM]          = {VALUE_TYPE_UNKNOWN, ROOT_KEY_SETTINGS_PROGRAM, "editor_settings_program"},
+    [ROOT_KEY_EDITOR_SCROLL_SENSITIVITY] = {VALUE_TYPE_INT, ROOT_KEY_EDITOR_SCROLL_SENSITIVITY, "editor_scroll_sensitivity"},
+    [BUFFER_KEY_MAX_LINES]               = {VALUE_TYPE_INT, BUFFER_KEY_MAX_LINES, "max_lines"},
+    [BUFFER_KEY_MAX_LINE_SIZE]           = {VALUE_TYPE_INT, BUFFER_KEY_MAX_LINE_SIZE, "max_line_size"},
+    [BUFFER_KEY_DEFAULT_LOAD_LINE_SIZE]  = {VALUE_TYPE_INT, BUFFER_KEY_DEFAULT_LOAD_LINE_SIZE, "default_load_line_size"},
+    [BUFFER_KEY_LOAD_BUFFER_LINES]       = {VALUE_TYPE_INT, BUFFER_KEY_LOAD_BUFFER_LINES, "load_buffer_lines"},
+    [DISPLAY_KEY_LINE_NUMBER_SPACE]      = {VALUE_TYPE_INT, DISPLAY_KEY_LINE_NUMBER_SPACE, "line_number_space"},
+    [DISPLAY_KEY_SHOW_STATUS_BAR]        = {VALUE_TYPE_BOOL, DISPLAY_KEY_SHOW_STATUS_BAR, "show_status_bar"},
+    [DISPLAY_KEY_STATUS_BAR_SIDE]        = {VALUE_TYPE_STR, DISPLAY_KEY_STATUS_BAR_SIDE, "status_bar_side"},
+    [DISPLAY_KEY_DRAW_SPLIT_LINE]        = {VALUE_TYPE_BOOL, DISPLAY_KEY_DRAW_SPLIT_LINE, "draw_split_line"},
+    [DISPLAY_KEY_SHOW_START_MENU]        = {VALUE_TYPE_BOOL, DISPLAY_KEY_SHOW_START_MENU, "show_start_menu"},
+    [DISPLAY_KEY_USE_ICON]               = {VALUE_TYPE_BOOL, DISPLAY_KEY_USE_ICON, "use_icon"},
+    [EDITOR_KEY_INDENT_RANGE]            = {VALUE_TYPE_INT, EDITOR_KEY_INDENT_RANGE, "indent_range"},
+    [EDITOR_KEY_JMP_SET_CUR_POS]         = {VALUE_TYPE_INT, EDITOR_KEY_JMP_SET_CUR_POS, "jmp_set_cur_pos"},
+    [EDITOR_KEY_BUILT_IN_SYNTAX]         = {VALUE_TYPE_BOOL, EDITOR_KEY_BUILT_IN_SYNTAX, "built_in_syntax"},
+    [EDITOR_KEY_AUTO_COMPLETE]           = {VALUE_TYPE_UNKNOWN, EDITOR_KEY_AUTO_COMPLETE, "auto_complete"},
+    [AUTO_COMPLETE_KEY_ENABLED]          = {VALUE_TYPE_BOOL, AUTO_COMPLETE_KEY_ENABLED, "enabled"},
+    [AUTO_COMPLETE_KEY_WINDOW]           = {VALUE_TYPE_UNKNOWN, AUTO_COMPLETE_KEY_WINDOW, "window"},
+    [WINDOW_KEY_SHOW]                    = {VALUE_TYPE_BOOL, WINDOW_KEY_SHOW, "show"},
+    [WINDOW_KEY_WIDTH]                   = {VALUE_TYPE_INT, WINDOW_KEY_WIDTH, "width"},
+    [WINDOW_KEY_HEIGHT]                  = {VALUE_TYPE_INT, WINDOW_KEY_HEIGHT, "height"},
+    [WINDOW_KEY_POSITION_MODE]           = {VALUE_TYPE_STR, WINDOW_KEY_POSITION_MODE, "position_mode"},
+    [KEY_LOG_KEY_ENABLED]                = {VALUE_TYPE_BOOL, KEY_LOG_KEY_ENABLED, "enabled"},
+    [KEY_LOG_KEY_BUFFER_SIZE]            = {VALUE_TYPE_INT, KEY_LOG_KEY_BUFFER_SIZE, "buffer_size"},
+    [LSP_KEY_LAUNCH_STARTUP_EDITOR]      = {VALUE_TYPE_BOOL, LSP_KEY_LAUNCH_STARTUP_EDITOR, "launch_startup_editor"},
+    [LSP_KEY_EPOLL_TIMEOUT_MS]           = {VALUE_TYPE_INT, LSP_KEY_EPOLL_TIMEOUT_MS, "epoll_timeout_ms"},
+    [EDITOR_SETTINGS_PROGRAM_ENABLED]    = {VALUE_TYPE_BOOL, EDITOR_SETTINGS_PROGRAM_ENABLED, "enabled"},
+    [EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {VALUE_TYPE_STR, EDITOR_SETTINGS_PROGRAM_LANGUAGE, "language"},
 };
 
 
