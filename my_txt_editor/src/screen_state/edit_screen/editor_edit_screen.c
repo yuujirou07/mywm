@@ -12,7 +12,7 @@ int handle_edit_screen_input(struct editor_input_context *ctx, int input_result,
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
 
-    if(state->file_data.now_open_path_name[0] != NUL_ && state->settings_data.show_status_bar){
+    if(state->file_data.now_open_path_name[0] != NUL_ && SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
     }
@@ -38,10 +38,10 @@ int handle_edit_screen_input(struct editor_input_context *ctx, int input_result,
     }
 
     handle_char_input(win, (wchar_t)ch, state);
-    if(state->settings_data.lsp.lsp_use){
+    if(SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value){
         send_lsp_did_change(ctx);
     }
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
     state->render_flags |= RENDER_LINE_STATUS;
@@ -60,7 +60,7 @@ void send_lsp_did_change(struct editor_input_context *ctx){
     char *text;
     int next_version;
 
-    if(!state->settings_data.lsp.lsp_use || lsp == NULL ||
+    if(!SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value || lsp == NULL ||
        !lsp->initialized || lsp->to_server_fd < 0 ||
        lsp->update_data.file_update_counter < 1 ||
        strcmp(lsp->update_data.path_name, state->file_data.now_open_path_name) != 0 ||
@@ -100,7 +100,7 @@ int editor_input_str(struct editor_state *state,wchar_t *str){
 
 // 表示開始行がmoved行(正で下)動いた分だけ構文情報をずらし、新しく見える行を解析し直す。
 static void sync_syntax_after_scroll(syntax *syntax,struct editor_state *state,int moved){
-    if(!state->settings_data.built_in_syntax || moved == 0)return;
+    if(!SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value || moved == 0)return;
 
     const int h = state->write_area.h;
     int amount = moved > 0 ? moved : -moved;
@@ -121,7 +121,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     const mmask_t same_dir_ev = scroll_up
         ? (BUTTON4_PRESSED | BUTTON4_CLICKED)
         : (BUTTON5_PRESSED | BUTTON5_CLICKED);
-    const int sensitivity = state->settings_data.editor_scroll_sensitivity;
+    const int sensitivity = SETTINGS_DATA[SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY].ValueData.Value.int_value;
     wint_t chr;
     MEVENT tmp_msev;
 
@@ -130,7 +130,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     do{
         const int before_scr_start_num = state->scr.scr_start_num;
         editor_scroll_logical_line(state,scroll_up ? -sensitivity : sensitivity);
-        if(state->settings_data.built_in_syntax){
+        if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
             sync_syntax_after_scroll(syntax, state,state->scr.scr_start_num - before_scr_start_num);
         }
 
@@ -329,7 +329,7 @@ void handle_tab(WINDOW *win, struct editor_state *state) {
         return;
     }
 
-    for(int i = 0; i < state->settings_data.indent_range; i++){
+    for(int i = 0; i < SETTINGS_DATA[SETTINGS_ID_INDENT_RANGE].ValueData.Value.int_value; i++){
         handle_char_input(win, L' ', state);
     }
 }
@@ -432,7 +432,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
     }
 
     //入力候補ウィンドウ処理
-    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
+    if(SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData.Value.bool_value){
         if(ch != L' '){
             state->edit_input_complete_data.show = true;
             set_edit_comp_candidacy_part_data(state,ch);
@@ -446,7 +446,7 @@ void handle_char_input(WINDOW *win, wchar_t ch, struct editor_state *state){
 
 // 矢印キーでカーソルを動かす(行長を超えない)。画面端ではスクロールする。
 void handle_input_allow(syntax *syntax,struct editor_state *state,wchar_t ch){
-    int line_limit = state->settings_data.default_load_line_size;
+    int line_limit = SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value;
     if(line_limit <= 0)return;
     
 

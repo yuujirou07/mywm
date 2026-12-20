@@ -10,7 +10,7 @@ void draw_line_jump(struct editor_state *state){
     struct pos prompt_pos = {state->write_area.x_start - 1,
                              state->write_area.y_start};
 
-    if(state->settings_data.show_status_bar){
+    if(SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         prompt_pos.y = status_bar_prompt_y(state);
         prompt_pos.x = state->status_bar->pos.x;
     }

@@ -9,7 +9,7 @@
 #include "editor_log.h"
 
 int is_lsp_enabled(struct editor_state *state){
-    return (state != NULL && state->settings_data.lsp.lsp_use) ? 0 : 1;
+    return (state != NULL && SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value) ? 0 : 1;
 }
 
 struct lsp_process *lsp_run(const char *root_path,const char *language){

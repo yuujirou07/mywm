@@ -6,6 +6,17 @@
 #include "json_read.h"
 #include "path_util.h"
 #include "editor.h"
+//Cjsonパース時の前結合時の名前
+typedef struct{
+	char *full_string;
+	size_t full_strings_count;
+	size_t full_strings_allocate_num;
+}FullStringsData;
+
+
+static int parse_json_structure(cJSON *JsonData,const JSON_SCHEMA *JsonSchema,size_t JsonSchemaCount);
+
+static int settings_data_set_value(cJSON *JsonData,JSON_SCHEMA JsonSchema);
 
 // itemがmin以上max以下の整数のJSON数値なら0、それ以外は1を返す。
 static int json_int_in_range(const cJSON *item, int min, int max){
@@ -35,16 +46,104 @@ void load_custom_editor_settings(struct editor_settings *settings_data){
         return;
     }
 
-    
-
-    
-
-
-
-
-
+    parse_json_structure(json_data->child,SETTINGS_JSON_SCHEMA,JSON_SCHEMA_ROOT_COUNT);
     cJSON_Delete(json_data);
 }
+
+//Json設定データのパース処理
+static int parse_json_structure(cJSON *JsonData,const JSON_SCHEMA *JsonSchema,size_t JsonSchemaCount){
+	if(JsonData == NULL || JsonSchema == NULL){
+		wrp_stderr_puts_("parse_json_structure argument NULL error");
+		return -1;
+	}			
+
+	cJSON *TmpJsonData = JsonData;
+	//JSON_SCHEMA配列をインクリメントしながら、
+	// JsonDataのキー文字列とJSON_SCHEMAの文字列をstrcmpで比較し、
+	//一致していたら、JSON_SCHEMAのKeyIDを持つSETTINGS_DATAをcJSONの値に更新する
+
+	//Jsonのキーの更新
+	while(TmpJsonData != NULL){
+		//JSONスキーマ配列のインクリメント処理
+		for(size_t i = 0;i < JsonSchemaCount;i++){
+			
+			if(TmpJsonData->string == NULL){continue;}
+			if(strcmp(JsonSchema[i].KeyStr,TmpJsonData->string) == 0){
+
+				if(cJSON_IsObject(TmpJsonData) && 
+					JsonSchema[i].value_type_t == JSON_VALUE_TYPE_OBJECT){
+
+					if(JsonSchema[i].ChildSchema == NULL ||
+						JsonSchema[i].ChildNum <= 0){continue;}
+					if(parse_json_structure(
+						TmpJsonData->child,
+						JsonSchema[i].ChildSchema,
+						JsonSchema[i].ChildNum
+						) != 0){
+						return -1;
+					}
+				}
+				else{
+					settings_data_set_value(
+						TmpJsonData,
+						JsonSchema[i]
+					);
+				}
+			}
+		}
+		TmpJsonData = TmpJsonData->next;
+	}
+	return 0;
+}
+
+static int settings_data_set_value(cJSON *JsonData,JSON_SCHEMA JsonSchema){
+	for(size_t i = 0;i < SETTINGS_DATA_COUNT;i++){
+		if(SETTINGS_DATA[i].SettingsID == JsonSchema.KeyID){
+			_SETTINGS_VALUE *TmpValue = &SETTINGS_DATA[i].ValueData;
+			if(cJSON_IsNumber(JsonData) && 
+				JsonSchema.value_type_t == JSON_VALUE_TYPE_INT){
+
+				TmpValue->ValueType = JSON_VALUE_TYPE_INT;
+				TmpValue->Value.int_value = JsonData->valueint;
+			}
+			else if(cJSON_IsString(JsonData) && 
+				JsonSchema.value_type_t == JSON_VALUE_TYPE_STR){
+
+				TmpValue->ValueType = JSON_VALUE_TYPE_STR;
+				TmpValue->Value.str_value = strdup(JsonData->valuestring);
+			}
+			else if(cJSON_IsBool(JsonData) && 
+				JsonSchema.value_type_t == JSON_VALUE_TYPE_BOOL){
+
+				TmpValue->ValueType = JSON_VALUE_TYPE_BOOL;
+				TmpValue->Value.int_value = JsonData->valueint;
+			}
+			else if(cJSON_IsArray(JsonData) && 
+				JsonSchema.value_type_t == JSON_VALUE_TYPE_ARRAY){
+
+				TmpValue->ValueType = JSON_VALUE_TYPE_ARRAY;
+				TmpValue->Value.str_value = NULL;
+			}
+			break;
+		}
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // strに一致する言語の列挙値を返す。一致しなければunknown。
 settings_lang comb_str_to_lang(char *str){

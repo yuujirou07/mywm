@@ -72,10 +72,10 @@ void edit_key_action_backspace(struct editor_input_context *ctx){
 
     reduce_edit_comp_candidacy_part_data(state);
     handle_backspace(&ctx->syntax_data, state);
-    if(state->settings_data.lsp.lsp_use){
+    if(SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value){
         send_lsp_did_change(ctx);
     }
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
 }
@@ -84,11 +84,11 @@ void edit_key_action_backspace(struct editor_input_context *ctx){
 void edit_key_action_apply_completion(struct editor_input_context *ctx){
     struct editor_state *state = ctx->state;
 
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         syntax *tmp_syntax = &ctx->syntax_data;
         apply_completion_to_editor(tmp_syntax,state);
     }
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
     state->render_flags |= RENDER_LINE_STATUS;
@@ -100,7 +100,7 @@ void edit_key_action_tab(struct editor_input_context *ctx){
 
     init_edit_comt_candidacy_part_data(state);
     handle_tab(ctx->win, state);
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
     state->render_flags |= RENDER_LINE_STATUS;
@@ -111,7 +111,7 @@ void edit_key_action_cursor_move(struct editor_input_context *ctx, wint_t key){
     struct editor_state *state = ctx->state;
 
     handle_input_allow(&ctx->syntax_data, state,key);
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
     state->render_flags |= RENDER_LINE_STATUS;
@@ -131,10 +131,10 @@ void edit_key_action_input_char(struct editor_input_context *ctx, wint_t ch){
     }
 
     handle_char_input(ctx->win, (wchar_t)ch, state);
-    if(state->settings_data.lsp.lsp_use){
+    if(SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value){
         send_lsp_did_change(ctx);
     }
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
     state->render_flags |= RENDER_LINE_STATUS;
@@ -149,11 +149,11 @@ void edit_key_action_restore_cursor(struct editor_input_context *ctx){
     my_cur_set(state,true);
     move_view_to_line(state, n - 1, 0);
 
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(&ctx->syntax_data,state);
     }
 
-    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
+    if(SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData.Value.bool_value){
         state->edit_input_complete_data.show = true;
         state->render_flags |= RENDER_FILE_DATA;
     }

@@ -10,7 +10,7 @@ FILE *key_log_file = NULL;
 // キー履歴へch・get_wchの結果・画面状態を追加する。返り値: 成功0、上限到達か確保失敗なら-1。
 int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_state){
     if(state->key_board_data.key_log_data.key_count >= 
-            state->settings_data.key_log_settings.key_log_buffer_size){
+            (size_t)SETTINGS_DATA[SETTINGS_ID_KEY_LOG_BUFFER_SIZE].ValueData.Value.int_value){
         return -1; 
     }
 
@@ -28,10 +28,12 @@ int KL_add(struct editor_state *state,wchar_t ch,int result,screen_state screen_
     }
     else if(state->key_board_data.key_log_data.key_allocate_num <= 
         state->key_board_data.key_log_data.key_count){
+        const size_t key_log_buffer_size =
+            (size_t)SETTINGS_DATA[SETTINGS_ID_KEY_LOG_BUFFER_SIZE].ValueData.Value.int_value;
         size_t tmp_realloc_num = 
             (state->key_board_data.key_log_data.key_count * 2 >= 
-                state->settings_data.key_log_settings.key_log_buffer_size)?
-                state->settings_data.key_log_settings.key_log_buffer_size:
+                key_log_buffer_size)?
+                key_log_buffer_size:
                 state->key_board_data.key_log_data.key_count * 2;
         
 

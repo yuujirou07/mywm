@@ -332,13 +332,13 @@ static size_t count_line_cells(const char *buff, int indent_range){
 // 現在のFILE位置から行頭オフセットと必要セル数の上限を集める(最大default_load_line_size行)。
 // 再走査時のFILE位置と行カウンタは呼び出し側で戻す。
 void set_line_memory(struct editor_state *state){
-    int max_line_size = state->settings_data.max_line_size;
+    int max_line_size = SETTINGS_DATA[SETTINGS_ID_MAX_LINE_SIZE].ValueData.Value.int_value;
     // 危険: max_line_sizeは上限未検査のため、このVLAがスタックを使い切る可能性がある。
     char dummy_buff[max_line_size];
-    int indent_range = state->settings_data.indent_range;
+    int indent_range = SETTINGS_DATA[SETTINGS_ID_INDENT_RANGE].ValueData.Value.int_value;
     size_t file_data_total_str_size = 0;
     bool reached_eof = false;
-    for(int i = 0; i < state->settings_data.default_load_line_size; i++){
+    for(int i = 0; i < SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value; i++){
         size_t dummy_buff_size = 0;
         // 後でfseekして必要な行だけ読み直すため、行頭のファイル位置を控える。
         state->file_data.file_line_start_num[state->file_data.file_line_start_num_counter++]
@@ -419,7 +419,7 @@ void load_all_lines(struct editor_state *state){
         exit(1);
     }
 
-    int max_line_size = state->settings_data.max_line_size;
+    int max_line_size = SETTINGS_DATA[SETTINGS_ID_MAX_LINE_SIZE].ValueData.Value.int_value;
     char buf[max_line_size];
     wchar_t wide_buf[max_line_size];
 
@@ -461,7 +461,7 @@ void load_all_lines(struct editor_state *state){
         int visible_width = 0;
         for(size_t j = 0; j < converted && visible_width < line_room; j++){
             if(wide_buf[j] == '\t'){
-                for(int k = 0; k < state->settings_data.indent_range && visible_width < line_room; k++){
+                for(int k = 0; k < SETTINGS_DATA[SETTINGS_ID_INDENT_RANGE].ValueData.Value.int_value && visible_width < line_room; k++){
                     cells[visible_width] = L' ';
                     visible_width++;
                 }
@@ -574,7 +574,7 @@ void save_file(struct editor_state *state){
 
     const char *now_open_path_name = state->file_data.now_open_path_name;
     if(now_open_path_name[0] == NUL_){
-        if(state->settings_data.ask_make_file){
+        if(SETTINGS_DATA[SETTINGS_ID_ASK_MAKE_FILE].ValueData.Value.bool_value){
             editor_set_screen_state(state, ask_make_file_mode);
             return;
         }
@@ -682,36 +682,67 @@ void load_screen_size(struct editor_state *state){
 
 // 設定へコンパイル時の既定値を入れる。
 void load_default_editor_settings(struct editor_settings *settings_data){
-    settings_data->default_load_line_size       = DEFAULT_LOAD_LINE_SIZE_;
-    settings_data->load_buffer_lines            = LOAD_BUFFER_LINES_;
-    settings_data->max_line_size                = MAX_LINE_SIZE_;
-    settings_data->max_lines                    = MAX_LINES_;
-    settings_data->line_number_space            = LINE_NUMBER_SPACE_;
-    settings_data->indent_range                 = INDENT_RANGE_;
-    settings_data->jmp_set_cur_pos              = JMP_SET_CUR_POS_;
-    settings_data->bar_side_state               = DEFAULT_STATUS_BAR_SIDE_;
-    settings_data->show_status_bar              = SHOW_STATUS_BAR_;
-    settings_data->draw_split_line              = DEFAULT_DRAW_SPLIT_LINE_;
-    settings_data->ask_make_file                = DEFAULT_ASK_MAKE_FILE_;
-    settings_data->file_select_scene_lighting   = DEFAULT_FILE_SELECT_SCENE_LIGHTING_;
-    settings_data->show_start_menu              = DEFAULT_SHOW_START_MENU_;
-    settings_data->lsp.lsp_launch_startup_editor= DEFAULT_LSP_PROCESS_LAUNCH_STARTUP_EDITOR_;
-    settings_data->lsp.lsp_epoll_timeout_ms     = DEFAULT_EPOLL_TIME_OUT_MS_;
-    settings_data->lsp.lsp_use                  = DEFAULT_LSP_USE_;
-    settings_data->use_icon                     = DEFAULT_USE_ICON_;
-    settings_data->built_in_syntax              = DEFAULT_BUILT_IN_SYNTAX_;
-    settings_data->editor_scroll_sensitivity    = DEFAULT_EDITOR_SCROLL_SENSITIVITY_;
-    settings_data->auto_complete_settings_data.auto_complete_enabled       = DEFAULT_AUTO_COMPLETE_;
-    settings_data->auto_complete_settings_data.auto_complete_window_enable = DEFAULT_AUTO_COMPLETE_WINDOW_;
-    settings_data->auto_complete_settings_data.auto_complete_window_size =
-        (struct pos){DEFAULT_AUTO_COMPLETE_WINDOW_WIDTH_, DEFAULT_AUTO_COMPLETE_WINDOW_HEIGHT_};
-    settings_data->auto_complete_settings_data.auto_complete_position_mode = DEFAULT_AUTO_COMPLETE_POSITION_MODE_;
-    settings_data->settings_lang                = DEFAULT_SETTINGS_LANGUAGE_;
-    settings_data->key_log_settings.use_key_log = DEFAULT_USE_KEY_LOG_;
-    settings_data->key_log_settings.key_log_buffer_size = DEFAULT_KEY_LOG_BUFFER_SIZE_;
-    snprintf(settings_data->lsp.lsp_language,sizeof(settings_data->lsp.lsp_language),"%s",DEFAULT_LSP_LANGUAGE_);
-    settings_data->editor_settings_program.enabled      = DEFAULT_EDITOR_SETTINGS_PROGRAM_ENABLED_;
-    settings_data->editor_settings_program.language     = DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_;
+    (void)settings_data;
+    SETTINGS_DATA[SETTINGS_ID_MAX_LINES].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = MAX_LINES_}};
+    SETTINGS_DATA[SETTINGS_ID_MAX_LINE_SIZE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = MAX_LINE_SIZE_}};
+    SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_LOAD_LINE_SIZE_}};
+    SETTINGS_DATA[SETTINGS_ID_LOAD_BUFFER_LINES].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = LOAD_BUFFER_LINES_}};
+    SETTINGS_DATA[SETTINGS_ID_LINE_NUMBER_SPACE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = LINE_NUMBER_SPACE_}};
+    SETTINGS_DATA[SETTINGS_ID_STATUS_BAR_SIDE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = "top"}};
+    SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = SHOW_STATUS_BAR_}};
+    SETTINGS_DATA[SETTINGS_ID_DRAW_SPLIT_LINE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_DRAW_SPLIT_LINE_}};
+    SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_SHOW_START_MENU_}};
+    SETTINGS_DATA[SETTINGS_ID_USE_ICON].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_USE_ICON_}};
+    SETTINGS_DATA[SETTINGS_ID_INDENT_RANGE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = INDENT_RANGE_}};
+    SETTINGS_DATA[SETTINGS_ID_JMP_SET_CUR_POS].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = JMP_SET_CUR_POS_}};
+    SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_BUILT_IN_SYNTAX_}};
+    SETTINGS_DATA[SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_EDITOR_SCROLL_SENSITIVITY_}};
+    SETTINGS_DATA[SETTINGS_ID_ASK_MAKE_FILE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_ASK_MAKE_FILE_}};
+    SETTINGS_DATA[SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_FILE_SELECT_SCENE_LIGHTING_}};
+    SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_AUTO_COMPLETE_}};
+    SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_AUTO_COMPLETE_WINDOW_}};
+    SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_AUTO_COMPLETE_WINDOW_WIDTH_}};
+    SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_AUTO_COMPLETE_WINDOW_HEIGHT_}};
+    SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = get_edit_comp_pos_def_world(DEFAULT_AUTO_COMPLETE_POSITION_MODE_)}};
+    SETTINGS_DATA[SETTINGS_ID_USE_KEY_LOG].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_USE_KEY_LOG_}};
+    SETTINGS_DATA[SETTINGS_ID_KEY_LOG_BUFFER_SIZE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_KEY_LOG_BUFFER_SIZE_}};
+    SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_LSP_USE_}};
+    SETTINGS_DATA[SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_LSP_PROCESS_LAUNCH_STARTUP_EDITOR_}};
+    SETTINGS_DATA[SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = DEFAULT_EPOLL_TIME_OUT_MS_}};
+    SETTINGS_DATA[SETTINGS_ID_LSP_LANGUAGE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = DEFAULT_LSP_LANGUAGE_}};
+    SETTINGS_DATA[SETTINGS_ID_SETTINGS_LANGUAGE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = SETTINGS_LANGUAGE_JSON_KEY_STR[DEFAULT_SETTINGS_LANGUAGE_]}};
+    SETTINGS_DATA[SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_BOOL, {.bool_value = DEFAULT_EDITOR_SETTINGS_PROGRAM_ENABLED_}};
+    SETTINGS_DATA[SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = SETTINGS_LANGUAGE_JSON_KEY_STR[DEFAULT_EDITOR_SETTINGS_PROGRAM_LANGUAGE_]}};
 }
 
 // 現在の選択行をprevious_lineへ退避し、選択行をlineにする。
@@ -943,7 +974,7 @@ int fb_input_path_open(struct editor_state *state,syntax *syntax){
         editor_set_cursor(state,0,0);
         restore_edit_screen(state);
         fb_set_path_input_mode(&state->file_browse,false);
-        if(state->settings_data.built_in_syntax){
+        if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
             set_syntax_data(syntax,state);
         }
     }
@@ -955,7 +986,7 @@ int fb_input_path_open(struct editor_state *state,syntax *syntax){
 // 編集バッファを画面幅分の容量で確保し、各行のオフセットと容量を設定する。
 // 返り値: 成功0、失敗1。init_terminal()の後に呼ぶ。
 int init_text_buffer(struct editor_state *state){
-    int line_cap = state->settings_data.default_load_line_size;
+    int line_cap = SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value;
     // ファイルを開くまでは各行に画面幅分を割り当て、不足分はeditor_ensure_line_cap()で伸ばす。
     int default_line_cols = (state->scr.scr_size.x > 0)
         ? state->scr.scr_size.x : EDITOR_LINE_COL_SLACK_;
@@ -991,7 +1022,7 @@ int fb_init(struct editor_state *state){
     }
 
     state->file_data.file_line_start_num =
-        calloc(state->settings_data.default_load_line_size, sizeof(long));
+        calloc(SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value, sizeof(long));
     if(state->file_data.file_line_start_num == NULL){
         return 1;
     }
@@ -1003,7 +1034,7 @@ int fb_init(struct editor_state *state){
     }
 
     editor_set_screen_state(state,
-        state->settings_data.show_start_menu ? start_menu_screen_mode : edit_screen_mode);
+        SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData.Value.bool_value ? start_menu_screen_mode : edit_screen_mode);
 
     // 一覧テーブルは表示できる件数分だけ確保し、幅の変化では作り直さない。
     state->file_browse.dir_name_table_rows =
@@ -1012,7 +1043,7 @@ int fb_init(struct editor_state *state){
         calloc((size_t)state->file_browse.dir_name_table_rows,
                sizeof(*state->file_browse.dir_name_table));
 
-    int allocate_total_str_size    = state->settings_data.load_buffer_lines;
+    int allocate_total_str_size    = SETTINGS_DATA[SETTINGS_ID_LOAD_BUFFER_LINES].ValueData.Value.int_value;
     state->file_data.file_str_data = calloc(allocate_total_str_size,sizeof(char*));
     if(state->file_browse.dir_name_table == NULL ||
        state->file_data.file_str_data == NULL){

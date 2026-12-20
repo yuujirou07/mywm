@@ -346,7 +346,7 @@ static void color_text_cells(struct editor_state *state,int y,int x,int width,sh
 
         // 補完ウィンドウ上のセルは補完側の色を使うので上書きしない。
         // start--は、startが未設定(-1)のとき末尾の着色を走らせないため。
-        if(state->settings_data.auto_complete_settings_data.auto_complete_enabled &&
+        if(SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData.Value.bool_value &&
             state->edit_input_complete_data.show){
             struct box complete_box = complete_box_screen(state);
             if(box_contains_point(complete_box,(struct pos){x + i,y}) == 0){

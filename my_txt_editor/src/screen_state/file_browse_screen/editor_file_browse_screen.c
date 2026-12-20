@@ -324,7 +324,7 @@ void fb_enter_input_mode(struct editor_state *state){
 // 選択行をlineへ更新(dir_num件の範囲へ丸める)し、強調表示の再描画を要求する。
 // dir_numが0以下か強調表示が無効なら変更しない。
 void fb_set_select_line(struct editor_state *state,int dir_num,int line){
-    if(dir_num <= 0 || state->settings_data.file_select_scene_lighting == false){
+    if(dir_num <= 0 || SETTINGS_DATA[SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING].ValueData.Value.bool_value == false){
         return;
     }
     if(line < 0){
@@ -354,7 +354,7 @@ void fb_mouse_event(WINDOW *win, MEVENT *event, struct editor_state *state,int d
         }
     }
 
-    if(state->settings_data.file_select_scene_lighting){
+    if(SETTINGS_DATA[SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING].ValueData.Value.bool_value){
         if(event->bstate & BUTTON4_PRESSED){
              // next_lineはハイライトを移す先。端では上下に循環させる。
             int next_line = (state->file_browse.select_line.now_line <= 0) 

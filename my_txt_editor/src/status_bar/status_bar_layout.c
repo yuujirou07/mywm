@@ -10,7 +10,7 @@ int set_status_bar_size(struct editor_state *state,struct box box){
 // ステータスバーへ文字を描く行(プロンプト行)のy座標を返す。
 // 上端配置ならバーの1行上、下端配置ならバーの行そのもの。
 int status_bar_prompt_y(const struct editor_state *state){
-    if(state->settings_data.bar_side_state == top){
+    if(settings_status_bar_side() == top){
         return state->status_bar->pos.y - 1;
     }
     return state->status_bar->pos.y;

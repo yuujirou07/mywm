@@ -118,7 +118,7 @@ void fb_draw_select_scene_color(struct editor_state *state,int dir_num,int num){
     int cur_x;
     int cur_y;
     getyx(stdscr,cur_y,cur_x);
-    if(state->settings_data.file_select_scene_lighting == false)
+    if(SETTINGS_DATA[SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING].ValueData.Value.bool_value == false)
         return;
 
     if(state->file_browse.area.w <= 0 || dir_num <= 0 ||

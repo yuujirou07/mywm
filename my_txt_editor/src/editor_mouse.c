@@ -15,7 +15,6 @@ void handle_mouse(struct editor_input_context *ctx,int dir_num) {
     MEVENT *event = &ctx->mouse_event;
     struct editor_state *state = ctx->state;
 
-    
 
     if (getmouse(event) != OK){
         return;

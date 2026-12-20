@@ -6,10 +6,10 @@
 // 行番号と、有効な区切り線・ステータスバーを描く。start_pos/end_posは区切り線の端点。
 void draw_edit_screen_base(struct editor_state *state,WINDOW *win,struct pos start_pos,struct pos end_pos){
     draw_line_numbers(state);
-    if(state->settings_data.draw_split_line){
+    if(SETTINGS_DATA[SETTINGS_ID_DRAW_SPLIT_LINE].ValueData.Value.bool_value){
         draw_line(start_pos,end_pos, all_draw_mode);
     }
-    if(state->settings_data.show_status_bar){
+    if(SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         // draw_status_bar_path()は行を丸ごと塗り直すため、行ステータスより先に描く。
         draw_status_bar_line(state,*state->status_bar);
         draw_status_bar_path(state);

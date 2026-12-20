@@ -51,7 +51,7 @@ void jump_key_action_confirm(syntax *syntax, struct editor_state *state){
     my_cur_set(state,true);
     reset_jump_mode(state);
     editor_set_screen_state(state, edit_screen_mode);
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         set_syntax_data(syntax,state);
     }
 }

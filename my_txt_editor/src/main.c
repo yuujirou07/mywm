@@ -76,17 +76,17 @@ int main(int argc, char *argv[])
     
     //スタートメニュー表示判定
     Start_Menu start_menu = NULL;
-    bool open_start_menu = state.settings_data.show_start_menu;
+    bool open_start_menu = SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData.Value.bool_value;
     // スタートメニューは共有ライブラリ(プラグイン)として実行時に読み込む。
-    if(state.settings_data.show_start_menu){
+    if(SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData.Value.bool_value){
         handle = start_menu_plugin(&state,&start_menu);
     }
     
     input_context.win = win;
 
     // 起動時にLSPを起動する設定なら、カレントディレクトリをルートとして起動する。
-    if(is_lsp_enabled(&state) == 0 && state.settings_data.lsp.lsp_launch_startup_editor){
-        struct lsp_process *lsp = lsp_run(state.file_browse.path_name,state.settings_data.lsp.lsp_language);
+    if(is_lsp_enabled(&state) == 0 && SETTINGS_DATA[SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR].ValueData.Value.bool_value){
+        struct lsp_process *lsp = lsp_run(state.file_browse.path_name,SETTINGS_DATA[SETTINGS_ID_LSP_LANGUAGE].ValueData.Value.str_value);
         if(lsp != NULL && lsp_server_data_add(&input_context.lsp_server_data,lsp) != 0){
             lsp_close_server(lsp);
             free(lsp->lsp_root_uri);
@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
     
 
     //設定プログラムファイルロード　
-    if(state.settings_data.editor_settings_program.enabled){
+    if(SETTINGS_DATA[SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED].ValueData.Value.bool_value){
         load_first_settings_program_file(&input_context);
     } 
     
@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
     while (running) {
         
         if(is_lsp_enabled(&state) == 0 && is_lsp_running(&input_context) == 0){
-            lsp_poll_all(&input_context.lsp_server_data,state.settings_data.lsp.lsp_epoll_timeout_ms);
+            lsp_poll_all(&input_context.lsp_server_data,SETTINGS_DATA[SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS].ValueData.Value.int_value);
         }
 
         //スタートメニュー実行判定
@@ -167,7 +167,7 @@ int main(int argc, char *argv[])
         }
         
         // 補完機能が有効なら、候補の有無で補完ウィンドウを切り替える。
-        if(state.settings_data.auto_complete_settings_data.auto_complete_enabled){
+        if(SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData.Value.bool_value){
            check_comp_render_flags(&state);
         }
     
@@ -190,7 +190,7 @@ int main(int argc, char *argv[])
         
         
         if(editor_get_screen_state(&state) == edit_screen_mode){ 
-            if(state.settings_data.built_in_syntax){
+            if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
                 apply_syntax_color(&state,input_context.syntax_data);
             }
             editor_push_cursor_screen_pos(&state);
@@ -208,7 +208,7 @@ int main(int argc, char *argv[])
         input_result = get_wch(&ch);
         
         //キーログスタックに追加する
-        if(state.settings_data.key_log_settings.use_key_log){
+        if(SETTINGS_DATA[SETTINGS_ID_USE_KEY_LOG].ValueData.Value.bool_value){
             KL_add(
                 &state,
                 ch,
@@ -218,7 +218,7 @@ int main(int argc, char *argv[])
         }
 
         //ユーザイベント確認
-        if(state.settings_data.editor_settings_program.enabled){
+        if(SETTINGS_DATA[SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED].ValueData.Value.bool_value){
             check_user_settings_event(&input_context);
         }
         
@@ -291,7 +291,7 @@ static void end_process(struct editor_state *state){
     free(state->str.chr_file_all_str_data);
 
     //キーログ解放
-    if(state->settings_data.key_log_settings.use_key_log){
+    if(SETTINGS_DATA[SETTINGS_ID_USE_KEY_LOG].ValueData.Value.bool_value){
         if(state->key_board_data.key_log_data.key_allocate_num > 0){
             free(state->key_board_data.key_log_data.key_log);
         }

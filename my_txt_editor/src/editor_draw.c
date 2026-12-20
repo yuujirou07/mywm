@@ -238,7 +238,7 @@ void request_draw_box(struct editor_state *state,struct box box){
 // 表示開始行とカーソル行をnum行(正で下)動かし、着色位置もずらして再描画を要求する。
 // 移動先が有効なときだけ更新し、桁は移動先の行へ丸める。
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
-    int line_limit = state->settings_data.default_load_line_size;
+    int line_limit = SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value;
     int next_cursor_line = state->cursor.file_pos.y + num;
     int next_scr_start = state->scr.scr_start_num + num;
     if(line_limit <= 0 || next_cursor_line < 0 || next_cursor_line >= line_limit || next_scr_start < 0){
@@ -251,7 +251,7 @@ void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
     state->scr.scr_start_num = next_scr_start;
 
     // 表示がnum行ずれるので構文情報は逆向きにずらし、新しく見える端の1行だけ解析し直す。
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         scroll_syntax_pos_data(syntax,-num,state->write_area.h);
         int update_line = num > 0 ? state->write_area.h - 1 : 0;
         update_line_syntax_data(syntax, state,update_line);
@@ -479,7 +479,7 @@ int draw_editor_complete_word_box(syntax *syntax,struct editor_state *state){
     //補完ウィンドウ移動後の下の文字の再描画(未表示なら旧枠はw,hが0)
     if(old_box.w > 0 && old_box.h > 0){
         redraw_write_area_line_str(state,old_box.pos.y,old_box.h);
-        if(state->settings_data.built_in_syntax){
+        if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
             set_syntax_color_line(syntax, state,old_box.pos.y,old_box.h);
         }
     }

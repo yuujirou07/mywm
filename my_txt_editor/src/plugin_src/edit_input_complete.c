@@ -13,11 +13,10 @@ int init_edit_complete_data(struct editor_state *state){
     edit_input_complete_data *tmp_comp_data =
         &state->edit_input_complete_data;
 
-    auto_complete_settings_data *tmp_settings_comp_data = 
-        &state->settings_data.auto_complete_settings_data;
-
-    tmp_comp_data->show_data.size = tmp_settings_comp_data->auto_complete_window_size;
-    tmp_comp_data->show_data.pos_mode = tmp_settings_comp_data->auto_complete_position_mode;
+    tmp_comp_data->show_data.size = (struct pos){
+        SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH].ValueData.Value.int_value,
+        SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT].ValueData.Value.int_value};
+    tmp_comp_data->show_data.pos_mode = settings_auto_complete_position_mode();
     tmp_comp_data->now_select_complete_world_num = 0;
     tmp_comp_data->word_data.world_num = 0;
     tmp_comp_data->comp_world_candidacy_part_data.comp_w_cand_part_d_count = 0;
@@ -25,7 +24,7 @@ int init_edit_complete_data(struct editor_state *state){
 
     //念の為二倍に確保しておく
     tmp_comp_data->word_data.world_allocate_num = 
-        tmp_settings_comp_data->auto_complete_window_size.y * 2;
+        SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT].ValueData.Value.int_value * 2;
 
     tmp_comp_data->show = false;
     tmp_comp_data->box = (struct box){(struct pos){0,0},0,0};

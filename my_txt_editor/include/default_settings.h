@@ -6,6 +6,7 @@
 #include<ncurses.h>
 #include<editor_types.h>
 #include <stddef.h>
+#include <string.h>
 
 #define MAX_LINES_    1000 // 初期設定で扱う最大行数。
 #define MAX_LINE_SIZE_ 1024 // ファイル読込み時の1行バッファ長。
@@ -110,6 +111,7 @@ typedef enum :uint32_t
     // 設定プログラム設定のキー
     JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED,
     JSON_KEY_LANGUAGE,
+    JSON_KEY_NONE, // JSONキーなし(内部設定のみ)を示す番兵。
 
 }_JSON_KEY_ID;
 
@@ -365,52 +367,83 @@ typedef enum :uint32_t
     SETTINGS_ID_SETTINGS_LANGUAGE,      // editor_settings.settings_lang
     SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED,
     SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE,
+    SETTINGS_ID_COUNT, // 設定値の個数。配列の要素数として使う番兵。
 }_SETTINGS_ID;
 
 
-// 設定値1つを型と値ポインタで保持する要素。
+// 設定値1つを型と値で保持する要素。
 typedef struct{
-    _SETTINGS_ID SettingsID;
-    void *ValueData;
+    _JSON_VALUE_TYPE ValueType; // 値の型。どの共用体メンバを読むか決める。
+    union{
+        bool bool_value;
+        int int_value;
+        const char *str_value;
+    }Value;                     // 型に応じた値。
+}_SETTINGS_VALUE;
+
+
+// 設定値1つをキーと値で保持する要素。
+typedef struct{
+    _JSON_KEY_ID SettingsID;
+    _SETTINGS_VALUE ValueData;
 }_SETTINGS_DATA;
 
 
 // _SETTINGS_IDの添字で各設定値の要素を引く表。
-// ValueDataは対応する設定値の保存先を指す。保存先は実行時に設定する。
+// ValueDataは対応する設定値の型と値を持つ。
 static _SETTINGS_DATA SETTINGS_DATA[] = {
-    [SETTINGS_ID_MAX_LINES]                          = {SETTINGS_ID_MAX_LINES,                          NULL},
-    [SETTINGS_ID_MAX_LINE_SIZE]                      = {SETTINGS_ID_MAX_LINE_SIZE,                      NULL},
-    [SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE]             = {SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE,             NULL},
-    [SETTINGS_ID_LOAD_BUFFER_LINES]                  = {SETTINGS_ID_LOAD_BUFFER_LINES,                  NULL},
-    [SETTINGS_ID_LINE_NUMBER_SPACE]                  = {SETTINGS_ID_LINE_NUMBER_SPACE,                  NULL},
-    [SETTINGS_ID_STATUS_BAR_SIDE]                    = {SETTINGS_ID_STATUS_BAR_SIDE,                    NULL},
-    [SETTINGS_ID_SHOW_STATUS_BAR]                    = {SETTINGS_ID_SHOW_STATUS_BAR,                    NULL},
-    [SETTINGS_ID_DRAW_SPLIT_LINE]                    = {SETTINGS_ID_DRAW_SPLIT_LINE,                    NULL},
-    [SETTINGS_ID_SHOW_START_MENU]                    = {SETTINGS_ID_SHOW_START_MENU,                    NULL},
-    [SETTINGS_ID_USE_ICON]                           = {SETTINGS_ID_USE_ICON,                           NULL},
-    [SETTINGS_ID_INDENT_RANGE]                       = {SETTINGS_ID_INDENT_RANGE,                       NULL},
-    [SETTINGS_ID_JMP_SET_CUR_POS]                    = {SETTINGS_ID_JMP_SET_CUR_POS,                    NULL},
-    [SETTINGS_ID_BUILT_IN_SYNTAX]                    = {SETTINGS_ID_BUILT_IN_SYNTAX,                    NULL},
-    [SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY]          = {SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY,          NULL},
-    [SETTINGS_ID_ASK_MAKE_FILE]                      = {SETTINGS_ID_ASK_MAKE_FILE,                      NULL},
-    [SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING]         = {SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING,         NULL},
-    [SETTINGS_ID_AUTO_COMPLETE_ENABLED]              = {SETTINGS_ID_AUTO_COMPLETE_ENABLED,              NULL},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE]        = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE,        NULL},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH]         = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH,         NULL},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT]        = {SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT,        NULL},
-    [SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE]        = {SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE,        NULL},
-    [SETTINGS_ID_USE_KEY_LOG]                        = {SETTINGS_ID_USE_KEY_LOG,                        NULL},
-    [SETTINGS_ID_KEY_LOG_BUFFER_SIZE]                = {SETTINGS_ID_KEY_LOG_BUFFER_SIZE,                NULL},
-    [SETTINGS_ID_LSP_USE]                            = {SETTINGS_ID_LSP_USE,                            NULL},
-    [SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR]          = {SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR,          NULL},
-    [SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS]               = {SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS,               NULL},
-    [SETTINGS_ID_LSP_LANGUAGE]                       = {SETTINGS_ID_LSP_LANGUAGE,                       NULL},
-    [SETTINGS_ID_SETTINGS_LANGUAGE]                  = {SETTINGS_ID_SETTINGS_LANGUAGE,                  NULL},
-    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED]    = {SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED,    NULL},
-    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE,   NULL},
+    [SETTINGS_ID_MAX_LINES]                          = {JSON_KEY_MAX_LINES,                          {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_MAX_LINE_SIZE]                      = {JSON_KEY_MAX_LINE_SIZE,                      {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE]             = {JSON_KEY_DEFAULT_LOAD_LINE_SIZE,             {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LOAD_BUFFER_LINES]                  = {JSON_KEY_LOAD_BUFFER_LINES,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LINE_NUMBER_SPACE]                  = {JSON_KEY_LINE_NUMBER_SPACE,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_STATUS_BAR_SIDE]                    = {JSON_KEY_STATUS_BAR_SIDE,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_SHOW_STATUS_BAR]                    = {JSON_KEY_SHOW_STATUS_BAR,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_DRAW_SPLIT_LINE]                    = {JSON_KEY_DRAW_SPLIT_LINE,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_SHOW_START_MENU]                    = {JSON_KEY_SHOW_START_MENU,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_USE_ICON]                           = {JSON_KEY_USE_ICON,                           {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_INDENT_RANGE]                       = {JSON_KEY_INDENT_RANGE,                       {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_JMP_SET_CUR_POS]                    = {JSON_KEY_JMP_SET_CUR_POS,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_BUILT_IN_SYNTAX]                    = {JSON_KEY_BUILT_IN_SYNTAX,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY]          = {JSON_KEY_EDITOR_SCROLL_SENSITIVITY,          {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_ASK_MAKE_FILE]                      = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING]         = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_AUTO_COMPLETE_ENABLED]              = {JSON_KEY_AUTO_COMPLETE_ENABLED,              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE]        = {JSON_KEY_SHOW,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH]         = {JSON_KEY_WIDTH,                              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT]        = {JSON_KEY_HEIGHT,                             {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE]        = {JSON_KEY_POSITION_MODE,                      {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_USE_KEY_LOG]                        = {JSON_KEY_KEY_LOG_ENABLED,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_KEY_LOG_BUFFER_SIZE]                = {JSON_KEY_BUFFER_SIZE,                        {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LSP_USE]                            = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR]          = {JSON_KEY_LAUNCH_STARTUP_EDITOR,              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS]               = {JSON_KEY_EPOLL_TIMEOUT_MS,                   {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_LSP_LANGUAGE]                       = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_SETTINGS_LANGUAGE]                  = {JSON_KEY_SETTINGS_LANGUAGE,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED]    = {JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED,    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
+    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {JSON_KEY_LANGUAGE,                           {JSON_VALUE_TYPE_UNKNOWN, {0}}},
 };
 
 #define SETTINGS_DATA_COUNT (sizeof(SETTINGS_DATA)/sizeof(SETTINGS_DATA[0]))
+
+// status_bar_sideの設定文字列をenum status_bar_sideの値(top=0,bottom=1)で返す。
+static inline int settings_status_bar_side(void){
+    const char *side = SETTINGS_DATA[SETTINGS_ID_STATUS_BAR_SIDE].ValueData.Value.str_value;
+    return (side != NULL && strcmp(side,"bottom") == 0) ? 1 : 0;
+}
+
+// position_modeの設定文字列を列挙値で返す。未知ならEDIT_COMP_UNKNOWN。
+static inline EDIT_COMPLETE_POSITION_MODE settings_auto_complete_position_mode(void){
+    const char *mode = SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE].ValueData.Value.str_value;
+    if(mode != NULL){
+        for(int i = 0;i < get_edit_comp_pos_def_world_num();i++){
+            if(strcmp(mode,EDIT_COMP_POS_DEF_WORLD[i]) == 0){
+                return (EDIT_COMPLETE_POSITION_MODE)i;
+            }
+        }
+    }
+    return EDIT_COMP_UNKNOWN;
+}
 
 
 

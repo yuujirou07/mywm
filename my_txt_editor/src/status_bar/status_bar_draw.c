@@ -14,7 +14,7 @@ void draw_status_bar_line(struct editor_state *state,struct box status_bar){
 
 // ステータスバー中央に開いているファイル名を描く。
 void draw_status_bar_path(struct editor_state *state){
-    if(!state->settings_data.show_status_bar){
+    if(!SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         return;
     }
 
@@ -45,7 +45,7 @@ void draw_status_bar_path(struct editor_state *state){
     }
     size_t draw_len = strlen(draw_path);
     int draw_x = state->status_bar->pos.x + (max_len - draw_len) / 2;
-    if(state->settings_data.bar_side_state == top){
+    if(settings_status_bar_side() == top){
         mvhline(status_y, state->status_bar->pos.x, ' ', state->status_bar->w);
     }
     else{
@@ -56,7 +56,7 @@ void draw_status_bar_path(struct editor_state *state){
 
 // ステータスバー右端に現在行と総行数を描く。winは現在未使用。非表示なら何もしない。
 void draw_line_status(struct editor_state *state,WINDOW *win){
-    if(!state->settings_data.show_status_bar){
+    if(!SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         return;
     }
 

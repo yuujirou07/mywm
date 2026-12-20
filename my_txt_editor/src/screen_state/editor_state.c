@@ -49,7 +49,7 @@ static long clamp_editor_target_line(struct editor_state *state, long target_lin
 
 // target_lineを少し下に表示するための表示開始行を返す。
 static int draw_start_line_for_target(struct editor_state *state, long target_line){
-    int line_limit = state->settings_data.default_load_line_size;
+    int line_limit = SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value;
     int context_lines = state->write_area.h - 1;
     if(context_lines > 15) context_lines = 15;
     if(context_lines < 0) context_lines = 0;
@@ -277,10 +277,10 @@ int editor_scroll_logical_line(struct editor_state *state,int diff){
     }
     //最大値ガード
     else if(tmp_line_num + state->write_area.h >
-        state->settings_data.default_load_line_size){
+        SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value){
 
         tmp_line_num = 
-            state->settings_data.default_load_line_size - state->write_area.h;
+            SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value - state->write_area.h;
     }
     
 
@@ -300,7 +300,7 @@ int editor_filetree_offset(struct editor_state *state){
 }
 
 void editor_apply_write_area(struct editor_state *state){
-    state->write_area.x_start = state->settings_data.line_number_space + 1 +
+    state->write_area.x_start = SETTINGS_DATA[SETTINGS_ID_LINE_NUMBER_SPACE].ValueData.Value.int_value + 1 +
                                 editor_filetree_offset(state);
     int w = state->write_area.x_end - state->write_area.x_start;
     state->write_area.w = (w > 0) ? w : 0;

@@ -47,10 +47,10 @@ void handle_resize(WINDOW *win, struct editor_input_context *ctx){
 
     state->write_area.x_end = state->scr.scr_size.x - right_margin;
     state->write_area.y_end = state->scr.scr_size.y - bottom_margin;
-    if(state->settings_data.show_status_bar){
+    if(SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         state->status_bar->w = state->scr.scr_size.x;
         state->status_bar->h = 1;
-        if(state->settings_data.bar_side_state == top){
+        if(settings_status_bar_side() == top){
             state->status_bar->pos.y = state->write_area.y_start - state->status_bar->h;
         }
         else{
@@ -224,7 +224,7 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
 
     state->file_data.description_line_end = used_rows + 1;
     if(state->file_data.file_line_start_num_counter <
-       state->settings_data.default_load_line_size){
+       SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value){
         state->file_data.file_line_start_num_counter++;
     }
 
@@ -233,12 +233,12 @@ int make_new_line_space(struct editor_state *state,long make_space_line_num){
 
 // 言語を保存し、構文着色と補完データを初期化する。返り値: 常に0。
 int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang){
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         init_syntax(syntax);
         set_syntax_language(lang,syntax);
     }
     env_language_ctl(&lang,set);
-    if(state->settings_data.auto_complete_settings_data.auto_complete_enabled){
+    if(SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_ENABLED].ValueData.Value.bool_value){
         init_edit_complete_data(state);
     }
 
@@ -407,7 +407,7 @@ int init_terminal(struct editor_state *state){
     init_curses_color(state);
 
     // 固定の色ペアはinit_curses_colorが登録済み。構文色はPAIR_SYNTAX_BASE以降へ登録する。
-    if(state->settings_data.built_in_syntax){
+    if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
         init_syntax_colors();
     }
 
@@ -451,18 +451,18 @@ void init_layout(struct editor_state *state, struct editor_input_context *ctx,
 
     state->edit_input_complete_data.box.pos = (struct pos){0,0};
     state->edit_input_complete_data.box.h =
-        state->settings_data.auto_complete_settings_data.auto_complete_window_size.y;
+        SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT].ValueData.Value.int_value;
     state->edit_input_complete_data.box.w =
-        state->settings_data.auto_complete_settings_data.auto_complete_window_size.x;
+        SETTINGS_DATA[SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH].ValueData.Value.int_value;
 
-    state->write_area.x_start = state->settings_data.line_number_space + 1;
+    state->write_area.x_start = SETTINGS_DATA[SETTINGS_ID_LINE_NUMBER_SPACE].ValueData.Value.int_value + 1;
     state->write_area.y_start = 0;
     state->write_area.x_end   = state->scr.scr_size.x-1;
     state->write_area.y_end   = state->scr.scr_size.y;
-    if(state->settings_data.show_status_bar){
+    if(SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         status_bar->w = state->scr.scr_size.x;
         status_bar->h = 1;
-        if(state->settings_data.bar_side_state == top){
+        if(settings_status_bar_side() == top){
             status_bar->pos = (struct pos){0, 1};
             state->write_area.y_start = status_bar->pos.y + status_bar->h;
         }
@@ -475,9 +475,8 @@ void init_layout(struct editor_state *state, struct editor_input_context *ctx,
     editor_apply_write_area(state);
     state->write_area.h = state->write_area.y_end - state->write_area.y_start;
 
-    snprintf(state->settings_data.lsp.lsp_language,
-         sizeof(state->settings_data.lsp.lsp_language),
-         "%s", "c");
+    SETTINGS_DATA[SETTINGS_ID_LSP_LANGUAGE].ValueData =
+        (_SETTINGS_VALUE){JSON_VALUE_TYPE_STR, {.str_value = "c"}};
 
     memset(&state->write_file_name_area,0,sizeof(struct box));
 }

@@ -116,7 +116,7 @@ void fb_key_action_open(struct editor_state *state){
         char uri[(PATH_MAX * 3) + sizeof("file://")];
         struct lsp_process *lsp = lsp_get_active(state->input_ctx);
 
-        if(state->settings_data.lsp.lsp_use && lsp != NULL &&
+        if(SETTINGS_DATA[SETTINGS_ID_LSP_USE].ValueData.Value.bool_value && lsp != NULL &&
             lsp->initialized && lsp->to_server_fd >= 0 &&
             lsp_path_to_file_uri(uri, sizeof(uri), state->file_data.now_open_path_name) == 0 &&
             lsp_send_did_open(lsp->to_server_fd, uri,
