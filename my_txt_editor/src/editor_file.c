@@ -681,8 +681,7 @@ void load_screen_size(struct editor_state *state){
 }
 
 // 設定へコンパイル時の既定値を入れる。
-void load_default_editor_settings(struct editor_settings *settings_data){
-    (void)settings_data;
+void load_default_editor_settings(void){
     SETTINGS_DATA[SETTINGS_ID_MAX_LINES].ValueData =
         (_SETTINGS_VALUE){JSON_VALUE_TYPE_INT, {.int_value = MAX_LINES_}};
     SETTINGS_DATA[SETTINGS_ID_MAX_LINE_SIZE].ValueData =

@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
     bool startup_timer = (parse_argument(&input_context, argc, argv) == 0);
 
    //カスタム設定のバグになる値を検出する関数の設置
-    init_settings_data(&state);
+    init_settings_data();
     
     if(init_terminal(&state) != 0){
         return 1;
@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
     Start_Menu start_menu = NULL;
     bool open_start_menu = SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData.Value.bool_value;
     // スタートメニューは共有ライブラリ(プラグイン)として実行時に読み込む。
-    if(SETTINGS_DATA[SETTINGS_ID_SHOW_START_MENU].ValueData.Value.bool_value){
+    if(open_start_menu){
         handle = start_menu_plugin(&state,&start_menu);
     }
     
@@ -134,7 +134,7 @@ int main(int argc, char *argv[])
     int load_icon_rt = 
         load_icon_data(
             ICON_SETTINGS_PATH_,
-            &state.settings_data.icon_data
+            &state.icon_data
         );
 
     if(load_icon_rt != 0){
@@ -302,7 +302,7 @@ static void end_process(struct editor_state *state){
         free((char *)state->settings_screen_data.item_data[i].explanation);
     }
     free(state->settings_screen_data.item_data);
-    destroy_icon_data(&state->settings_data.icon_data);
+    destroy_icon_data(&state->icon_data);
     editor_free_text_buffer(state);
 
     close_error_log_file();

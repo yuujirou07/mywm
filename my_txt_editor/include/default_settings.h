@@ -287,35 +287,7 @@ editor_settings_program_lang comb_str_to_program_lang(char *str);
 
 
 
-// LSPの有効状態、起動方法、ポーリング条件を保持する設定。
-struct lsp_settings_data{
-    bool lsp_use; // LSPとの送受信を行うならtrue。
-    bool lsp_launch_startup_editor; // エディタ起動時に言語サーバーを開始するならtrue。
-    int lsp_epoll_timeout_ms; // epoll_wait()の待機時間（ミリ秒）。
-    char lsp_language[32]; // 起動対象の言語サーバー名を保持するNUL終端文字列。
-};
 
-// 自動補完と候補ウィンドウの表示設定。
-typedef struct{
-    bool auto_complete_enabled; // 自動補完機能を有効にするならtrue。
-    bool auto_complete_window_enable; // 候補ウィンドウを表示するならtrue。
-    struct pos auto_complete_window_size; // x=幅、y=高さ。どちらも枠を含む端末セル数。
-    EDIT_COMPLETE_POSITION_MODE auto_complete_position_mode; // JSONのwindow.position_modeを列挙値で保持する。
-}auto_complete_settings_data;
-
-
-// キー履歴の記録設定。
-typedef struct{
-    bool use_key_log; // キー履歴を記録するならtrue。
-    size_t key_log_buffer_size; // 記録する最大件数。設定JSONでは1〜65535。
-}key_log_settings;
-
-
-// 設定プログラムの有効可否と言語をまとめた設定。
-typedef struct{
-    bool enabled;
-    editor_settings_program_lang language;
-}editor_settings_program_data;
 
 
 
@@ -389,40 +361,9 @@ typedef struct{
 }_SETTINGS_DATA;
 
 
-// _SETTINGS_IDの添字で各設定値の要素を引く表。
+// _SETTINGS_IDの添字で各設定値の要素を引く表。実体はeditor_settings_parse.cが持つ。
 // ValueDataは対応する設定値の型と値を持つ。
-static _SETTINGS_DATA SETTINGS_DATA[] = {
-    [SETTINGS_ID_MAX_LINES]                          = {JSON_KEY_MAX_LINES,                          {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_MAX_LINE_SIZE]                      = {JSON_KEY_MAX_LINE_SIZE,                      {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE]             = {JSON_KEY_DEFAULT_LOAD_LINE_SIZE,             {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LOAD_BUFFER_LINES]                  = {JSON_KEY_LOAD_BUFFER_LINES,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LINE_NUMBER_SPACE]                  = {JSON_KEY_LINE_NUMBER_SPACE,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_STATUS_BAR_SIDE]                    = {JSON_KEY_STATUS_BAR_SIDE,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_SHOW_STATUS_BAR]                    = {JSON_KEY_SHOW_STATUS_BAR,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_DRAW_SPLIT_LINE]                    = {JSON_KEY_DRAW_SPLIT_LINE,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_SHOW_START_MENU]                    = {JSON_KEY_SHOW_START_MENU,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_USE_ICON]                           = {JSON_KEY_USE_ICON,                           {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_INDENT_RANGE]                       = {JSON_KEY_INDENT_RANGE,                       {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_JMP_SET_CUR_POS]                    = {JSON_KEY_JMP_SET_CUR_POS,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_BUILT_IN_SYNTAX]                    = {JSON_KEY_BUILT_IN_SYNTAX,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_EDITOR_SCROLL_SENSITIVITY]          = {JSON_KEY_EDITOR_SCROLL_SENSITIVITY,          {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_ASK_MAKE_FILE]                      = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_FILE_SELECT_SCENE_LIGHTING]         = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_AUTO_COMPLETE_ENABLED]              = {JSON_KEY_AUTO_COMPLETE_ENABLED,              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_ENABLE]        = {JSON_KEY_SHOW,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_WIDTH]         = {JSON_KEY_WIDTH,                              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_AUTO_COMPLETE_WINDOW_HEIGHT]        = {JSON_KEY_HEIGHT,                             {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_AUTO_COMPLETE_POSITION_MODE]        = {JSON_KEY_POSITION_MODE,                      {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_USE_KEY_LOG]                        = {JSON_KEY_KEY_LOG_ENABLED,                    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_KEY_LOG_BUFFER_SIZE]                = {JSON_KEY_BUFFER_SIZE,                        {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LSP_USE]                            = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LSP_LAUNCH_STARTUP_EDITOR]          = {JSON_KEY_LAUNCH_STARTUP_EDITOR,              {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS]               = {JSON_KEY_EPOLL_TIMEOUT_MS,                   {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_LSP_LANGUAGE]                       = {JSON_KEY_NONE,                               {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_SETTINGS_LANGUAGE]                  = {JSON_KEY_SETTINGS_LANGUAGE,                  {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_ENABLED]    = {JSON_KEY_EDITOR_SETTINGS_PROGRAM_ENABLED,    {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-    [SETTINGS_ID_EDITOR_SETTINGS_PROGRAM_LANGUAGE]   = {JSON_KEY_LANGUAGE,                           {JSON_VALUE_TYPE_UNKNOWN, {0}}},
-};
+extern _SETTINGS_DATA SETTINGS_DATA[SETTINGS_ID_COUNT];
 
 #define SETTINGS_DATA_COUNT (sizeof(SETTINGS_DATA)/sizeof(SETTINGS_DATA[0]))
 
@@ -444,37 +385,6 @@ static inline EDIT_COMPLETE_POSITION_MODE settings_auto_complete_position_mode(v
     }
     return EDIT_COMP_UNKNOWN;
 }
-
-
-
-
-
-// 既定値と設定JSONを統合した、実行中のエディタ設定。
-struct editor_settings{
-    int max_lines; // 扱う最大行数として保持する設定値。
-    int max_line_size; // ファイル読込み時の1行バッファ長。
-    int line_number_space; // 行番号欄へ確保する端末セル数。
-    int indent_range; // Tab入力1回で挿入する空白数。
-    int jmp_set_cur_pos; // 行ジャンプ後のカーソル位置として保持する設定値。
-    int default_load_line_size; // 読込みと行管理配列に使う論理行数の上限。
-    int load_buffer_lines; // 編集バッファへ最初に確保する行数。
-    int bar_side_state; // enum status_bar_sideの値。
-    bool show_status_bar; // ステータスバーを表示するならtrue。
-    bool draw_split_line; // 行番号欄と本文の境界線を描くならtrue。
-    bool ask_make_file; // 未作成ファイルを開く際に作成確認を出すならtrue。
-    bool show_start_menu; // 起動時にスタートメニューを表示するならtrue。
-    bool file_select_scene_lighting; // ファイルブラウザの選択行を反転表示するならtrue。
-    bool use_icon; // ファイル種別アイコンを表示するならtrue。
-    bool built_in_syntax; // 組込み構文着色を使うならtrue。
-    int editor_scroll_sensitivity; // マウスホイール1回あたりのスクロール行数。
-    auto_complete_settings_data auto_complete_settings_data; // 自動補完の設定一式。
-    key_log_settings key_log_settings;
-    struct lsp_settings_data lsp; // LSP連携の設定一式。
-    icon_data icon_data; // 読み込んだ拡張子別アイコン配列を所有する。
-    settings_lang settings_lang;
-    editor_settings_program_data editor_settings_program;
-};
-
 
 
 

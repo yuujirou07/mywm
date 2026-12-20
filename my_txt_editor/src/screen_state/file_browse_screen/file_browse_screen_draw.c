@@ -95,7 +95,7 @@ void fb_draw_box_inside_dir(struct editor_state *state,struct dir_entry *table){
         );
 
         const char *icon_code =
-            get_file_ext_code(entry_path,&state->settings_data.icon_data);
+            get_file_ext_code(entry_path,&state->icon_data);
       
         mvaddstr(draw_y,draw_x - 2,icon_code);
         if(len <= max_len){

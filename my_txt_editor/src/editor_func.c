@@ -261,9 +261,9 @@ int init_input_context(struct editor_input_context *ctx,struct editor_state *sta
 }
 
 // 既定値を設定してから、設定JSONの有効な項目で上書きする。返り値: 常に0。
-int init_settings_data(struct editor_state *state){
-    load_default_editor_settings(&state->settings_data);
-    load_custom_editor_settings(&state->settings_data);
+int init_settings_data(void){
+    load_default_editor_settings();
+    load_custom_editor_settings();
     return 0;
 }
 

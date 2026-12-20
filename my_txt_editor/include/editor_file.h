@@ -8,7 +8,6 @@
 
 struct editor_state;
 struct editor_input_context;
-struct editor_settings;
 struct dir_entry;
 struct dir_table;
 struct file_browse_select_state;
@@ -30,9 +29,9 @@ void load_all_lines(struct editor_state *state);
 char *editor_buffer_to_utf8(struct editor_state *state);
 void save_file(struct editor_state *state);
 void load_screen_size(struct editor_state *state);
-void load_default_editor_settings(struct editor_settings *settings_data);
+void load_default_editor_settings(void);
 // load_custom_editor_settings()の実体は settings_parse_src/editor_settings_parse.c。
-void load_custom_editor_settings(struct editor_settings *settings_data);
+void load_custom_editor_settings(void);
 void fb_select_line_update(struct file_select_line *file_select_line,int line);
 void fb_input_mode_tmp_path(char *path,enum flags flags);
 const wchar_t *fb_now_open_path_name(struct dir_table *path,enum flags flags);

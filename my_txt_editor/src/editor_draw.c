@@ -231,10 +231,6 @@ void request_draw_box(struct editor_state *state,struct box box){
 
 
 
-
-
-
-
 // 表示開始行とカーソル行をnum行(正で下)動かし、着色位置もずらして再描画を要求する。
 // 移動先が有効なときだけ更新し、桁は移動先の行へ丸める。
 void editor_screen_move_line(syntax *syntax,struct editor_state *state,int num){
