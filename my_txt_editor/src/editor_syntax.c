@@ -336,7 +336,7 @@ void set_syntax_color_line(syntax *syntax,struct editor_state *state,uint16_t li
             );
         }
     }
-
+    return;
 }
 
 // (x,y)からwidthセルへ色ペアcolorを適用する。ACS罫線の属性は保つ。
@@ -535,6 +535,7 @@ int add_garbage_collection(syntax_data *syntax_data_ptr){
     collection_count++;
     return 0;
 }
+
 
 // 全着色範囲にy行を加え、view_rowsの外へ出た情報を削除する。
 // 返り値: 成功0、NULLかview_rowsが0以下なら-1。
