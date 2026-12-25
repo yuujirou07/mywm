@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+#include "editor.h"
 #include "editor_func.h"
+#include "editor_mouse.h"
 #include "editor_screen.h"
 #include "editor_types.h"
 #include "lsp_src/lsp_settings.h"
@@ -12,7 +14,9 @@ int handle_edit_screen_input(struct editor_input_context *ctx, int input_result,
     struct editor_state *state = ctx->state;
     WINDOW *win = ctx->win;
 
-    if(state->file_data.now_open_path_name[0] != NUL_ && SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
+    if(state->file_data.now_open_path_name[0] != NUL_ && 
+        SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
+
         state->render_flags |= RENDER_EDIT_SCREEN_BASE;
         state->render_flags |= RENDER_FILETREE;
     }
@@ -129,6 +133,7 @@ static void scroll_editor_by_wheel(syntax *syntax,struct editor_state *state,boo
     nodelay(stdscr,true);
     do{
         const int before_scr_start_num = state->scr.scr_start_num;
+
         editor_scroll_logical_line(state,scroll_up ? -sensitivity : sensitivity);
         if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
             sync_syntax_after_scroll(syntax, state,state->scr.scr_start_num - before_scr_start_num);
@@ -211,9 +216,7 @@ void editor_screen_mouse_event(struct editor_input_context *ctx){
         BUTTON1_DOUBLE_CLICKED)){
         editor_mouse_click_event(state,event);
     }
-    else{
-        return;
-    }
+    else{return;}
 
     // カーソル行が編集領域から出たら隠す。戻ってきたらまた出す。
     my_cur_set(state,editor_cursor_is_visible(state) == 0);
@@ -255,9 +258,13 @@ void handle_backspace(syntax *syntax,struct editor_state *state) {
 
         //画面外にある桁も含めて行末まで詰める
         int move_count = old_len - del_pos - char_width;
-        if (move_count > 0)
-            memmove(&cells[del_pos], &cells[del_pos + char_width],
-                    move_count * sizeof(wint_t));
+        if(move_count > 0){
+            memmove(
+                &cells[del_pos],
+                &cells[del_pos + char_width],
+                move_count * sizeof(wint_t)
+            );
+        }
 
         memset(&cells[new_len], 0, char_width * sizeof(wint_t));
         state->cursor.file_pos.x = del_pos;

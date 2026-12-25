@@ -17,6 +17,50 @@ enum line_mode {
     fix_scr_line_damage, // スクロールで破損した罫線だけを補修する。
 };
 
+// update_screen()で再描画する領域を指定するビットフラグ。
+enum render_flags{
+    RENDER_NONE       = 0,          // 再描画要求なし。
+    RENDER_LINE_STATUS     = 1 << 0,// 現在行表示を更新する。
+    RENDER_STATUS_BAR_LINE = 1 << 1,// ステータスバーの区切り線を更新する。
+    RENDER_LINE  = 1 << 2,          // 編集領域左の縦線を更新する。
+    RENDER_STATUS_BAR = 1 << 3,     // ステータスバーの内容を更新する。
+    RENDER_SELECT_DIR_SCENE_COLOR = 1 << 4, // ファイル選択行の反転表示を更新する。
+    RENDER_EDIT_SCREEN_BASE = 1<<5, // 編集画面の枠や基本線を更新する。
+    RENDER_FILE_DATA   = 1<<6,      // 編集バッファの表示内容を更新する。
+    RENDER_FILE_BROWSE = 1 << 7,    // ファイルブラウザ全体を更新する。
+    RENDER_BOX         = 1 << 8,    // draw_box_queueに積まれた枠を描画する。
+    RENDER_CLEAR_BOX   = 1 << 9,    // clear_box_dataに積まれた範囲を消す。
+    RENDER_ALL         = 1 << 10,   // 画面全体更新用の予約フラグ。
+    RENDER_LINE_JUMP   = 1 << 11,   // 行ジャンプ入力欄を更新する。
+    RENDER_MAKE_FILE   = 1 << 12,   // 新規ファイル作成ダイアログを更新する。
+    RENDER_SETTINGS    = 1 << 13,   //設定ファイルを描画する
+    RENDER_EDIT_COMPLETE_WINDOW = 1 << 14,//入力補完ウィンドウの描画
+    RENDER_COMMAND_MODE = 1 << 15,  //コマンドモード
+    RENDER_FILETREE     = 1 << 16,  // ファイルツリー(表示中のみ)を再描画する。
+    RENDER_NUM          = 1 << 17
+};
+
+static inline int RENDER_FLAGS_INDEX_COUNT(enum render_flags flags){   
+    if(RENDER_NONE == flags){
+        return 0;
+    }
+    enum render_flags TmpFlags = 1;
+    int i = 0;
+    while(TmpFlags <= RENDER_NUM){
+        if(TmpFlags == flags){
+            return i;
+        }
+        TmpFlags <<= 1;
+        i++;
+    }
+
+    return -1;
+}
+
+#define RENDER_FLAGS_INDEX(FLAGS) RENDER_FLAGS_INDEX_COUNT(FLAGS)
+#define RENDER_FLAGS_NUM RENDER_FLAGS_INDEX(RENDER_NUM)
+
+
 // editor_draw.c
 void draw_editor_buffer_line(struct editor_state *state, int line, int write_y);
 void draw_line_numbers(struct editor_state *state);

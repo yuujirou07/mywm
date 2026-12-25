@@ -353,7 +353,6 @@ void update_screen(struct editor_input_context *ctx){
         if(flags & RENDER_COMMAND_MODE){
             if(state->command_mode_data.command_str_data.command_str_len > 0){
                draw_command_str(state);
-               
             } 
         }
     }

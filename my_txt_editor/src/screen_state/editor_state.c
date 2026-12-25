@@ -269,7 +269,8 @@ int editor_scroll_logical_line(struct editor_state *state,int diff){
     if(state == NULL){
         return -1;
     }
-    int tmp_line_num = state->scr.scr_start_num + diff;
+    int tmp_line_num = 
+        state->scr.scr_start_num + diff;
   
     //スクロール時の最小値ガード
     if(tmp_line_num < 0){

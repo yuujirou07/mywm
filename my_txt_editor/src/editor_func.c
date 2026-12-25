@@ -459,6 +459,14 @@ void init_layout(struct editor_state *state, struct editor_input_context *ctx,
     state->write_area.y_start = 0;
     state->write_area.x_end   = state->scr.scr_size.x-1;
     state->write_area.y_end   = state->scr.scr_size.y;
+
+
+    
+    ctx->edit_screen.line_start_pos.x = state->write_area.x_start - 1;
+    ctx->edit_screen.line_start_pos.y = state->write_area.y_start;
+    ctx->edit_screen.line_end_pos.x = state->write_area.x_start - 1;
+    ctx->edit_screen.line_end_pos.y = state->write_area.y_end;
+
     if(SETTINGS_DATA[SETTINGS_ID_SHOW_STATUS_BAR].ValueData.Value.bool_value){
         status_bar->w = state->scr.scr_size.x;
         status_bar->h = 1;

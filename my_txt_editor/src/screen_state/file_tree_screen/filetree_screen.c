@@ -196,10 +196,7 @@ int ft_resize_by_key(struct editor_input_context *ctx,wchar_t wchr){
 // 検索モードに入り、カーソルを検索欄へ移す。返り値: 常に0。
 int ft_enter_search_mode(struct editor_state *state){
     const struct pos serch_box_pos = state->file_tree_data.ft_search_data.ft_search_box.pos;
-    struct pos cur_pos = 
-        (struct pos){serch_box_pos.x,serch_box_pos.y};
-
-    cur_pos_push(cur_pos,state);
+    cur_pos_push(serch_box_pos,state);
     SetCursorMode(state,CURSOR_INPUT_MODE);
     my_cur_set(state,true);
     state->file_tree_data.ft_search_data.is_search_mode = true;

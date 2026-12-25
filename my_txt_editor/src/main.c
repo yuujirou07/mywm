@@ -1,4 +1,5 @@
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <dlfcn.h>
@@ -7,12 +8,16 @@
 #include<time.h>
 
 #include "c_settings.h"
+#include "editor.h"
+#include "editor_draw.h"
+#include "editor_types.h"
 #include "ftj.h"
 #include "editor_screen.h"
 #include"editor_log.h"
 #include"path_util.h"
 #include"editor_color.h"
 #include"lsp_settings.h"
+
 
 static void end_process(struct editor_state *state);
 static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]);
@@ -95,10 +100,7 @@ int main(int argc, char *argv[])
     }
     
     editor_set_env_lang(&input_context.syntax_data, input_context.state,C);
-    input_context.edit_screen.line_start_pos.x = state.write_area.x_start - 1;
-    input_context.edit_screen.line_start_pos.y = state.write_area.y_start;
-    input_context.edit_screen.line_end_pos.x = state.write_area.x_start - 1;
-    input_context.edit_screen.line_end_pos.y = state.write_area.y_end;
+
 
     state.file_browse.search_box.pos.x = state.file_browse.box.pos.x;
     state.file_browse.search_box.pos.y = state.file_browse.box.pos.y + state.file_browse.box.h - 1;
@@ -151,11 +153,19 @@ int main(int argc, char *argv[])
     
     wint_t ch = 0;
     int input_result = 0;
-        
+
+    int ry= RENDER_FLAGS_NUM;
+    char ry_str[32];
+    snprintf(ry_str,sizeof(ry_str),"%d",ry);
+    editor_log_msg_(ry_str);
+
     while (running) {
         
         if(is_lsp_enabled(&state) == 0 && is_lsp_running(&input_context) == 0){
-            lsp_poll_all(&input_context.lsp_server_data,SETTINGS_DATA[SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS].ValueData.Value.int_value);
+            lsp_poll_all(
+                &input_context.lsp_server_data,
+                SETTINGS_DATA[SETTINGS_ID_LSP_EPOLL_TIMEOUT_MS].ValueData.Value.int_value
+            );
         }
 
         //スタートメニュー実行判定
@@ -188,8 +198,8 @@ int main(int argc, char *argv[])
             update_screen(&input_context);
         }
         
-        
-        if(editor_get_screen_state(&state) == edit_screen_mode){ 
+        screen_state scr_state = editor_get_screen_state(&state);
+        if(scr_state == edit_screen_mode || scr_state == filetree_screen_mode){ 
             if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
                 apply_syntax_color(&state,input_context.syntax_data);
             }
