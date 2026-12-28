@@ -9,6 +9,7 @@
 
 #include "editor_color.h"
 #include<stdlib.h>
+#include "editor_draw.h"
 #include "editor_types.h"
 #include "keyboard/builtin_key_binding.h"
 
@@ -141,6 +142,6 @@ int cursor_set_command_mode_position(struct editor_state *state){
 
     SetCursorMode(state,CURSOR_INPUT_MODE);
     cur_pos_push(cmd_mode_cur_pos,state);
-
+    state->render_flags |= RENDER_COMMAND_MODE;
     return 0;
 }

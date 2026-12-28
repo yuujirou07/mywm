@@ -90,7 +90,7 @@ static void write_startup_time_log(const struct timespec *start_time, const char
     double msec = (end_time.tv_sec - start_time->tv_sec) * 1000.0 +
             (end_time.tv_nsec - start_time->tv_nsec) / 1000000.0;
 
-    FILE *startup_timer_log_file = fopen(log_path, "w");
+    FILE *startup_timer_log_file = fopen(log_path, "a");
     if(startup_timer_log_file == NULL){
         error_log_write("can not count start up time :(");
         return;

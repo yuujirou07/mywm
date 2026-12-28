@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,21 +17,15 @@
 #include"path_util.h"
 #include"editor_color.h"
 #include"lsp_settings.h"
+#include"editor_launch_argument.h"
 
 
 static void end_process(struct editor_state *state);
-static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]);
-
-// parse_argument()が解決した起動時間ログのパス(借用されるので静的領域に置く)。
-static char startuptime_log_file_path_name[PATH_MAX];
 
 
 // 初期化して入力・描画ループを実行する。返り値: 正常終了0、初期化失敗1。
 int main(int argc, char *argv[])
 {
-
-
-    
 
     struct timespec startup_start_time;
     clock_gettime(CLOCK_MONOTONIC, &startup_start_time);
@@ -46,7 +41,8 @@ int main(int argc, char *argv[])
     struct editor_state state      = {0};
     struct ascii_data   ascii_data = {0};
 
-    struct editor_input_context input_context;
+    struct editor_input_context input_context ={0};
+    input_context.start_menu_screen.startup_start_time = startup_start_time;
     struct box status_bar;
     WINDOW *win = NULL;
 
@@ -56,7 +52,7 @@ int main(int argc, char *argv[])
     }
 
     // 起動引数の解析は、ctx->stateの借用先が決まってから行う。
-    bool startup_timer = (parse_argument(&input_context, argc, argv) == 0);
+    parse_argument(&input_context, argc, argv);
 
    //カスタム設定のバグになる値を検出する関数の設置
     init_settings_data();
@@ -115,8 +111,6 @@ int main(int argc, char *argv[])
     input_context.start_menu_screen.plugin = start_menu;
     input_context.start_menu_screen.ascii_data = &ascii_data;
 
-    // 起動時間ログのパスはparse_argument()がctxへ設定済み。
-    input_context.start_menu_screen.startup_start_time = startup_timer ? &startup_start_time : NULL;
 
     if(init_command_mode(&state) != 0){
         error_log_("command mode init error");
@@ -237,6 +231,10 @@ int main(int argc, char *argv[])
         running = (editor_handle_screen_input(&input_context, input_result, ch) == 0);
         continue;
     }
+
+
+
+
     // 終了処理。確保と逆順に解放し、最後にend_processでncursesを終了する。
     // fb_resize()がreallocした場合、最新のポインタはstate側にある。
     free(state.file_browse.dir_name_table);
@@ -312,41 +310,6 @@ static void end_process(struct editor_state *state){
     refresh();
     endwin();
 }
-
-
-// 起動引数をctxへ反映する。返り値: 起動時間ログを記録するなら0、それ以外1。
-// mylspでLSPを有効にし、sttimeで起動時間ログのパスを設定する。
-static int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]){
-    if(ctx == NULL || ctx->state == NULL || argv == NULL ||
-       argc <= startuptime_log_file_argument_num_){
-        return 1;
-    }
-
-    const char *mode = argv[startuptime_log_file_argument_num_];
-
-    // mylspはLSPを有効にして起動する指定。ログは出さない。
-    if(strcmp(mode,"mylsp") == 0){
-        ctx->state->mylsp_use = true;
-        return 1;
-    }
-
-    if(strcmp(mode,"sttime") != 0){
-        return 1;
-    }
-
-    // スタートメニューはこのパスを借用するだけなので、寿命のある静的領域へ格納する。
-    if(editor_path_from_config_home(
-        startuptime_log_file_path_name,
-        sizeof(startuptime_log_file_path_name),
-        EDITOR_LOG_DIR_ "/startuptime_log.log") != 0){
-        error_log_write("path to long");
-        return 1;
-    }
-
-    ctx->start_menu_screen.startup_log_path = startuptime_log_file_path_name;
-    return 0;
-}
-
 
 
 // posへ文字列strを描く。

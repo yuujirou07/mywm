@@ -27,6 +27,7 @@ static MY_TXT_EDITOR_RESULT request_change_edior_screen_mode(const MY_TXT_EDITOR
 static MY_TXT_EDITOR_RESULT load_settings_src_file(const MY_TXT_EDITOR_API *api,const wchar_t *src_path);
 
 
+
 static int is_user_event_key(wchar_t chr);
 
 // apiへctxと各API関数ポインタを接続する。API利用中はctxを有効に保つこと。

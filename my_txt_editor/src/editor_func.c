@@ -254,7 +254,6 @@ int editor_set_env_lang(syntax *syntax,struct editor_state *state,language lang)
 // ctxを0クリアし、stateの借用とキーマップ配列を設定する。winなどは後で設定する。
 // 返り値: 成功0、確保失敗-1。stateはctxより長く生きること。
 int init_input_context(struct editor_input_context *ctx,struct editor_state *state){
-    memset(ctx,0,sizeof(*ctx));
     ctx->state       = state;
     state->input_ctx = ctx;
 

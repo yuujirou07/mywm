@@ -25,6 +25,7 @@
     #define ASCII_ART_PATH_ "my_txt_editor_settings_folder/ascii_art_img.txt"
     #define KEY_EVENT_LOG_PATH_ "log_data/key_event.log"
     #define EDITOR_LOG_DATA_ "log_data/editor_log.log"
+    #define STARTUPTIME_LOG_RELATIVE_PATH_ "log_data/startuptime_log.log"
     
 #endif
 

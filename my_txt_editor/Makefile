@@ -1,9 +1,8 @@
-CC ?= gcc
+CC := gcc
 
-CFLAGS ?= -Wall -Wextra -g3 -O0
-# gdb用: 環境変数CFLAGSで上書きされても必ず付くよう += で足す
-CFLAGS += -ggdb3 -O0 -fno-inline -fno-omit-frame-pointer
-CFLAGS += -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DEDITOR_DEV_MODE -I./include -I./include/lsp_src
+CFLAGS := -Wall -Wextra -g3 -ggdb3 -O0 -fno-inline -fno-omit-frame-pointer
+CFLAGS += -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DEDITOR_DEV_MODE
+CFLAGS += -I./include -I./include/lsp_src
 
 LDLIBS := -lcjson -lncursesw -ldl -lm
 
@@ -60,7 +59,8 @@ SRC := src/main.c \
 	src/settings_parse_src/settings_items_parse.c \
 	src/settings_parse_src/editor_icon_parse.c \
 	src/plugin_src/edit_input_complete.c \
-	src/public_settings_src/c_settings_src.c/c_settings_settings.c
+	src/public_settings_src/c_settings_src.c/c_settings_settings.c \
+	src/editor_launch_argument.c
 
 PLUGIN_OUT := editor_settings/so_file/start_menu_plug.so
 PLUGIN_SRC := src/plugin_src/start_menu_plug.c \

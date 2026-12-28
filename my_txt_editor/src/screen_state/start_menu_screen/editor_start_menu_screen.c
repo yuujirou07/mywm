@@ -23,7 +23,7 @@ int handle_start_menu_input(struct editor_input_context *ctx, wint_t ch){
     int start_menu_result = ctx->start_menu_screen.plugin(
         state->scr.scr_size.x,state->scr.scr_size.y,
         ctx->start_menu_screen.ascii_data,
-        ctx->start_menu_screen.startup_start_time,
+        &ctx->start_menu_screen.startup_start_time,
         ctx->start_menu_screen.startup_log_path,
         PAIR_TEXT_);
     flushinp();

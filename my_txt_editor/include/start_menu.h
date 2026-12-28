@@ -16,7 +16,7 @@ struct start_menu_screen_context {
     bool has_plugin; // pluginが呼出し可能ならtrue。
     Start_Menu plugin; // dlopenした共有ライブラリ内の関数。ここでは解放しない。
     struct ascii_data *ascii_data; // メイン処理が所有するASCIIアートへの借用ポインタ。
-    const struct timespec *startup_start_time; // 起動時間計測の開始値への借用ポインタ。
+    struct timespec startup_start_time; // 起動時間計測の開始値への借用ポインタ。
     const char *startup_log_path; // 起動時間ログのパス。文字列を所有しない。
 };
 
