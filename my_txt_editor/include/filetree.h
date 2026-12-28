@@ -41,7 +41,7 @@ typedef struct{
     int ft_item_select_line;//選択アイテム行
     int draw_file_member_start_num;//ファイルツリーに表示するメンバの開始数
     int drawing_item_num;//ファイルツリーに表示しているメンバ数
-
+    size_t item_data_draw_start_num;//アイコン+ディレクトリメンバ名を横スクロールしたときのスクロールセル量(右端が0)
 }ft_item_view_info;
 
 

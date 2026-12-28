@@ -28,6 +28,7 @@ int ft_init_file_tree(file_tree_data *file_tree){
     file_tree->outline_click_data.outline_click_count = 0;
     file_tree->outline_click_data.first_click_time.tv_nsec = 0;
     file_tree->outline_click_data.first_click_time.tv_sec = 0;
+    file_tree->item_view_info.item_data_draw_start_num = 0;
     
     return 0;
 }

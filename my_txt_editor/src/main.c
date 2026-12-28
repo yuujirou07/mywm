@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -169,7 +168,10 @@ int main(int argc, char *argv[])
         }
 
         //スタートメニュー実行判定
-        if(open_start_menu && start_menu != NULL){
+        //先にエラースクリーンリクエストが来ていないかscreen_state_log_counterで判定すする
+        if(open_start_menu && start_menu != NULL && 
+            editor_get_screen_state(&state) != screen_state_log_error_mode){
+
             editor_set_screen_state(&state, start_menu_screen_mode);
             running = (editor_handle_screen_input(&input_context, OK, 0) == 0);
             if(running == false)break;
@@ -198,16 +200,6 @@ int main(int argc, char *argv[])
             update_screen(&input_context);
         }
         
-        screen_state scr_state = editor_get_screen_state(&state);
-        if(scr_state == edit_screen_mode || scr_state == filetree_screen_mode){ 
-            if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
-                apply_syntax_color(&state,input_context.syntax_data);
-            }
-            editor_push_cursor_screen_pos(&state);
-            set_cur_pos(&state);
-        }
-
-        refresh();
 
 
         if(is_cur_hide){

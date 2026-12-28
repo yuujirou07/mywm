@@ -1,3 +1,6 @@
+#include "editor_draw.h"
+#include <ncurses.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -5,6 +8,7 @@
 
 #include "editor.h"
 #include"editor_color.h"
+#include "editor_mouse.h"
 #include "editor_types.h"
 
 
@@ -276,89 +280,209 @@ void clear_box(struct clear_box_data *clear_box){
     clear_box->clear_box_counter = 0;
 }
 
+// フラグが立っているとき、予約済み矩形を消去する。
+static void render_clear_box(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_CLEAR_BOX){
+        clear_box(&state->clear_box_data);
+    }
+}
+
+// フラグが立っているとき、ステータスバーの区切り線を描く。
+static void render_status_bar_line(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_STATUS_BAR_LINE){
+        draw_status_bar_line(state, *state->status_bar);
+    }
+}
+
+// フラグが立っているとき、現在行表示を更新する。
+static void render_line_status(unsigned int flags, struct editor_state *state, WINDOW *win){
+    if(flags & RENDER_LINE_STATUS){
+        draw_line_status(state, win);
+    }
+}
+
+// フラグが立っているとき、設定画面と説明欄を描画する。
+static void render_settings(unsigned int flags, struct editor_input_context *ctx,
+                            struct editor_state *state){
+    if(flags & RENDER_SETTINGS){
+        bool is_cur_move = false;
+        struct pos mouse_pos;
+        draw_settings_screen(state);
+        if(state->settings_screen_data.value_input_mode){
+            draw_settings_search_box(state);
+            getyx(ctx->win,mouse_pos.y,mouse_pos.x);
+            is_cur_move = true;
+        }
+        draw_settings_explanation_box(ctx);
+        if(is_cur_move)cur_pos_push(mouse_pos,state);
+    }
+}
+
+// フラグが立っているとき、編集バッファを描画する。
+static void render_file_data(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_FILE_DATA){
+        draw_file_data(state);
+    }
+}
+
+// フラグが立っているとき、編集領域左の線を描画する。
+static void render_line(unsigned int flags, struct editor_input_context *ctx){
+    if(flags & RENDER_LINE){
+        draw_line(ctx->edit_screen.line_start_pos,
+                  ctx->edit_screen.line_end_pos, all_draw_mode);
+    }
+}
+
+// フラグが立っているとき、ファイルブラウザの選択色を更新する。
+static void render_select_dir_scene_color(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_SELECT_DIR_SCENE_COLOR){
+        fb_draw_select_scene_color(state,state->file_browse.dir_name_table_num,PAIR_SELECT_);
+    }
+}
+
+// フラグが立っているとき、編集画面の枠と基本線を描画する。
+static void render_edit_screen_base(unsigned int flags, struct editor_input_context *ctx,
+                                    struct editor_state *state, WINDOW *win){
+    if(flags & RENDER_EDIT_SCREEN_BASE){
+        draw_edit_screen_base(state, win, ctx->edit_screen.line_start_pos,
+                              ctx->edit_screen.line_end_pos);
+    }
+}
+
+// フラグが立ち、ツリー表示中ならファイルツリーを描画する。
+static void render_filetree(unsigned int flags, struct editor_state *state){
+    if((flags & RENDER_FILETREE) && state->file_tree_data.is_show){
+        draw_filetree(state,&state->file_tree_data);
+    }
+}
+
+// フラグが立っているとき、ファイルブラウザを描画する。
+static void render_file_browse(unsigned int flags, struct editor_input_context *ctx){
+    if(flags & RENDER_FILE_BROWSE){
+        fb_draw(ctx);
+    }
+}
+
+// フラグが立っているとき、予約済みの枠を描画する。
+static void render_box(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_BOX){
+        flush_box_queue(&state->draw_box_queue);
+    }
+}
+
+// フラグが立っているとき、行ジャンプ入力欄を描画する。
+static void render_line_jump(unsigned int flags, struct editor_state *state){
+    if(flags & RENDER_LINE_JUMP){
+        draw_line_jump(state);
+    }
+}
+
+// フラグが立っているとき、新規ファイル作成ダイアログを描画する。
+static void render_make_file(unsigned int flags, struct editor_input_context *ctx){
+    if(flags & RENDER_MAKE_FILE){
+        draw_make_file_dialog(ctx);
+    }
+}
+
+// フラグが立っているとき、入力補完ウィンドウを描画する。
+static void render_edit_complete_window(unsigned int flags, struct editor_input_context *ctx,
+                                        struct editor_state *state){
+    if(flags & RENDER_EDIT_COMPLETE_WINDOW){
+        draw_editor_complete_word_box(&ctx->syntax_data, state);
+        draw_edit_complete_world(state);
+    }
+}
+
+// フラグが立ち、コマンド文字列があるとき、コマンド欄を描画する。
+static void render_command_mode(unsigned int flags, struct editor_state *state){
+    if((flags & RENDER_COMMAND_MODE) &&
+       state->command_mode_data.command_str_data.command_str_len > 0){
+        draw_command_str(state);
+    }
+}
+
+// 単一の描画フラグに対応する描画処理を呼ぶ。未対応フラグなら-1を返す。
+static int draw_flags_action(struct editor_input_context *ctx,enum render_flags flags){
+    struct editor_state *state = ctx->state;
+
+    switch(flags){
+        case RENDER_LINE_STATUS:           render_line_status(flags,state,ctx->win); break;
+        case RENDER_STATUS_BAR_LINE:       render_status_bar_line(flags,state); break;
+        case RENDER_LINE:                  render_line(flags,ctx); break;
+        case RENDER_SELECT_DIR_SCENE_COLOR:render_select_dir_scene_color(flags,state); break;
+        case RENDER_EDIT_SCREEN_BASE:      render_edit_screen_base(flags,ctx,state,ctx->win); break;
+        case RENDER_FILE_DATA:             render_file_data(flags,state); break;
+        case RENDER_FILE_BROWSE:           render_file_browse(flags,ctx); break;
+        case RENDER_BOX:                   render_box(flags,state); break;
+        case RENDER_CLEAR_BOX:             render_clear_box(flags,state); break;
+        case RENDER_LINE_JUMP:             render_line_jump(flags,state); break;
+        case RENDER_MAKE_FILE:             render_make_file(flags,ctx); break;
+        case RENDER_SETTINGS:              render_settings(flags,ctx,state); break;
+        case RENDER_EDIT_COMPLETE_WINDOW:  render_edit_complete_window(flags,ctx,state); break;
+        case RENDER_COMMAND_MODE:          render_command_mode(flags,state); break;
+        case RENDER_FILETREE:              render_filetree(flags,state); break;
+        case RENDER_NONE:
+        case RENDER_ALL:
+            return 0;
+        default:
+            return -1;
+    }
+    return 0;
+}
+
 // render_flagsの描画要求を順に処理し、予約済みカーソルを反映してフラグを戻す。
 // RENDER_ALLは現在空処理。
 void update_screen(struct editor_input_context *ctx){
-    unsigned int flags = ctx->state->render_flags;
+    uint32_t flags = ctx->state->render_flags;
     struct editor_state *state = ctx->state;
-    WINDOW *win = ctx->win;    
 
-    if(flags & RENDER_ALL){
-        
-    }
-    else{
-        if(flags & RENDER_CLEAR_BOX){
-            clear_box(&state->clear_box_data);
-        }
-        if(flags & RENDER_STATUS_BAR_LINE){
-            draw_status_bar_line(state, *state->status_bar);
-        }
+    if(!(flags & RENDER_ALL)){
+        // 配列順が描画順。本文の後に枠やブラウザを描いて重ねる。
+        static const enum render_flags render_order[] = {
+            RENDER_CLEAR_BOX,
+            RENDER_STATUS_BAR_LINE,
+            RENDER_LINE_STATUS,
+            RENDER_SETTINGS,
+            RENDER_FILE_DATA,
+            RENDER_LINE,
+            RENDER_SELECT_DIR_SCENE_COLOR,
+            RENDER_EDIT_SCREEN_BASE,
+            RENDER_FILETREE,
+            RENDER_FILE_BROWSE,
+            RENDER_BOX,
+            RENDER_LINE_JUMP,
+            RENDER_MAKE_FILE,
+            RENDER_EDIT_COMPLETE_WINDOW,
+            RENDER_COMMAND_MODE,
+        };
 
-        if(flags & RENDER_LINE_STATUS){
-            draw_line_status(state, win);
-        }
-        if(flags & RENDER_SETTINGS){
-            bool is_cur_move = false;
-            struct pos mouse_pos;
-            draw_settings_screen(state);   
-            if(state->settings_screen_data.value_input_mode){
-                draw_settings_search_box(state);
-                getyx(ctx->win,mouse_pos.y,mouse_pos.x);
-                is_cur_move = true;
-            }
-            draw_settings_explanation_box(ctx);
-            if(is_cur_move)cur_pos_push(mouse_pos,state);
-        }
-
-        // 順序に意味がある。本文を描いた後で枠・ブラウザなどを重ねる(後から描く方が上に出る)。
-        if(flags & RENDER_FILE_DATA){
-            draw_file_data(state);
-        }
-        if(flags & RENDER_LINE){
-            draw_line(ctx->edit_screen.line_start_pos,
-                      ctx->edit_screen.line_end_pos, all_draw_mode);
-        }
-        if(flags & RENDER_SELECT_DIR_SCENE_COLOR){
-            fb_draw_select_scene_color(state,state->file_browse.dir_name_table_num,PAIR_SELECT_);
-        }
-        if(flags & RENDER_EDIT_SCREEN_BASE){
-            draw_edit_screen_base(state, win, ctx->edit_screen.line_start_pos,
-                                  ctx->edit_screen.line_end_pos);
-        }
-        // 行番号の消去はツリーの枠まで及ぶため、RENDER_EDIT_SCREEN_BASEを要求するときは
-        // RENDER_FILETREEも要求し、必ずこの後で描き直す。
-        if(flags & RENDER_FILETREE){
-            if(state->file_tree_data.is_show){
-                draw_filetree(state,&state->file_tree_data);
+        for(size_t i = 0; i < sizeof(render_order) / sizeof(render_order[0]); i++){
+            if(flags & render_order[i]){
+                draw_flags_action(ctx,render_order[i]);
             }
         }
-        if(flags & RENDER_FILE_BROWSE){
-            fb_draw(ctx);
-        }
-        if(flags & RENDER_BOX){
-            flush_box_queue(&state->draw_box_queue);
-        }
-        if(flags & RENDER_LINE_JUMP){
-           draw_line_jump(state);
-           
-        } 
-        if(flags & RENDER_MAKE_FILE){
-            draw_make_file_dialog(ctx);
-        }
-        if(flags & RENDER_EDIT_COMPLETE_WINDOW){
-            draw_editor_complete_word_box(&ctx->syntax_data, state);
-            draw_edit_complete_world(state);
+    }
 
+    //内蔵ハイライトの描画更新
+    screen_state scr_state = editor_get_screen_state(state);
+    if(scr_state == edit_screen_mode || scr_state == filetree_screen_mode){
+        if(SETTINGS_DATA[SETTINGS_ID_BUILT_IN_SYNTAX].ValueData.Value.bool_value){
+            apply_syntax_color(state,ctx->syntax_data);
         }
-        if(flags & RENDER_COMMAND_MODE){
-            if(state->command_mode_data.command_str_data.command_str_len > 0){
-               draw_command_str(state);
-            } 
+        if(scr_state == edit_screen_mode){
+            editor_push_cursor_screen_pos(state);
         }
     }
+
     set_cur_pos(state);
     ctx->state->render_flags = RENDER_NONE;
+
+    refresh();
 }
+
+
+
+
 
 // 次回更新で消す矩形を要求配列へ追加する。満杯ならエラー画面へ遷移する。
 void request_clear_box(struct editor_state *state, struct box box){

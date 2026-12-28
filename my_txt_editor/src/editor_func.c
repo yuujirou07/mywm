@@ -2,7 +2,11 @@
 #include <locale.h>
 #include <stdlib.h>
 #include <string.h>
+#include<langinfo.h>
+
+
 #include "editor.h"
+#include "editor_draw.h"
 #include "editor_log.h"
 #include "editor_screen.h"
 #include"editor_color.h"
@@ -380,7 +384,7 @@ int editor_clamp_int(int value, int min, int max){
     if(value < min){
         return min;
     }
-    if(value > max){
+    else if(value > max){
         return max;
     }
     return value;
@@ -389,8 +393,15 @@ int editor_clamp_int(int value, int min, int max){
 // 端末をncursesモードにし、色・カーソル・マウス・画面寸法を初期化する。
 // 返り値: 成功0、initscr()失敗1。
 int init_terminal(struct editor_state *state){
-    setlocale(LC_ALL, "");
 
+
+    if(setlocale(LC_ALL,"") == NULL){
+        editor_error_screen(state,"failed locale settings");
+        error_log_("failed locale settings");
+        wrp_stderr_puts_("failed locale settings");
+    }
+
+    
     WINDOW *win = initscr();
     if(win == NULL){
         return 1;
@@ -423,7 +434,7 @@ int init_terminal(struct editor_state *state){
     mouseinterval(0); // クリックの判定待ちを最小にして、ダブルクリックを待たず即反応させる。
     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
     printf("\033[?1002h");
-    fflush(stdout);
+    fflush(stdout); 
 
     return 0;
 }

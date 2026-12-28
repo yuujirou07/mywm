@@ -57,6 +57,7 @@ void hide_filetree(struct editor_state *state){
     state->file_tree_data.is_show = false;
     state->file_tree_data.ft_box = (struct box){(struct pos){0,0},0,0};
     state->file_tree_data.ft_item_box = (struct box){(struct pos){0,0},0,0};
+    state->file_tree_data.item_view_info.item_data_draw_start_num = 0;
     editor_apply_write_area(state);
     editor_sync_split_line(state);
 
@@ -195,7 +196,7 @@ int ft_resize_by_key(struct editor_input_context *ctx,wchar_t wchr){
 
 // 検索モードに入り、カーソルを検索欄へ移す。返り値: 常に0。
 int ft_enter_search_mode(struct editor_state *state){
-    const struct pos serch_box_pos = state->file_tree_data.ft_search_data.ft_search_box.pos;
+    struct pos serch_box_pos = state->file_tree_data.ft_search_data.ft_search_box.pos;
     cur_pos_push(serch_box_pos,state);
     SetCursorMode(state,CURSOR_INPUT_MODE);
     my_cur_set(state,true);

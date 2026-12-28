@@ -2,6 +2,7 @@
 // キーと操作IDの対応は builtin_key_binding.h の表が持つ。
 
 #include "editor.h"
+#include "editor_draw.h"
 #include "editor_types.h"
 #include "editor_screen.h"
 #include "keyboard/builtin_key_binding.h"
@@ -123,10 +124,18 @@ int ft_key_action_search_confirm(struct editor_state *state){
 
 int ft_key_action_move_dir_name_pos(struct editor_state *state,wint_t wch)
 {
-
+    if(wch == (wint_t)L'h'){
+        state->file_tree_data.item_view_info.item_data_draw_start_num++;
+    }
+    else if(wch == (wint_t)L'l'){
+        if(state->file_tree_data.item_view_info.item_data_draw_start_num > 0){
+            state->file_tree_data.item_view_info.item_data_draw_start_num--;
+        }
+    }
     
+    state->render_flags |= RENDER_FILETREE;
 
-
+    return 0;
 }
 
 // action_idに対応した処理を実行する。
@@ -149,7 +158,6 @@ int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action
         case FT_ACT_SEARCH_CONFIRM:     (void)ft_key_action_search_confirm(state); return 0;
         case FT_ACT_DIR_MEM_NAME_MOVE:  ft_key_action_move_dir_name_pos(state,ch);
         // ツリー画面のCtrl+hは編集画面側の操作IDで登録されている。
-        case EDIT_ACT_ENTER_LINE_JUMP:  ft_key_action_enter_line_jump(state); return 0;
         case CMN_ACT_MOUSE:             ft_key_action_mouse(ctx); return 0;
         case CMN_ACT_QUIT:              return 1;
         default:                        return -1;

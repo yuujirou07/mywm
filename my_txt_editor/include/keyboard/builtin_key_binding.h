@@ -28,6 +28,7 @@
 #define BIND_KEY_Q L'q' // 終了。
 #define BIND_KEY_LT L'<' // ツリー幅を縮める。
 #define BIND_KEY_GT L'>' // ツリー幅を広げる。
+#define BIND_KEY_L L'l'
 
 // Ctrl+文字。
 #define BIND_KEY_CTRL_H BIND_CTRL_(BIND_KEY_H) // 行ジャンプ/キャンセル。
@@ -206,6 +207,7 @@ static const key_binding BUILTIN_FILETREE_SCREEN_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_GT,    FT_ACT_WIDTH_GROW   },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,      FT_ACT_WIDTH_GROW   },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_H,     FT_ACT_DIR_MEM_NAME_MOVE},
+    { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_L,     FT_ACT_DIR_MEM_NAME_MOVE},
     // 検索モード
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_MOUSE,       CMN_ACT_MOUSE },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ESC,    FT_ACT_LEAVE_SEARCH     },

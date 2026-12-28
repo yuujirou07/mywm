@@ -254,7 +254,7 @@ void editor_set_screen_state(struct editor_state *state,
        log->screen_state_log[log->screen_state_log_counter - 1] == next_state){
         return;
     }
-    if(log->screen_state_log_counter >= screen_state_log_storage_){
+    else if(log->screen_state_log_counter >= screen_state_log_storage_){
         for(int i = 1; i < screen_state_log_storage_; i++){
             log->screen_state_log[i - 1] = log->screen_state_log[i];
         }
@@ -283,10 +283,20 @@ int editor_scroll_logical_line(struct editor_state *state,int diff){
         tmp_line_num = 
             SETTINGS_DATA[SETTINGS_ID_DEFAULT_LOAD_LINE_SIZE].ValueData.Value.int_value - state->write_area.h;
     }
+    state->scr.scr_start_num = tmp_line_num;
+
+    //カーソルの編集画面外時のカーソル表示設定    
+    if(state->cursor.file_pos.y < tmp_line_num){
+        if(state->cursor.is_cur_show){
+            my_cur_set(state,false);
+        }
+    }
+    else if(state->cursor.file_pos.y <= 
+        tmp_line_num + state->write_area.h){
+        my_cur_set(state,true);
+    }
     
 
-
-    state->scr.scr_start_num = tmp_line_num;
     return 0;
 }
 
@@ -353,3 +363,5 @@ int editor_move_cursor_line(struct editor_state *state, int delta){
 
     return 0;
 }
+
+

@@ -60,7 +60,7 @@ void jump_key_action_confirm(syntax *syntax, struct editor_state *state){
 // 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
 int jump_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
     struct editor_state *state = ctx->state;
-
+    
     switch(action){
         case JUMP_ACT_DIGIT:     jump_key_action_digit(state,ch); return 0;
         case JUMP_ACT_BACKSPACE: jump_key_action_backspace(state); return 0;

@@ -18,8 +18,8 @@ enum line_mode {
 };
 
 // update_screen()で再描画する領域を指定するビットフラグ。
-enum render_flags{
-    RENDER_NONE       = 0,          // 再描画要求なし。
+enum render_flags:uint32_t{
+    RENDER_NONE            = 0,     // 再描画要求なし。
     RENDER_LINE_STATUS     = 1 << 0,// 現在行表示を更新する。
     RENDER_STATUS_BAR_LINE = 1 << 1,// ステータスバーの区切り線を更新する。
     RENDER_LINE  = 1 << 2,          // 編集領域左の縦線を更新する。
@@ -40,7 +40,7 @@ enum render_flags{
     RENDER_NUM          = 1 << 17
 };
 
-static inline int RENDER_FLAGS_INDEX_COUNT(enum render_flags flags){   
+static inline uint32_t RENDER_FLAGS_INDEX_COUNT(enum render_flags flags){   
     if(RENDER_NONE == flags){
         return 0;
     }
@@ -54,11 +54,12 @@ static inline int RENDER_FLAGS_INDEX_COUNT(enum render_flags flags){
         i++;
     }
 
-    return -1;
+    return (uint32_t)-1;
 }
 
 #define RENDER_FLAGS_INDEX(FLAGS) RENDER_FLAGS_INDEX_COUNT(FLAGS)
 #define RENDER_FLAGS_NUM RENDER_FLAGS_INDEX(RENDER_NUM)
+
 
 
 // editor_draw.c

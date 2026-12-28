@@ -3,6 +3,7 @@
 
 #include"editor_syntax.h"
 #include"editor_color.h"
+#include "editor_mouse.h"
 
 // Dark Modernの256色近似。
 static const struct {
@@ -400,6 +401,8 @@ int apply_syntax_color(struct editor_state *state,syntax syntax){
             state->write_area.x_start + area->pos.x,
             area->w,syntax_color);
     }
+
+    
     return 0;
 }
 

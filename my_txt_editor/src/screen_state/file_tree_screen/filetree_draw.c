@@ -1,7 +1,11 @@
+#include <bits/types/mbstate_t.h>
+#include <errno.h>
 #include <ncurses.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
+#include <time.h>
 #include <wchar.h>
 #include <wctype.h>
 
@@ -150,16 +154,69 @@ static void ft_draw_item_data(struct editor_state *state,struct box ft_box,
         icon = get_file_ext_code(item_name,&state->icon_data);
     }
 
-    //アイコンの使用セル数
-    const int item_icon_len = str_display_width(icon);
-    mvaddstr(view_data->screen_y,view_data->screen_x,icon);
-
-    //アイテム名の描画文字数制限。0以下はmvaddnstrで「全文字」の意味になるため描かない。
-    int name_len_max = (ft_box.w - 1) - (view_data->screen_x + 1 + item_icon_len);
-    if(name_len_max <= 0)return;
+    //ワイド文字変換時の配列数取得
+    size_t w_icon_len      = mbsrtowcs(NULL,&icon,0,NULL);
+    size_t w_item_name_len = mbsrtowcs(NULL,&item_name,0,NULL);
     
-    mvaddnstr(view_data->screen_y,view_data->screen_x + item_icon_len + 1,
-              item_name,name_len_max);
+    if(w_icon_len == (size_t)-1 || w_item_name_len == (size_t)-1){
+        wrp_stderr_puts_(strerror(errno));
+        return;
+    }
+
+    wchar_t w_icon[w_icon_len + 1];
+    wchar_t w_item[w_item_name_len + 1];
+
+    //ワイド文字変換処理
+    size_t w_icon_rt = mbsrtowcs(w_icon,&icon,w_icon_len + 1,NULL);
+    size_t w_item_rt = mbsrtowcs(w_item,&item_name,w_item_name_len + 1,NULL);
+
+    if(w_icon_rt == (size_t)-1 || w_item_rt == (size_t)-1){
+        wrp_stderr_puts_(strerror(errno));
+        return;
+    }
+
+    //アイコンとディレクトリ内メンバ名統合
+    wchar_t w_draw_data[w_icon_len + w_item_name_len + 1];
+    wmemcpy(w_draw_data,w_icon,w_icon_len);
+    wmemcpy(w_draw_data + w_icon_len,w_item,w_item_name_len);
+    w_draw_data[w_icon_len + w_item_name_len] = WNUL_;
+
+    const size_t draw_data_start_num = state->file_tree_data.item_view_info.item_data_draw_start_num;
+
+    //draw_data_start_numが0以上であればアイコンは一番右にあり、必ず非表示になるので、
+    //draw_data_start_num - 1をし、アイコンは配列を2要素使う場合もあるので、w_icon_len分を加算した値にする
+    size_t draw_data_start_offset = 0;
+    if(draw_data_start_num > 0){
+        draw_data_start_offset =  draw_data_start_num - 1 + w_icon_len;
+    }
+
+    
+    int w_icon_width = wcswidth(w_icon,w_icon_len);
+    int w_item_with = wcswidth(w_item,w_item_name_len);
+    
+    if(w_icon_width <= 0 || w_item_with <= 0){
+        wrp_stderr_puts_("item draw data under flow error");
+        return;
+    }
+
+    size_t size_t_cast_w_icon_width = w_icon_width;
+    size_t size_t_cast_w_item_width = w_item_with;
+
+    if(draw_data_start_offset >= size_t_cast_w_icon_width + size_t_cast_w_item_width){
+        return;
+    }
+
+    //枠内描画制限
+    const size_t draw_data_max_size = (ft_box.w - 1) - view_data->screen_x;
+    
+    mvaddnwstr(
+        view_data->screen_y,
+        view_data->screen_x,
+        &w_draw_data[draw_data_start_offset],
+        draw_data_max_size
+    );
+    
+    return;
 }
 
 
@@ -195,7 +252,11 @@ int ft_draw_filetree_data(struct editor_state *state,file_tree_data *file_tree_d
             i++;
             continue;
         }
+
+
         ft_draw_item_data(state,ft_box,tmp_view_data);
+
+
         // 選択中の項目は行の幅いっぱい(枠線を除く)を薄い白背景にする。
         // 選択行は項目領域内の0始まりなので、screen_yを同じ基準に直して比べる。
         const int item_row = tmp_view_data->screen_y - file_tree_data->ft_item_box.pos.y;

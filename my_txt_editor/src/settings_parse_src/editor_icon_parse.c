@@ -140,7 +140,8 @@ const char *get_file_ext_code(const char *file_ext,icon_data *icon_data_ptr){
 
     struct stat state;
     // "\uf07b" = フォルダのアイコン(Nerd Font: nf-fa-folder)
-    if(stat(file_ext,&state) == 0 && ((S_ISDIR(state.st_mode) != 0 || S_ISLNK(state.st_mode) != 0)))return "\uf07b";
+    if(stat(file_ext,&state) == 0 && 
+        ((S_ISDIR(state.st_mode) != 0 || S_ISLNK(state.st_mode) != 0)))return "\uf07b";
 
     const char *lastslash = strrchr(file_ext,'/');
     //パスの途中の.を拾う可能性があるため、最後の/以降の.から拡張子を判断する
