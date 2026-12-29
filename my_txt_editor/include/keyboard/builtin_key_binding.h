@@ -30,6 +30,12 @@
 #define BIND_KEY_GT L'>' // ツリー幅を広げる。
 #define BIND_KEY_L L'l'
 
+#define BIND_KEY_UP KEY_UP
+#define BIND_KEY_DOWN KEY_DOWN
+#define BIND_KEY_LEFT KEY_LEFT
+#define BIND_KEY_RIGTH KEY_RIGHT
+
+
 // Ctrl+文字。
 #define BIND_KEY_CTRL_H BIND_CTRL_(BIND_KEY_H) // 行ジャンプ/キャンセル。
 #define BIND_KEY_CTRL_F BIND_CTRL_('f')        // ファイルブラウザ。
@@ -37,6 +43,7 @@
 #define BIND_KEY_CTRL_S BIND_CTRL_('s')        // 保存。
 #define BIND_KEY_CTRL_U BIND_CTRL_('u')        // コマンドモード。
 #define BIND_KEY_CTRL_SPACE BIND_CTRL_(BIND_KEY_SPACE) // LSP補完要求(デバッグ用)。
+
 
 // 操作ID。画面ごとにenumと値の範囲を分け、接頭辞で名前の衝突を避ける。
 // 値は保存形式やログにも出るため、番号を変えないこと。
@@ -87,7 +94,8 @@ typedef enum{
     FT_ACT_SEARCH_BACKSPACE  = 209, // 検索文字列の末尾1文字を消す。
     FT_ACT_SEARCH_CONFIRM    = 210, // 検索文字列をパスとしてルートを変更する。
     FT_ACT_DIR_MEM_NAME_MOVE = 211, //ファイルツリーのディレクトリメンバの名前の表示位置を移動する
-    FT_ACT_NUM               = 212, // ファイルツリーの操作の総数。操作としては使わない
+    FT_ACT_INPUT_CUR_MOVE    = 212,
+    FT_ACT_NUM               = 213, // ファイルツリーの操作の総数。操作としては使わない
 }filetree_action;
 
 // ファイルブラウザ(file_browse_screen_mode)の操作(300〜)。
@@ -188,6 +196,7 @@ static const key_binding BUILTIN_EDIT_SCREEN_BINDINGS[] = {
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_DOWN,  EDIT_ACT_RESTORE_CURSOR },
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_LEFT,  EDIT_ACT_RESTORE_CURSOR },
     { edit_screen_mode, BIND_CURSOR_HIDDEN, KEY_RIGHT, EDIT_ACT_RESTORE_CURSOR },
+
 };
 
 // ファイルツリー(filetree_screen_mode)。通常モードと検索モードをcondで分ける。
@@ -208,6 +217,8 @@ static const key_binding BUILTIN_FILETREE_SCREEN_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, KEY_RIGHT,      FT_ACT_WIDTH_GROW   },
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_H,     FT_ACT_DIR_MEM_NAME_MOVE},
     { filetree_screen_mode, BIND_FT_SEARCH_OFF, BIND_KEY_L,     FT_ACT_DIR_MEM_NAME_MOVE},
+    { filetree_screen_mode,  BIND_FT_SEARCH_OFF,BIND_KEY_UP,   FT_ACT_SELECT_UP},
+    {filetree_screen_mode, BIND_FT_SEARCH_OFF,  BIND_KEY_DOWN,   FT_ACT_SELECT_DOWN,},
     // 検索モード
     { filetree_screen_mode, BIND_FT_SEARCH_ON, KEY_MOUSE,       CMN_ACT_MOUSE },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ESC,    FT_ACT_LEAVE_SEARCH     },
@@ -216,6 +227,8 @@ static const key_binding BUILTIN_FILETREE_SCREEN_BINDINGS[] = {
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_ENTER,  FT_ACT_SEARCH_CONFIRM   },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CR,     FT_ACT_SEARCH_CONFIRM   },
     { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_CTRL_N, FT_ACT_CLOSE            },
+    { filetree_screen_mode, BIND_FT_SEARCH_ON, BIND_KEY_LEFT,   FT_ACT_INPUT_CUR_MOVE   },
+    {filetree_screen_mode,  BIND_FT_SEARCH_ON, BIND_KEY_RIGTH,  FT_ACT_INPUT_CUR_MOVE   },
 };
 
 // ファイルブラウザ(file_browse_screen_mode)

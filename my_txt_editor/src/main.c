@@ -181,24 +181,12 @@ int main(int argc, char *argv[])
         set_complete_str(&state,state.edit_input_complete_data.
                 comp_world_candidacy_part_data.complete_world_candidacy_part_str,1);
 
-        // refresh中に端末カーソルが途中位置で点滅しないよう、一度隠してから戻す。
-        bool is_cur_hide = false;
-        if(input_context.state->cursor.is_cur_show){
-            my_cur_set(&state,false);
-            is_cur_hide = true;
-            refresh();
-        }
-    
+       
         //画面更新元(この関数外では画面を更新しない)
         if(input_context.state->render_flags != RENDER_NONE){
             update_screen(&input_context);
         }
-        
 
-
-        if(is_cur_hide){
-            my_cur_set(&state,true);
-        }
 
 
         input_result = get_wch(&ch);

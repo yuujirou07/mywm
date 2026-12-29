@@ -436,6 +436,15 @@ void update_screen(struct editor_input_context *ctx){
     uint32_t flags = ctx->state->render_flags;
     struct editor_state *state = ctx->state;
 
+    // refresh中に端末カーソルが途中位置で点滅しないよう、一度隠してから戻す。
+    bool is_cur_hide = false;
+    if(ctx->state->cursor.is_cur_show){
+        my_cur_set(ctx->state,false);
+        is_cur_hide = true;
+        refresh();
+    }
+    
+
     if(!(flags & RENDER_ALL)){
         // 配列順が描画順。本文の後に枠やブラウザを描いて重ねる。
         static const enum render_flags render_order[] = {
@@ -476,6 +485,12 @@ void update_screen(struct editor_input_context *ctx){
 
     set_cur_pos(state);
     ctx->state->render_flags = RENDER_NONE;
+
+    
+    if(is_cur_hide){
+        my_cur_set(ctx->state,true);
+    }
+
 
     refresh();
 }

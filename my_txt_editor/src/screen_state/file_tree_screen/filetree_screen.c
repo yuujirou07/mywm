@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include <wchar.h>
@@ -240,18 +241,32 @@ int ft_handle_search_mode(struct editor_state *state,int input_result,wchar_t wc
         return 0;
     }
 
+    //文字入力処理
     if(input_result == OK && (iswgraph((wint_t)wchr) || wchr == L' ')&& wchr != KEY_BACKSPACE){
         const size_t serch_str_len = wcslen(tmp_search_data->serch_str);
+
         //文字数がオーバーフローしていないかの判定
         if(serch_str_len >= 
             (sizeof(tmp_search_data->serch_str) /
             sizeof(tmp_search_data->serch_str[0]))){
             return 0;
         }
+        
+       
+        wmemmove(
+            &tmp_search_data->serch_str[tmp_search_data->search_str_cur_idx + 1],
+            &tmp_search_data->serch_str[tmp_search_data->search_str_cur_idx],
+            serch_str_len - tmp_search_data->search_str_cur_idx
+        );
+        
+        tmp_search_data->serch_str[tmp_search_data->search_str_cur_idx] = wchr;
 
-        tmp_search_data->serch_str[serch_str_len] = wchr;
-        tmp_search_data->serch_str[serch_str_len + 1] = WNUL_;
+        ft_screen_search_input_cur_move(state,1);
+
         state->render_flags|=RENDER_FILETREE;
+    }
+    else if(wchr == KEY_BACKSPACE){
+        ft_key_action_search_backspace(state);
     }
 
     return 0;

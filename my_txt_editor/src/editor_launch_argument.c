@@ -18,7 +18,6 @@ int parse_argument(struct editor_input_context *ctx,int argc,char *argv[]){
        argc <= startuptime_log_file_argument_num_){
         return 1;
     }
-
     
     for(uint16_t i = 1;i < argc;i++){
         for(uint16_t j = 0;j < LAUNCH_ARGUMENT_DATA_ARRY_NUM;j++){

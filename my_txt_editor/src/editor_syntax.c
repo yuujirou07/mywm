@@ -194,6 +194,7 @@ int init_syntax(syntax *syntax){
     syntax->syntax_list_data.syntax_list_allocate_num = y * x;
     syntax->syntax_list_data.syntax_list_num = 0;
     return 0;
+    
 }
 
 // langを保存し、行コメント記号をC/CPP/TSでは//、PYでは#にする。

@@ -5,10 +5,14 @@
 #include "editor_draw.h"
 #include "editor_types.h"
 #include "editor_screen.h"
+#include "filetree.h"
 #include "keyboard/builtin_key_binding.h"
 
 
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <wchar.h>
 #include <wctype.h>
 #include "editor_log.h"
 
@@ -89,8 +93,15 @@ void ft_key_action_search_backspace(struct editor_state *state){
     ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
 
     size_t search_str_len = wcslen(tmp_search_data->serch_str);
-    if(search_str_len > 0){
-        tmp_search_data->serch_str[search_str_len - 1] = WNUL_;
+
+    if(search_str_len > 0 && tmp_search_data->search_str_cur_idx > 0){
+        wmemmove(
+            &tmp_search_data->serch_str[tmp_search_data->search_str_cur_idx -1 ],
+            &tmp_search_data->serch_str[tmp_search_data->search_str_cur_idx],
+            search_str_len - tmp_search_data->search_str_cur_idx + 1);
+            
+        ft_screen_search_input_cur_move(state,-1);
+        
         state->render_flags |= RENDER_FILETREE;
     }
 }
@@ -138,6 +149,39 @@ int ft_key_action_move_dir_name_pos(struct editor_state *state,wint_t wch)
     return 0;
 }
 
+//ファイルツリーディレクトリデータ入力欄のカーソル移動処理
+int ft_key_action_input_cur_move(struct editor_state *state,wchar_t wchr)
+{
+    if(state->file_tree_data.ft_search_data.is_search_mode == false){
+        return -1;
+    }
+    //左移動
+    if(wchr == BIND_KEY_LEFT){
+        if(state->file_tree_data.ft_search_data.search_str_cur_idx > 0){
+            ft_screen_search_input_cur_move(state,-1);
+        }
+    }
+    //右移動
+    else if(wchr == BIND_KEY_RIGTH){
+        if(state->file_tree_data.ft_search_data.search_str_cur_idx < SIZE_MAX){
+            //入力セルより右に行かないようガードする
+            size_t str_len = wcslen(state->file_tree_data.ft_search_data.serch_str);
+            size_t str_width = wcswidth(state->file_tree_data.ft_search_data.serch_str,str_len);
+
+            if(state->file_tree_data.ft_search_data.search_str_cur_idx < str_width){
+                ft_screen_search_input_cur_move(state,1);
+            }
+        }
+    }
+
+
+    state->render_flags |= RENDER_FILETREE;
+
+
+    return 0;
+}
+
+
 // action_idに対応した処理を実行する。
 // 返り値: 実行したら0、終了要求(CMN_ACT_QUIT)なら1、未対応のIDなら-1。
 int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch){
@@ -154,9 +198,9 @@ int ft_key_action_dispatch(struct editor_input_context *ctx,key_action_id action
         case FT_ACT_WIDTH_SHRINK:       ft_key_action_width_shrink(ctx); return 0;
         case FT_ACT_WIDTH_GROW:         ft_key_action_width_grow(ctx); return 0;
         case FT_ACT_SEARCH_INPUT_CHAR:  ft_key_action_search_input_char(state,(wchar_t)ch); return 0;
-        case FT_ACT_SEARCH_BACKSPACE:   ft_key_action_search_backspace(state); return 0;
         case FT_ACT_SEARCH_CONFIRM:     (void)ft_key_action_search_confirm(state); return 0;
-        case FT_ACT_DIR_MEM_NAME_MOVE:  ft_key_action_move_dir_name_pos(state,ch);
+        case FT_ACT_DIR_MEM_NAME_MOVE:  ft_key_action_move_dir_name_pos(state,ch); return 0;
+        case FT_ACT_INPUT_CUR_MOVE:     ft_key_action_input_cur_move(state,ch);
         // ツリー画面のCtrl+hは編集画面側の操作IDで登録されている。
         case CMN_ACT_MOUSE:             ft_key_action_mouse(ctx); return 0;
         case CMN_ACT_QUIT:              return 1;

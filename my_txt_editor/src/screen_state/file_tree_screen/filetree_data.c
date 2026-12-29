@@ -1,5 +1,7 @@
 #include <ncurses.h>
+#include <stddef.h>
 #include <stdlib.h>
+#include <wchar.h>
 
 #include "editor.h"
 #include "editor_log.h"
@@ -29,6 +31,8 @@ int ft_init_file_tree(file_tree_data *file_tree){
     file_tree->outline_click_data.first_click_time.tv_nsec = 0;
     file_tree->outline_click_data.first_click_time.tv_sec = 0;
     file_tree->item_view_info.item_data_draw_start_num = 0;
+    file_tree->ft_search_data.search_str_cur_idx = 0;
+    file_tree->ft_search_data.serch_str_draw_start_pos_ptr = &file_tree->ft_search_data.serch_str[0];
     
     return 0;
 }
@@ -286,6 +290,7 @@ int end_search_mode(file_tree_data *file_tree_data){
     ft_search_data *tmp_search_data = &file_tree_data->ft_search_data;
     tmp_search_data->serch_str[0] = WNUL_;
     tmp_search_data->is_search_mode = false;
+    tmp_search_data->search_str_cur_idx = 0;
     return 0;
 }
 
@@ -349,4 +354,53 @@ int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path){
     }
 
     return 0;
+}
+
+//画面内のカーソル移動処理
+void ft_screen_search_input_cur_move(struct editor_state *state,int diff){
+    if(state == NULL){
+        return;
+    }
+
+    ft_search_data *tmp_search_data = &state->file_tree_data.ft_search_data;
+
+
+    if(diff < 0){
+        //もしカーソル位置が0以下の場合、カーソルではなく、入力文字列の描画位置を左にずらす
+        if(tmp_search_data->search_str_cur_idx <= 0){
+            if(tmp_search_data->serch_str_draw_start_pos_ptr + diff > &tmp_search_data->serch_str[0]){
+                tmp_search_data->serch_str_draw_start_pos_ptr += diff;
+            }
+        }
+        else{
+            if(tmp_search_data->search_str_cur_idx > (size_t)abs(diff)){
+                tmp_search_data->search_str_cur_idx += diff;
+            }
+            else{
+                tmp_search_data->search_str_cur_idx = 0;
+            }
+        }
+    }
+
+    else if(diff > 0){
+        //もし、カーソル位置がファイルツリーの右終端にいたら、入力文字の描画位置を右にずらす
+        if(tmp_search_data->search_str_cur_idx >= (size_t)state->file_tree_data.ft_box.w - 2){
+            
+            size_t str_len = wcslen(tmp_search_data->serch_str);
+            if(tmp_search_data->serch_str_draw_start_pos_ptr < 
+                tmp_search_data->serch_str + str_len){
+                tmp_search_data->serch_str_draw_start_pos_ptr++;
+            }
+        }
+        else{
+            size_t wcs_len = wcslen(tmp_search_data->serch_str_draw_start_pos_ptr);
+            if((size_t)wcswidth(tmp_search_data->serch_str_draw_start_pos_ptr,wcs_len) > tmp_search_data->search_str_cur_idx + diff){
+                tmp_search_data->search_str_cur_idx += diff;
+            }
+            else{
+
+            }
+        }
+    }
+    return;
 }

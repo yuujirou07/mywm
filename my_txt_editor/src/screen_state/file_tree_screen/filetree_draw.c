@@ -322,7 +322,7 @@ int ft_draw_serch_input(struct editor_state *state){
         tmp_wchr
     );
     
-    cur_pos.x += wcswidth(tmp_wchr,wcslen(tmp_wchr));
+    cur_pos.x = state->file_tree_data.ft_search_data.search_str_cur_idx;
     
     cur_pos_push(cur_pos,state);
 

@@ -57,6 +57,8 @@ typedef struct{
 // ファイルツリーの検索状態(検索文字列・検索ボックスの領域・検索モード中か)。
 typedef struct{
     wchar_t serch_str[256];
+    wchar_t *serch_str_draw_start_pos_ptr;
+    size_t search_str_cur_idx;
     struct box ft_search_box;
     bool is_search_mode;
 }ft_search_data;
@@ -128,5 +130,7 @@ int end_search_mode(file_tree_data *file_tree_data);
 int ft_change_root_dir(file_tree_data *ft_tree_data,const char *path);
 
 
+
+void ft_screen_search_input_cur_move(struct editor_state *state,int diff);
 
 #endif

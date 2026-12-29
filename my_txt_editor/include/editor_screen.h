@@ -60,5 +60,8 @@ int set_key_action_dispatch(struct editor_input_context *ctx,key_action_id actio
 int cmd_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/command_mode/command_mode_key_action.c
 int mkfile_key_action_dispatch(struct editor_input_context *ctx,key_action_id action,wint_t ch); // screen_state/make_file_screen/make_file_screen_key_action.c
 
+// screen_state/file_tree_screen/filetree_key_action.c
+void ft_key_action_search_backspace(struct editor_state *state);
+
 
 #endif
